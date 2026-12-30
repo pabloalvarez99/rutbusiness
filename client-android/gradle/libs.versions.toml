@@ -18,21 +18,21 @@
 # efecto automático de este cambio.
 
 [versions]
-agp = "8.13.2"
+agp = "9.5.3"
 # Kotlin va emparejado con el R8 que trae AGP 8.13.2. Con Kotlin 2.4.x el D8/R8
 # de este AGP no sabe leer la metadata ("Unexpected error during rewriting of
 # Kotlin metadata") y en release eso se paga en el shrinker. 2.2.21 es la última
 # línea que este AGP entiende sin ruido.
-kotlin = "2.2.21"
+kotlin = "2.5.0"
 
 # Compose — heredado del techo de minSdk 21 (ya no rige; se puede subir)
 composeUi = "1.9.5"
 composeMaterial3 = "1.4.0"
 
 androidxActivity = "1.11.0"
-androidxCore = "1.17.0"
+androidxCore = "1.20.0"
 androidxLifecycle = "2.9.4"
-androidxNavigation = "2.9.8"
+androidxNavigation = "2.10.2"
 androidxDatastore = "1.1.7"
 androidxProfileinstaller = "1.4.1"
 
@@ -54,7 +54,7 @@ androidxProfileinstaller = "1.4.1"
 camerax = "1.4.2"
 mlkitBarcode = "17.3.0"
 # Solo encode (tarjeta de rescate). No trae UI Android; ~0.5 MB.
-zxingCore = "3.5.3"
+zxingCore = "3.6.0"
 
 # Entrar con Google (ADR-0022). Credential Manager es la API vigente; la vieja
 # `GoogleSignInClient` de Play Services está deprecada desde 2024 y no acepta
@@ -66,18 +66,18 @@ zxingCore = "3.5.3"
 # devuelve false y la pantalla ofrece correo y clave, que es el camino que
 # funciona sin Google en el aparato.
 androidxCredentials = "1.5.0"
-googleid = "1.1.1"
+googleid = "1.2.1"
 
-ktor = "3.5.2"
-serializationJson = "1.9.0"
-coroutines = "1.10.2"
+ktor = "3.6.3"
+serializationJson = "1.13.0"
+coroutines = "1.11.0"
 
 junit = "4.13.2"
 # Robolectric corre los tests de layout del design system en la JVM. 4.14.1 es
 # la primera que trae SDK 35/36; los tests igual se fijan a sdk 34, que es donde
 # vive la curva NO LINEAL de escala de letra que introdujo Android 14 — medir
 # ahí es medir lo que el usuario realmente recibe.
-robolectric = "4.14.1"
+robolectric = "4.18.1"
 androidxTestJunit = "1.2.1"
 espresso = "3.6.1"
 
