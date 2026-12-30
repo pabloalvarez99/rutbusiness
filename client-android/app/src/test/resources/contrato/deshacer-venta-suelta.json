@@ -1,0 +1,15 @@
+{
+  "order": "order:venta",
+  "tipo": "venta",
+  "motivo": "La feriante deshizo la venta desde la app",
+  "items": [
+    {
+      "product": "product:venta_suelta",
+      "product_name": "Venta suelta",
+      "quantity": 1,
+      "unit_price": "2500",
+      "restock": false
+    }
+  ],
+  "metodo_reembolso": "efectivo"
+}

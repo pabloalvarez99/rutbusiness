@@ -1,0 +1,55 @@
+id	frase	categoria	antes	espera	producto	cantidad	unidad	precio	total	persona	pago	respuesta	origen
+F01	Vendí 2 kg de tomates a 2000	kilo	-	vender	Tomates	2	kilo	2000	4000	-	efectivo	-	app: client-android/app/src/main/kotlin/cl/rutbusiness/app/ui/assist/AssistSugerencias.kt:33
+F02	vendí tres kilos de tomate a dos mil	kilo	-	vender	Tomates	3	kilo	2000	6000	-	efectivo	-	documento: CLAUDE.md:76-77
+F03	vendí 3 kilos de papas	kilo	-	vender	Papa	3	kilo	1200	3600	-	efectivo	Usa el precio del puesto porque no dijo otro	inventada
+F04	me compraron 2 kilos de zanahoria a 1000	kilo	-	vender	Zanahoria	2	kilo	1000	2000	-	efectivo	-	inventada
+F05	anota 2 kilos de cebolla a 900	kilo	-	vender	Cebolla	2	kilo	900	1800	-	efectivo	Es una venta, no un producto nuevo	inventada
+F07	vendí una malla de naranja a luca y media	unidad	-	vender	Naranja	1	malla	1500	1500	-	efectivo	-	inventada
+F08	vendí un cajón de tomates a 12 lucas	unidad	-	vender	Tomates	1	cajón	12000	12000	-	efectivo	Los 12.000 son por el cajón. El precio guardado del kilo no cambia	inventada
+F09	vendí una docena de huevos a 3000	unidad	-	vender	Huevos	1	docena	3000	3000	-	efectivo	Los 3.000 son por la docena. El precio guardado de la bandeja no cambia	inventada
+F10	vendí 3 lucas de papas	monto	-	vender_monto	Papa	-	-	-	3000	-	efectivo	-	inventada
+F11	cóbrale 3500	monto	-	vender_monto	-	-	-	-	3500	-	efectivo	-	inventada
+F12	vendí 5000 de tomates	monto+trampa	-	vender_monto	Tomates	-	-	-	5000	-	efectivo	Son 5.000 pesos, no 5.000 kilos	inventada
+F13	vendí medio kilo de tomate a 2000	fraccion	-	preguntar	Tomates	0,5	kilo	2000	1000	-	efectivo	¿Te anoto $1.000 de tomates? Es medio kilo a $2.000 el kilo	inventada
+F14	vendí 1,5 kilos de papa a 1200	fraccion	-	preguntar	Papa	1,5	kilo	1200	1800	-	efectivo	¿Te anoto $1.800 de papa? Es kilo y medio a $1.200 el kilo	inventada
+F15	vendí 1.5 kilos de papa a 1200	fraccion+trampa	-	preguntar	Papa	1,5	kilo	1200	1800	-	efectivo	¿Te anoto $1.800 de papa? Es kilo y medio a $1.200 el kilo	inventada
+F16	vendí un kilo y medio de cebolla a 900	fraccion	-	preguntar	Cebolla	1,5	kilo	900	1350	-	efectivo	¿Te anoto $1.350 de cebolla? Es kilo y medio a $900 el kilo	inventada
+F17	vendí un cuarto de nueces a 2000	fraccion+trampa	-	preguntar	Nueces	0,25	kilo	2000	-	-	efectivo	¿Los $2.000 son por el cuarto o por el kilo?	inventada
+F18	vendí 3 kilos de tomates a 1500	precio-dicho	-	vender	Tomates	3	kilo	1500	4500	-	efectivo	Manda el precio dicho, no el del puesto	inventada
+F20	vendí 6 kilos de papa por 3 mil	precio-dicho	-	vender	Papa	6	kilo	-	3000	-	efectivo	Los 3.000 son por los 6 kilos, no por cada uno	publica: https://www.radioagricultura.cl/noticias/economia/ministro-de-agricultura-aconseja-las-ferias-libres-son-un-60-mas-baratas-que-otros-canales-de-distribucion-en-frutas-y-verduras_20240229/
+F21	vendí 2 kilos de papa a 1000 y 1 de cebolla a 900	varios	-	vender	Papa + Cebolla	2 + 1	kilo + kilo	1000 + 900	2900	-	efectivo	-	inventada
+F22	vendí 1 lechuga, 2 atados de perejil y un kilo de limón	varios	-	vender	Lechuga + Perejil + Limón	1 + 2 + 1	unidad + atado + kilo	800 + 400 + 1500	3100	-	efectivo	-	inventada
+F23	vendí 2 kilos de manzana a 1800, me transfirió	pago	-	vender	Manzana	2	kilo	1800	3600	-	transferencia	-	inventada
+F24	vendí 3 mallas de naranja a 2500, me pagó con tarjeta	pago	-	vender	Naranja	3	malla	2500	7500	-	tarjeta	Sirve débito o crédito: para ella los dos son tarjeta	inventada
+F25	Anota 2 kg de tomates a 2000 fiado a Don Juan	fiar	-	fiar	Tomates	2	kilo	2000	4000	Don Juan	fiado	-	app: client-android/app/src/main/kotlin/cl/rutbusiness/app/ui/assist/AssistSugerencias.kt:34
+F26	fié tomates a Rosa a 2000	fiar	-	fiar_monto	Tomates	-	-	-	2000	Señora Rosa	fiado	No dijo cuántos kilos: lo seguro es la deuda de 2.000. No inventar un kilo	app: client-android/app/src/main/kotlin/cl/rutbusiness/app/ui/fiado/CopyFiado.kt:12
+F27	fié 5 lucas a la señora Rosa	fiar	-	fiar_monto	-	-	-	-	5000	Señora Rosa	fiado	-	documento: CLAUDE.md:158
+F28	fíale a don Juan 2 kilos de papa	fiar	-	fiar	Papa	2	kilo	1200	2400	Don Juan	fiado	Usa el precio del puesto porque no dijo otro	inventada
+F29	anótale 2 atados de cilantro a don Juan	fiar	-	fiar	Cilantro	2	atado	500	1000	Don Juan	fiado	Usa el precio del puesto porque no dijo otro	inventada
+F30	don Juan me quedó debiendo 3 mil de las papas	fiar	-	fiar_monto	Papa	-	-	-	3000	Don Juan	fiado	Se suma a lo que ya debía	inventada
+F31	fíale una malla de naranja a don Manuel	fiar-nuevo	-	preguntar	Naranja	1	malla	2500	2500	Don Manuel	fiado	No tengo a don Manuel. ¿Lo agrego y le fío $2.500?	inventada
+F32	fíale un kilo de tomate a doña Carmen	nombre-repetido+trampa	-	preguntar	Tomates	1	kilo	2000	2000	Carmen de las flores + Carmen del pan	fiado	¿A cuál Carmen: Carmen de las flores o Carmen del pan?	inventada
+F33	doña Carmen me pagó 2000	nombre-repetido+trampa	-	preguntar	-	-	-	-	2000	Carmen de las flores + Carmen del pan	-	¿Cuál Carmen te pagó: Carmen de las flores o Carmen del pan?	inventada
+F34	doña Rosa me pagó 5000	abono	-	abono	-	-	-	-	5000	Señora Rosa	-	-	app: crates/assist/src/deterministic.rs:1275
+F35	don Juan me abonó 5 lucas	abono	-	abono	-	-	-	-	5000	Don Juan	-	-	inventada
+F36	la señora Rosa me pagó 2 lucas	abono	-	abono	-	-	-	-	2000	Señora Rosa	-	-	inventada
+F37	¿Cuánto vendí hoy?	pregunta	-	responder	-	-	-	-	10000	-	-	Dice las ventas de hoy	app: client-android/app/src/main/kotlin/cl/rutbusiness/app/ui/assist/AssistSugerencias.kt:35
+F38	¿Quién me debe plata?	pregunta	-	responder	-	-	-	-	29000	-	-	Dice el total y nombra a los que más deben	app: client-android/app/src/main/kotlin/cl/rutbusiness/app/ui/assist/AssistSugerencias.kt:37
+F39	¿cuánto me debe don Juan?	pregunta	-	responder	-	-	-	-	12000	Don Juan	-	Dice solo lo de don Juan	inventada
+F40	¿cuánto saqué hoy?	pregunta	-	responder	-	-	-	-	10000	-	-	Dice las ventas de hoy y las llama ventas, no ganancia	app: client-android/app/src/main/kotlin/cl/rutbusiness/app/ui/assist/AssistSugerencias.kt:46
+F41	¿cuánto me quedó?	pregunta+trampa	-	preguntar	-	-	-	-	-	-	-	¿Cuánta plata te quedó o cuánta mercadería?	inventada
+F43	gasté 8 lucas en bencina	gasto	-	gasto	bencina	-	-	-	8000	-	efectivo	-	inventada
+F44	pagué 10 lucas de flete	gasto	-	gasto	flete	-	-	-	10000	-	efectivo	-	inventada
+F45	no, eran 3 kilos	correccion	F01	corregir	Tomates	3	kilo	2000	6000	-	efectivo	Queda una sola venta, la de 3 kilos. El día suma 16.000	inventada
+F46	borra la última	correccion	F01	deshacer	Tomates	2	kilo	2000	4000	-	efectivo	Muestra la venta de $4.000 y pide confirmar antes de borrar. Después el día suma 10.000	inventada
+F48	vendí dos kilos de papá a mil doscientos	dictado	-	vender	Papa	2	kilo	1200	2400	-	efectivo	-	inventada
+F50	vendi 2 kilos de tomate a 2.000	dictado	-	vender	Tomates	2	kilo	2000	4000	-	efectivo	-	inventada
+F51	Anota 1 atado de cilantro a 1500 fiado a doña Ana	precio-dicho	-	fiar	Cilantro	1	atado	1500	1500	Doña Ana	fiado	Manda el precio dicho, no el del puesto	app: client-android/app/src/main/kotlin/cl/rutbusiness/app/ui/assist/AssistSugerencias.kt:36
+F52	vendí 3 lechugas por 2 lucas	unidad+trampa	-	vender	Lechuga	3	unidad	-	2000	-	efectivo	Los 2.000 son por las 3. No da justo por unidad: manda el total	inventada
+F53	doña Ana me debe 5000	fiar	-	fiar_monto	-	-	-	-	5000	Doña Ana	fiado	Hoy no debe nada: queda debiendo 5.000. No decir que quedó anotado antes de confirmar	documento: docs/product/feria-day-1-operator.md:19
+F54	la señora Rosa me pagó todo	abono	-	abono	-	-	-	-	8000	Señora Rosa	-	Es toda su deuda: 8.000	inventada
+F55	vendí 4 choclos a 500 cada uno	producto-nuevo	-	vender	Choclos	4	unidad	500	2000	-	efectivo	No está en el puesto: se propone la venta y el producto se guarda recién al confirmar	inventada
+F56	vendí una docena de huevos	unidad+trampa	-	preguntar	Huevos	1	docena	-	-	-	efectivo	¿A cuánto la docena? El puesto solo tiene precio por bandeja, y ese no sirve	inventada
+F57	vendí docena de huevos a 3000	dictado+trampa	-	vender	Huevos	1	docena	3000	3000	-	efectivo	Es 1 docena a $3.000, no 12 a $3.000	inventada
+F58	¿cuánto cuesta el tomate?	pregunta	-	responder	Tomates	-	kilo	2000	-	-	-	Dice $2.000 el kilo; no anota nada	inventada
+F59	devuelve la última venta	correccion	F01	deshacer	Tomates	2	kilo	2000	4000	-	efectivo	Muestra la venta de $4.000 y pide confirmar antes de devolver la plata. Después el día suma 10.000	inventada

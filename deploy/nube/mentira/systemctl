@@ -1,0 +1,139 @@
+#!/usr/bin/python3
+"""systemctl de mentira para probar.sh. Lee las unidades como systemd: la copia cargada
+vale hasta el próximo daemon-reload, y sin un EnvironmentFile obligatorio no parte.
+No relanza lo que se cae.
+
+En /run/mentira: `falla-stop` hace fallar toda parada; `corta` mata a quien pida daemon-reload.
+"""
+import os
+import pathlib
+import shlex
+import shutil
+import signal
+import subprocess
+import sys
+import time
+
+DISCO = pathlib.Path("/etc/systemd/system")
+ESTADO = pathlib.Path("/run/mentira")
+CARGADO = ESTADO / "cargado"
+
+
+def lee(unidad):
+    if not (CARGADO / unidad).exists():
+        if not (DISCO / unidad).exists():
+            sys.exit(f"Unit {unidad} not found.")
+        CARGADO.mkdir(parents=True, exist_ok=True)
+        shutil.copy(DISCO / unidad, CARGADO)
+    valores = {}
+    for archivo in [CARGADO / unidad, *sorted((CARGADO / f"{unidad}.d").glob("*.conf"))]:
+        for linea in archivo.read_text().splitlines():
+            clave, igual, valor = linea.partition("=")
+            if igual and linea[0] not in "#;":
+                valores.setdefault(clave.strip(), []).append(valor.strip())
+    return valores
+
+
+def entorno_de_archivo(ruta):
+    pares = {}
+    for linea in pathlib.Path(ruta).read_text().splitlines():
+        clave, igual, valor = linea.strip().partition("=")
+        if igual and clave[0] not in "#;":
+            pares[clave] = valor.strip()
+    return pares
+
+
+def pid_de(unidad):
+    try:
+        pid = int((ESTADO / f"{unidad}.pid").read_text())
+        estado = pathlib.Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[0]
+    except (FileNotFoundError, ProcessLookupError):
+        return 0
+    return 0 if estado == "Z" else pid
+
+
+def parar(unidad):
+    if (ESTADO / "falla-stop").exists():
+        sys.exit(f"Job for {unidad} canceled.")
+    pid = pid_de(unidad)
+    if pid:
+        os.kill(pid, signal.SIGTERM)
+        while pid_de(unidad):
+            time.sleep(0.02)
+
+
+def partir(unidad):
+    if pid_de(unidad) or unidad.endswith(".timer"):
+        return
+    u = lee(unidad)
+    entorno = {"PATH": "/usr/bin:/bin"}
+    for linea in u.get("Environment", []):
+        entorno.update(par.split("=", 1) for par in shlex.split(linea))
+    for ruta in u.get("EnvironmentFile", []):
+        if ruta.startswith("-") and not os.path.exists(ruta[1:]):
+            continue
+        if not os.path.exists(ruta.lstrip("-")):
+            sys.exit(f"{unidad}: Failed to load environment files: No such file or directory")
+        entorno.update(entorno_de_archivo(ruta.lstrip("-")))
+    usuario = u.get("User", ["root"])[-1]
+    with open(ESTADO / f"{unidad}.log", "ab") as registro:
+        try:
+            proceso = subprocess.Popen(
+                shlex.split(u["ExecStart"][-1]),
+                cwd=u.get("WorkingDirectory", ["/"])[-1],
+                env=entorno,
+                user=usuario,
+                group=usuario,
+                extra_groups=[],
+                stdin=subprocess.DEVNULL,
+                stdout=registro,
+                stderr=registro,
+                start_new_session=True,
+            )
+        except OSError as error:
+            registro.write(f"no pudo ejecutar: {error}\n".encode())
+            return
+    (ESTADO / f"{unidad}.pid").write_text(str(proceso.pid))
+
+
+def main():
+    propiedad, resto, opciones = None, [], set()
+    argumentos = iter(sys.argv[1:])
+    for a in argumentos:
+        if a == "-p":
+            propiedad = next(argumentos)
+        elif a.startswith("-"):
+            opciones.add(a)
+        else:
+            resto.append(a)
+    orden, unidades = resto[0], [u if "." in u else f"{u}.service" for u in resto[1:]]
+    ESTADO.mkdir(parents=True, exist_ok=True)
+
+    if orden == "daemon-reload":
+        if (ESTADO / "corta").exists():
+            (ESTADO / "corta").unlink()
+            os.kill(os.getppid(), signal.SIGKILL)
+        shutil.rmtree(CARGADO, ignore_errors=True)
+        shutil.copytree(DISCO, CARGADO)
+    for unidad in unidades:
+        if orden == "cat":
+            if not (DISCO / unidad).exists():
+                sys.exit(f"No files found for {unidad}.")
+        elif orden in ("stop", "restart"):
+            parar(unidad)
+        elif orden == "is-active":
+            if not pid_de(unidad):
+                print("" if "--quiet" in opciones else "failed")
+                sys.exit(3)
+        elif orden == "is-enabled":
+            sys.exit(0 if (ESTADO / f"{unidad}.enabled").exists() else 1)
+        elif orden == "enable":
+            lee(unidad)
+            (ESTADO / f"{unidad}.enabled").touch()
+        elif orden == "show":
+            print(pid_de(unidad) if propiedad == "MainPID" else " ".join(lee(unidad).get(propiedad, [])))
+        if orden in ("start", "restart") or (orden == "enable" and "--now" in opciones):
+            partir(unidad)
+
+
+main()

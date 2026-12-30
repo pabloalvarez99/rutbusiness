@@ -1,0 +1,130 @@
+name: android
+
+# APK Android por ABI (nunca universal: piso de hardware, CLAUDE.md regla 2).
+#
+# Con los secretos RB_KEYSTORE_* firma el release y lo sube como artefacto.
+# Sin ellos, y siempre en un PR, usa un keystore de desarrollo que muere con la
+# corrida: el release se compila y se comprueba, pero solo se sube el debug. Un
+# release firmado con otra clave no se puede actualizar después con el de verdad.
+#
+# Secretos: RB_KEYSTORE_BASE64 (`base64 -w0 archivo.jks`), RB_KEYSTORE_PASSWORD,
+# RB_KEY_ALIAS y RB_KEY_PASSWORD (opcional si es la misma clave).
+# Variable: RB_URL_NUBE, la dirección pública a la que apunta «Crear mi negocio».
+on:
+  push:
+    branches: [main]
+    paths: ["client-android/**", ".github/workflows/android.yml"]
+  pull_request:
+    paths: ["client-android/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+    inputs:
+      url_nube:
+        description: "Dirección https de la nube (vacío: usa la variable RB_URL_NUBE)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  URL_NUBE: ${{ inputs.url_nube || vars.RB_URL_NUBE }}
+
+jobs:
+  apk:
+    name: APK por ABI
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        # Explícito para tener pipefail: `comprobar-apk.sh | tee` debe fallar.
+        shell: bash
+        working-directory: client-android
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # versionCode = cantidad de commits; con depth=1 daría siempre 1.
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      # Sin este NDK, AGP empaqueta los .so con símbolos de debug: megas de más.
+      - name: instalar NDK
+        run: |
+          ndk=$(sed -n 's/.*ndkVersion = "\(.*\)".*/\1/p' app/build.gradle.kts)
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$ndk" > /dev/null || true
+          test -d "$ANDROID_HOME/ndk/$ndk"
+
+      - name: revisar la dirección de la nube
+        run: |
+          if [ -n "$URL_NUBE" ] && ! [[ "$URL_NUBE" =~ ^https://[A-Za-z0-9.-]+(:[0-9]+)?/?$ ]]; then
+            echo "::error::La dirección de la nube debe ser https://dominio, sin ruta."
+            exit 1
+          fi
+
+      - name: preparar firma
+        id: firma
+        env:
+          # En un PR no se leen: el código del PR aún no está revisado.
+          B64: ${{ github.event_name != 'pull_request' && secrets.RB_KEYSTORE_BASE64 || '' }}
+          CLAVE: ${{ github.event_name != 'pull_request' && secrets.RB_KEYSTORE_PASSWORD || '' }}
+          ALIAS: ${{ github.event_name != 'pull_request' && secrets.RB_KEY_ALIAS || '' }}
+        run: |
+          jks="$RUNNER_TEMP/rutbusiness.jks"
+          if [ -n "$B64" ] && [ -n "$CLAVE" ] && [ -n "$ALIAS" ]; then
+            printf '%s' "$B64" | base64 -d > "$jks"
+            echo "tipo=publicacion" >> "$GITHUB_OUTPUT"
+          elif [ -z "$B64$CLAVE$ALIAS" ]; then
+            keytool -genkeypair -keystore "$jks" -storetype PKCS12 \
+              -storepass desarrollo -alias rutbusiness-dev \
+              -keyalg RSA -keysize 2048 -validity 30 \
+              -dname "CN=RutBusiness Dev, O=RutBusiness, C=CL"
+            echo "tipo=desarrollo" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Faltan secretos de firma: van juntos RB_KEYSTORE_BASE64, RB_KEYSTORE_PASSWORD y RB_KEY_ALIAS."
+            exit 1
+          fi
+          echo "RB_KEYSTORE_FILE=$jks" >> "$GITHUB_ENV"
+
+      - name: pruebas y APK debug
+        run: ./gradlew --no-daemon testDebugUnitTest assembleDebug "-Prb.urlNube=$URL_NUBE"
+
+      - name: APK release
+        env:
+          RB_KEYSTORE_PASSWORD: ${{ steps.firma.outputs.tipo == 'publicacion' && secrets.RB_KEYSTORE_PASSWORD || 'desarrollo' }}
+          RB_KEY_ALIAS: ${{ steps.firma.outputs.tipo == 'publicacion' && secrets.RB_KEY_ALIAS || 'rutbusiness-dev' }}
+          RB_KEY_PASSWORD: ${{ steps.firma.outputs.tipo == 'publicacion' && secrets.RB_KEY_PASSWORD || '' }}
+        run: ./gradlew --no-daemon assembleRelease "-Prb.urlNube=$URL_NUBE"
+
+      - name: comprobar los APK
+        env:
+          FIRMA: ${{ steps.firma.outputs.tipo }}
+        run: bash scripts/comprobar-apk.sh "$FIRMA" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: subir release firmado
+        if: steps.firma.outputs.tipo == 'publicacion'
+        uses: actions/upload-artifact@v4
+        with:
+          name: rutbusiness-apk-release
+          path: client-android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+
+      - name: subir debug
+        if: steps.firma.outputs.tipo == 'desarrollo'
+        uses: actions/upload-artifact@v4
+        with:
+          name: rutbusiness-apk-debug
+          path: client-android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: borrar keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/rutbusiness.jks"

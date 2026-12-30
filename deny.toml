@@ -1,0 +1,55 @@
+# cargo-deny config. Schema v2 (cargo-deny >= 0.18).
+# Policy mirrors the original ci-hardening spec; key names updated for v2.
+
+[graph]
+all-features = true
+
+[bans]
+# Multiple versions of the same crate → warn (informational, surfaces dupe trees).
+multiple-versions = "warn"
+# Wildcard `*` version requirements → deny (footgun for supply chain).
+wildcards = "deny"
+# Las dependencias por ruta entre crates propios no llevan versión.
+allow-wildcard-paths = true
+
+[licenses]
+# SPDX expression allow-list. Anything outside this list fails the check.
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "BSD-3-Clause",
+    "BSD-2-Clause",
+    "ISC",
+    "Unicode-DFS-2016",
+    "Zlib",
+    "CC0-1.0",
+    "MPL-2.0",
+    "Unicode-3.0",
+    "Unlicense",
+    "CDLA-Permissive-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+]
+# SurrealDB es BSL 1.1 (no es open source). Se admite solo para estos dos
+# crates y queda avisado en NOTICE.
+exceptions = [
+    { allow = ["BUSL-1.1"], crate = "surrealdb" },
+    { allow = ["BUSL-1.1"], crate = "surrealdb-core" },
+]
+confidence-threshold = 0.93
+
+[[licenses.clarify]]
+crate = "surrealdb"
+expression = "BUSL-1.1"
+license-files = [{ path = "LICENSE", hash = 0x2273894e }]
+
+[[licenses.clarify]]
+crate = "surrealdb-core"
+expression = "BUSL-1.1"
+license-files = [{ path = "LICENSE", hash = 0x2273894e }]
+
+[advisories]
+version = 2
+# Vulnerabilities are always deny in v2 (no longer toggleable).
+# Unmaintained: scope = "all" mirrors legacy "warn" semantics (report across full graph).
+unmaintained = "all"
+yanked = "deny"

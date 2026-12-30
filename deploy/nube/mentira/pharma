@@ -1,0 +1,18 @@
+#!/usr/bin/python3
+"""pharma de mentira para probar.sh: solo `config`. Como la de verdad, muestra el secreto
+cuando todo va bien y cita el valor malo cuando falla."""
+import json
+import os
+import sys
+
+CAMPOS = "BIND DB__PATH DB__NAMESPACE DB__DATABASE JWT__SECRET JWT__ISSUER JWT__TTL_SECONDS OTLP__SERVICE_NAME"
+
+if sys.argv[1:] != ["config"]:
+    sys.exit("pharma de mentira: solo sé `config`")
+valores = {c: os.environ.get(f"PHARMA__{c}") for c in CAMPOS.split()}
+for campo, valor in valores.items():
+    if valor is None:
+        sys.exit(f"Error: missing field `{campo.split('__')[-1].lower()}`")
+if not valores["JWT__TTL_SECONDS"].isdigit():
+    sys.exit(f'Error: invalid type: string "{valores["JWT__TTL_SECONDS"]}", expected an integer')
+print(json.dumps(valores, indent=2))

@@ -1,0 +1,13 @@
+RutBusiness — third-party notices
+
+The MIT license (see LICENSE) covers the source code of this project.
+Third-party components keep their own licenses; their texts are in
+THIRD_PARTY_NOTICES.md. In particular:
+
+- SurrealDB (crates `surrealdb` and `surrealdb-core`), the embedded database
+  linked into the server binaries, is distributed under the Business Source
+  License 1.1, which is not an open source license. Its Additional Use Grant
+  forbids offering it as a "Database Service"; each version changes to
+  Apache-2.0 on its Change Date. See the LICENSE file shipped in those crates.
+- Public Sans font, SIL Open Font License 1.1
+  (client-android/design/licenses/PublicSans-OFL.txt).

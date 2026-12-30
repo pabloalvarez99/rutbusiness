@@ -1,0 +1,19 @@
+tipo	nombre	precio	unidad	debe
+producto	Tomates	2000	kilo	-
+producto	Papa	1200	kilo	-
+producto	Cebolla	900	kilo	-
+producto	Limón	1500	kilo	-
+producto	Zanahoria	1000	kilo	-
+producto	Manzana	1800	kilo	-
+producto	Zapallo	800	kilo	-
+producto	Lechuga	800	unidad	-
+producto	Cilantro	500	atado	-
+producto	Perejil	400	atado	-
+producto	Huevos	4500	bandeja	-
+producto	Naranja	2500	malla	-
+persona	Don Juan	-	-	12000
+persona	Señora Rosa	-	-	8000
+persona	Doña Ana	-	-	0
+persona	Carmen de las flores	-	-	6000
+persona	Carmen del pan	-	-	3000
+venta de hoy	efectivo	10000	-	-

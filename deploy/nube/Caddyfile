@@ -1,0 +1,44 @@
+# TLS y puerta de entrada de la nube. En la caja: /etc/caddy/Caddyfile
+#
+# RUTAGENT_HOST es el nombre del sitio, nunca una IP. Llega por el agregado de
+# caddy.service (caddy-nombre.conf); exportarlo en la terminal no sirve.
+# El certificado sale solo si el DNS del nombre ya apunta a esta caja.
+#
+# /var/log/caddy no se copia a notas ni a tickets: puede traer claves que un
+# cliente mandó mal.
+
+{$RUTAGENT_HOST} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		X-Frame-Options DENY
+		-Server
+	}
+
+	# Un respaldo de 4 MiB viaja en base64 y pesa 5,6 MB. La API todavía corta en 2 MiB.
+	request_body {
+		max_size 6MB
+	}
+
+	log {
+		output file /var/log/caddy/rutagent.log
+		format json
+	}
+
+	# Cerradas a internet: el manual de la API, las métricas, el buzón entre nodos, la creación de
+	# la primera cuenta (si la base está vacía, la crearía quien llegue primero) y la copia
+	# manual, con la que cualquier puesto puede llenar el disco. /app se abre cuando un enlace
+	# ya no pueda elegir a qué servidor va la clave (?api=). comprobar.sh tiene la misma lista.
+	@cerradas path /docs /docs/* /metrics /metrics/* /agent/* /api/v1/setup /api/v1/admin/backup /api/v1/admin/backup/* /app /app/*
+	handle @cerradas {
+		respond 404
+	}
+
+	handle {
+		reverse_proxy 127.0.0.1:8080
+	}
+}

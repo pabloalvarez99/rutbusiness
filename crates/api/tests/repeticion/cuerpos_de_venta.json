@@ -1,0 +1,30 @@
+{
+  "descripcion": "Lo que manda hoy cada cliente en POST /api/v1/pos/sale. Se guarda para que un cambio del servidor no deje de leer una venta que ya espera en la cola de un teléfono. No se editan: si un cliente cambia, se agrega otra entrada. {{producto}} y {{clienta}} los pone la prueba.",
+  "ventas": [
+    {
+      "cliente": "teléfono, efectivo con vuelto",
+      "clave": "3f8e1d64-6a0b-4d1f-9d55-0a4b7c2e9f10",
+      "cuerpo": {"items": [{"product": "{{producto}}", "product_name": "Tomates", "quantity": 3, "unit_price": "990"}], "payment_method": "pos_cash", "cash_amount": "5000"}
+    },
+    {
+      "cliente": "teléfono, fiado",
+      "clave": "b2c7a9f0-13de-4f6a-8a35-5d9e0f417c22",
+      "cuerpo": {"items": [{"product": "{{producto}}", "product_name": "Tomates", "quantity": 1, "unit_price": "990"}], "payment_method": "pos_fiado", "customer": "{{clienta}}"}
+    },
+    {
+      "cliente": "web gratis, efectivo",
+      "clave": "pos-1766361600000",
+      "cuerpo": {"items": [{"product": "{{producto}}", "product_name": "Tomates", "quantity": 2, "unit_price": "990"}], "payment_method": "pos_cash", "cash_amount": "1980"}
+    },
+    {
+      "cliente": "web gratis, débito",
+      "clave": "pos-1766361600001",
+      "cuerpo": {"items": [{"product": "{{producto}}", "product_name": "Tomates", "quantity": 2, "unit_price": "990"}], "payment_method": "pos_debit", "card_amount": "1980"}
+    },
+    {
+      "cliente": "escritorio y PWA, pago mixto con descuento",
+      "clave": "0c6d2f3b-7e41-4b9c-b1a8-94e6d5a3f077",
+      "cuerpo": {"items": [{"product": "{{producto}}", "product_name": "Tomates", "quantity": 3, "unit_price": "990"}], "payment_method": "pos_mixed", "cash_amount": "1000", "card_amount": "1900", "discount": "70", "customer": "{{clienta}}"}
+    }
+  ]
+}

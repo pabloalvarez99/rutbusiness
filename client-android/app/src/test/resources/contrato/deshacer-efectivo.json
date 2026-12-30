@@ -1,0 +1,15 @@
+{
+  "order": "order:venta",
+  "tipo": "venta",
+  "motivo": "La feriante deshizo la venta desde la app",
+  "items": [
+    {
+      "product": "product:tomate",
+      "product_name": "Tomate",
+      "quantity": 2,
+      "unit_price": "1500",
+      "restock": true
+    }
+  ],
+  "metodo_reembolso": "efectivo"
+}

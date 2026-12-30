@@ -1,0 +1,44 @@
+# systemd — API de RutBusiness en la nube de feria.
+# La pone instalar.sh en /etc/systemd/system/. Parte de /opt/rutbusiness/actual,
+# que apunta a la versión en uso. Escucha solo en 127.0.0.1; Caddy atiende el 443.
+
+[Unit]
+Description=RutBusiness API (nube feria)
+After=network-online.target
+Wants=network-online.target
+# Nunca deja de volver, aunque se caiga muchas veces seguidas.
+StartLimitIntervalSec=0
+
+[Service]
+User=rutbusiness
+Group=rutbusiness
+# Sin guion al principio: si api.env no está, no parte. Con guion partiría en
+# 0.0.0.0 y con otra base, vacía.
+EnvironmentFile=/etc/rutbusiness/api.env
+WorkingDirectory=/var/lib/rutbusiness
+ExecStart=/opt/rutbusiness/actual/pharma-api
+Restart=always
+RestartSec=5
+LimitNOFILE=65535
+UMask=0077
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+SystemCallArchitectures=native
+ReadWritePaths=/var/lib/rutbusiness
+
+# Sin WatchdogSec: pharma-api no hace sd_notify.
+# Sin MemoryDenyWriteExecute: puede romper allocators de un binario Rust.
+
+[Install]
+WantedBy=multi-user.target

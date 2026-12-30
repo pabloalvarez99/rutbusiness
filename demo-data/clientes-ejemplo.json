@@ -1,0 +1,21 @@
+{
+  "customers": [
+    {
+      "email": "abril.prueba@example.com",
+      "name": "Abril Prueba",
+      "external_id": "00000000-0000-4000-8000-000000000001",
+      "phone": "+56900000001"
+    },
+    {
+      "email": "cuenta.demo@example.com",
+      "name": "cuenta.demo",
+      "external_id": "00000000-0000-4000-8000-000000000002"
+    },
+    {
+      "email": "benito.ejemplo@example.com",
+      "name": "Benito Ejemplo",
+      "external_id": "00000000-0000-4000-8000-000000000003",
+      "phone": "+56900000003"
+    }
+  ]
+}
