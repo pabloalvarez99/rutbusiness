@@ -35,13 +35,13 @@ utoipa-swagger-ui.workspace = true
 axum-prometheus.workspace = true
 # Same `metrics` facade version axum-prometheus 0.7 records through, so custom
 # counters land in the global recorder rendered at /metrics.
-metrics = "0.23"
+metrics = "0.24"
 chrono.workspace = true
 rust_decimal = { version = "1.37", features = ["serde-with-str"] }
 surrealdb.workspace = true
 uuid.workspace = true
 csv.workspace = true
-sha2 = "0.10"
+sha2 = "0.11"
 hmac.workspace = true
 bitflags = "2"
 hex.workspace = true
@@ -68,7 +68,7 @@ serde_json.workspace = true
 filetime = "0.2"
 rust_decimal = { version = "1.37", features = ["serde-with-str"] }
 hmac.workspace = true
-sha2 = "0.10"
+sha2 = "0.11"
 hex.workspace = true
 jsonwebtoken.workspace = true
 # CRL refresh unit test signs ephemeral CRLs (base64 sig over canonical-JSON).
@@ -77,7 +77,7 @@ base64.workspace = true
 # subirlo, para poder afirmar que ninguna ruta lo devuelve en claro. Sólo test:
 # el server nunca cifra ni descifra nada.
 aes-gcm.workspace = true
-metrics-util = { version = "0.17", features = ["debugging"] }
+metrics-util = { version = "0.20", features = ["debugging"] }
 # DTE endpoint tests mint a synthetic CAF + cert PEM (mirrors crates/dte tests).
 rsa = { workspace = true, features = ["pem"] }
 # Bench-only extras. `surrealdb` here re-declares with `kv-mem` so benches can
@@ -85,7 +85,7 @@ rsa = { workspace = true, features = ["pem"] }
 # Cargo merges features across the two declarations for the test/bench build,
 # but the bin still ships kv-surrealkv only.
 surrealdb = { workspace = true, features = ["kv-mem"] }
-criterion = { version = "0.5", default-features = false, features = ["async_tokio"] }
+criterion = { version = "0.8", default-features = false, features = ["async_tokio"] }
 
 [[bench]]
 name = "pos_sale"
