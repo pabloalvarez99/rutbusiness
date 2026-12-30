@@ -63,7 +63,7 @@ tauri-plugin-updater = "2"
 # RAW spooler access for ESC/POS thermal printers. Windows-only target:
 # the same 0.61 line Tauri already pulls, so no new dependency tree.
 [target.'cfg(windows)'.dependencies]
-windows = { version = "0.61", features = ["Win32_Graphics_Printing", "Win32_Foundation"] }
+windows = { version = "0.62", features = ["Win32_Graphics_Printing", "Win32_Foundation"] }
 
 [features]
 # Default feature set; custom protocols toggled by Tauri tooling when needed.
