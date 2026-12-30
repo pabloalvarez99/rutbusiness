@@ -1,4 +1,4 @@
-//! Scoped API-key auth for the public DSS storefront seam (ADR-0014 L1).
+//! Scoped API-key auth for the public storefront seam (ADR-0012).
 //!
 //! The two public endpoints — `GET /api/v1/public/catalog` (Patrón A) and
 //! `POST /api/v1/public/orders/web` (Patrón C) — are opt-in. When the operator

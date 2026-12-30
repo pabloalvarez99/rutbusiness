@@ -1,4 +1,4 @@
-//! Nota de crédito electrónica tipo 61 (subtask 9.1.f). Reusa los builders
+//! Nota de crédito electrónica tipo 61. Reusa los builders
 //! de `factura`; agrega la validación de referencias obligatorias.
 
 use crate::types::{Dte, EmisorConfig};

@@ -36,9 +36,9 @@ import org.robolectric.annotation.GraphicsMode
  *
  * El peor caso de esta pantalla es una falla: ahí conviven un bloque de error
  * con dos párrafos, tres botones de ancho completo y una frase de cierre, todo
- * en 360dp con la letra al doble. Si a esa escala «Seguir sin boleta» queda
+ * en 360dp con la letra al doble. Si a esa escala «Seguir sin comprobante» queda
  * fuera de alcance, la dueña se queda encerrada frente a una impresora rota con
- * la venta ya cobrada — que es exactamente lo que este encargo prohíbe.
+ * la venta ya cobrada — que es exactamente lo que está prohibido.
  *
  * `NATIVE` no es opcional: con los gráficos por defecto de Robolectric el motor
  * de texto mide ~0,5dp por carácter y toda aserción de ancho pasaría sin
@@ -242,7 +242,7 @@ class ImpresoraEscalaTest {
 
         compose.onAllNodes(hasText("«Epson TM-T20» no contesta", substring = true))[0]
             .performScrollTo().assertIsDisplayed()
-        compose.onAllNodes(hasText("Seguir sin boleta") and hasClickAction())[0]
+        compose.onAllNodes(hasText("Seguir sin comprobante") and hasClickAction())[0]
             .performScrollTo().assertIsDisplayed()
         compose.onAllNodes(hasText("La venta ya está cobrada", substring = true))[0]
             .performScrollTo().assertIsDisplayed()
@@ -280,7 +280,7 @@ class ImpresoraEscalaTest {
         )
         montar(2.0f) { TarjetaDeImpresion(vm = vm, ordenId = "order:abc") }
 
-        compose.onAllNodes(hasText("Imprimir boleta") and hasClickAction())[0]
+        compose.onAllNodes(hasText("Imprimir comprobante") and hasClickAction())[0]
             .performScrollTo().assertIsDisplayed()
         compose.onAllNodes(hasText("Sale por «Epson TM-T20»", substring = true))[0]
             .performScrollTo().assertIsDisplayed()

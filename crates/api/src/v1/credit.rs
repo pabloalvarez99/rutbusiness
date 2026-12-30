@@ -1,4 +1,4 @@
-//! Cuenta corriente / fiado (V1) — estado de cuenta + abonos.
+//! Cuenta corriente / fiado — estado de cuenta + abonos.
 //!
 //! El CARGO de una venta fiada lo genera el sale path (`payment_method =
 //! pos_fiado`). Acá exponemos leer la cuenta y registrar abonos. cashier+ (el

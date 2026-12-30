@@ -1,4 +1,4 @@
-//! Subtask 9.1.h — cierres X / Z.
+//! Cierres X / Z.
 
 mod common;
 

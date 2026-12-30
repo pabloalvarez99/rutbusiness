@@ -28,14 +28,14 @@ import {
   parseExpense,
   expenseTotal,
   cashEgresos,
-  // lane B
+  // ---
   fefoOrder,
   abcClassify,
 } from "./stock-helpers";
 
 // --------------------------------------------------------------------------
 // Journey 1 — Compras: crear OC multilínea → recibir parcial → recibir total.
-//   Costo promedio ponderado actualiza, stock sube. (charter LANE A #1)
+//   Costo promedio ponderado actualiza, stock sube.
 // --------------------------------------------------------------------------
 describe("journey · compra → recepción parcial → total → WAC + stock", () => {
   it("acumula stock y recalcula el costo promedio paso a paso", () => {
@@ -120,7 +120,7 @@ describe("journey · WAC base rule (primer ingreso / stock agotado)", () => {
 
 // --------------------------------------------------------------------------
 // Journey 3 — Inventario: alta SKU → lote/vencimiento → alerta mínimo → ajuste
-//   de stock auditado. (charter LANE A #2)
+//   de stock auditado.
 // --------------------------------------------------------------------------
 describe("journey · alta producto → lote → alerta stock bajo → ajuste auditado", () => {
   it("recorre el ciclo de stock con sus pills y validaciones", () => {
@@ -151,7 +151,7 @@ describe("journey · alta producto → lote → alerta stock bajo → ajuste aud
 
 // --------------------------------------------------------------------------
 // Journey 4 — Gastos: registrar gasto → refleja en total y en la caja (egreso
-//   en efectivo toca el cajón; transferencia no). (charter LANE A #3)
+//   en efectivo toca el cajón; transferencia no).
 // --------------------------------------------------------------------------
 describe("journey · gasto → total del período → impacto en caja", () => {
   it("valida, normaliza y suma; sólo el efectivo golpea la caja", () => {
@@ -189,7 +189,7 @@ describe("journey · gasto → total del período → impacto en caja", () => {
 
 // --------------------------------------------------------------------------
 // Journey 5 — Multi-rubro: minimarket NO usa principio activo/laboratorio/receta
-//   pero SÍ usa lote/vencimiento para perecibles (pan, leche). (charter LANE A #4)
+//   pero SÍ usa lote/vencimiento para perecibles (pan, leche).
 // --------------------------------------------------------------------------
 describe("journey · multi-rubro (farmacia vs minimarket)", () => {
   it("oculta campos clínicos fuera de farmacia, conserva lote/vencimiento", () => {
@@ -225,7 +225,7 @@ describe("journey · multi-rubro (farmacia vs minimarket)", () => {
 // Journey 6 — Estados de OC en español, sin fuga de inglés. Regresión del bug
 //   `partial` (estado fantasma) → KPI sub-contaba y el filtro venía vacío.
 // --------------------------------------------------------------------------
-describe("journey · estados de OC traducidos + KPIs correctos (BUG-marvin-001)", () => {
+describe("journey · estados de OC traducidos + KPIs correctos", () => {
   const ALL: PoStatus[] = [
     "draft",
     "sent",
@@ -270,7 +270,7 @@ describe("journey · estados de OC traducidos + KPIs correctos (BUG-marvin-001)"
     expect(poIsReceivable("draft")).toBe(false); // hay que emitirla primero
   });
 
-  // BUG-bob-002 bridge: a draft is NOT receivable, but it IS sendable. The UI
+  // A draft is NOT receivable, but it IS sendable. The UI
   // gates the "Enviar al proveedor" button on poIsSendable so the operator can
   // walk draft → sent → recibir without the server 409 dead-end.
   it("solo el draft es enviable (draft → sent); el resto ya fue emitido", () => {
@@ -293,7 +293,7 @@ describe("journey · estados de OC traducidos + KPIs correctos (BUG-marvin-001)"
 });
 
 // --------------------------------------------------------------------------
-// Journey 7 (LANE B) — Vencimientos próximos en orden FEFO.
+// Journey 7 — Vencimientos próximos en orden FEFO.
 // --------------------------------------------------------------------------
 describe("journey · FEFO — el lote que vence primero se consume/alerta primero", () => {
   it("ordena por vencimiento ascendente, fechas inválidas al final", () => {
@@ -318,7 +318,7 @@ describe("journey · FEFO — el lote que vence primero se consume/alerta primer
 });
 
 // --------------------------------------------------------------------------
-// Journey 8 (LANE B) — Rotación ABC (Pareto) sobre la valorización vendida.
+// Journey 8 — Rotación ABC (Pareto) sobre la valorización vendida.
 // --------------------------------------------------------------------------
 describe("journey · ABC rotación — Pareto sobre la rotación", () => {
   it("clasifica A/B/C por participación acumulada", () => {

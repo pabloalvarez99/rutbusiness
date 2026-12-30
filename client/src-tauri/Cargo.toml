@@ -36,7 +36,7 @@ tauri-plugin-opener = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 # rustls-tls: no OpenSSL / no system C toolchain dependency on Windows. Matches
-# the project's "no libclang/OpenSSL on Windows" stance (see CLAUDE.md stack).
+# the project's "no libclang/OpenSSL on Windows" stance.
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "multipart"] }
 tokio = { version = "1", features = ["sync"] }
 # v4 random UUID for per-request Idempotency-Key on POS sales (generated
@@ -47,9 +47,9 @@ uuid = { version = "1", features = ["v4"] }
 # password/passphrase command arguments).
 secrecy = { version = "0.10", features = ["serde"] }
 
-# Signed auto-updates (P0.1): without this every fix means a manual reinstall
-# on every node. Pubkey lives in tauri.conf.json; the private key stays OFF
-# this machine's repo (client/keys/, gitignored).
+# Signed auto-updates: without this every fix means a manual reinstall
+# on every node. The public key lives in
+# tauri.conf.json; the private key is not part of the repository.
 #
 # DESKTOP-ONLY on purpose: `tauri-plugin-updater` declares android/ios support
 # level "none" (see its Cargo.toml `package.metadata.platforms.support`), so it
@@ -60,7 +60,7 @@ secrecy = { version = "0.10", features = ["serde"] }
 [target.'cfg(any(target_os = "windows", target_os = "macos", target_os = "linux"))'.dependencies]
 tauri-plugin-updater = "2"
 
-# RAW spooler access for ESC/POS thermal printers (P0.4). Windows-only target:
+# RAW spooler access for ESC/POS thermal printers. Windows-only target:
 # the same 0.61 line Tauri already pulls, so no new dependency tree.
 [target.'cfg(windows)'.dependencies]
 windows = { version = "0.61", features = ["Win32_Graphics_Printing", "Win32_Foundation"] }

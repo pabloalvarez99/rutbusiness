@@ -49,7 +49,35 @@ license-files = [{ path = "LICENSE", hash = 0x2273894e }]
 
 [advisories]
 version = 2
-# Vulnerabilities are always deny in v2 (no longer toggleable).
-# Unmaintained: scope = "all" mirrors legacy "warn" semantics (report across full graph).
 unmaintained = "all"
 yanked = "deny"
+# Each entry has no fix within the current dependency requirements. Remove it
+# when the dependency that pins it moves.
+ignore = [
+    # surrealdb 2.x. The fixes ship in surrealdb 3.3 and 4.0, a major upgrade
+    # of the storage engine that needs a data migration.
+    { id = "RUSTSEC-2026-0452", reason = "surrealkv: fixed in surrealdb 4" },
+    { id = "RUSTSEC-2026-0453", reason = "surrealdb: fixed in 3.3" },
+    { id = "RUSTSEC-2026-0454", reason = "surrealdb-core (reblessive): fixed in 4.0" },
+    # Marvin attack timing side channel. No fixed stable release of rsa.
+    { id = "RUSTSEC-2023-0071", reason = "rsa: no fixed release" },
+    # Denial of service on crafted XML. The DTE crate parses operator CAF files
+    # and SII responses; upgrading changes the API used by the signing code.
+    { id = "RUSTSEC-2026-0194", reason = "quick-xml 0.36: pending upgrade" },
+    { id = "RUSTSEC-2026-0195", reason = "quick-xml 0.36: pending upgrade" },
+    # zip is a build dependency of utoipa-swagger-ui. It only unpacks the
+    # Swagger UI archive at build time; it is not in the shipped binaries.
+    { id = "RUSTSEC-2026-0367", reason = "zip: build time only" },
+    { id = "RUSTSEC-2026-0368", reason = "zip: build time only" },
+    { id = "RUSTSEC-2026-0369", reason = "zip: build time only" },
+    { id = "RUSTSEC-2026-0429", reason = "zip: build time only" },
+    { id = "RUSTSEC-2026-0545", reason = "zip: build time only" },
+    { id = "RUSTSEC-2026-0548", reason = "zip: build time only" },
+    # Unmaintained, with no vulnerability reported.
+    { id = "RUSTSEC-2024-0436", reason = "paste" },
+    { id = "RUSTSEC-2025-0052", reason = "async-std" },
+    { id = "RUSTSEC-2025-0141", reason = "bincode" },
+    { id = "RUSTSEC-2026-0441", reason = "pin-utils" },
+    { id = "RUSTSEC-2026-0542", reason = "humantime" },
+    { id = "RUSTSEC-2026-0543", reason = "chrono" },
+]

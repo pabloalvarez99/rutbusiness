@@ -13,11 +13,10 @@ const ESTADO_BADGE: Record<string, { feminine: string; masculine: string; cls: s
 
 export interface DteRowOptions {
   prefix: "bol" | "fac";
-  sendPlan: "Pro" | "Business";
 }
 
 /** Render one server-backed DTE row without allowing malformed fields into HTML. */
-export function dteRowHtml(d: Dte, { prefix, sendPlan }: DteRowOptions): string {
+export function dteRowHtml(d: Dte, { prefix }: DteRowOptions): string {
   const badgeDef = Object.prototype.hasOwnProperty.call(ESTADO_BADGE, d.estado)
     ? ESTADO_BADGE[d.estado]
     : null;
@@ -33,11 +32,7 @@ export function dteRowHtml(d: Dte, { prefix, sendPlan }: DteRowOptions): string 
     actions.push(`<button class="btn-ghost rb-btn ghost" id="${prefix}-xml-${k}" title="Descargar XML firmado">XML</button>`);
   }
   if (d.estado === "signed") {
-    actions.push(`<button class="btn-ghost rb-btn ghost" id="${prefix}-send-${k}" title="Enviar al SII (requiere plan ${sendPlan})">Enviar SII</button>`);
     actions.push(`<button class="btn-ghost-danger" id="${prefix}-cancel-${k}" title="Anular antes de enviar">Anular</button>`);
-  }
-  if (d.estado === "sent") {
-    actions.push(`<button class="btn-ghost rb-btn ghost" id="${prefix}-poll-${k}" title="Consultar veredicto del SII">Consultar</button>`);
   }
   return `
     <tr data-dte="${escapeHtml(d.id)}">

@@ -11,8 +11,8 @@ import org.junit.Test
  * acá: el gate de feria de siempre (nunca sistema, cajón, arqueo, computador,
  * stock, catálogo, boleta), y una propia de este menú — "respaldo" y "cola de
  * subida" no son palabras del puesto y no pueden aparecer en **ningún** rubro,
- * porque son la razón por la que este menú existe (el encargo de la ola las
- * nombra explícitamente como lo que la dueña nunca diría).
+ * porque son la razón por la que este menú existe (la dueña nunca las
+ * diría).
  */
 class CopyMenuTest {
 

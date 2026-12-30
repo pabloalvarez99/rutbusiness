@@ -1,17 +1,9 @@
 //! Shared helpers for `e2e_*` scenario tests. Spawns an in-process app with a
 //! tempfile SurrealKv DB + migrations + JWT-issued admin token.
 //!
-//! NOT touched by other agents — all changes confined to test-time code.
-//!
-//! ## BUG-001 workaround for fixture seeding
-//! Every role-gated WRITE route (`POST /products`, `/batches`, `/pos/sale`, …)
-//! currently 500s because `crate::role::layer` builds its `Stack` with the
-//! `Extension<AllowedRoles>` and the `from_fn` gate in the wrong order (the
-//! gate runs before the extension is injected). So the HTTP `create_product`
-//! / `create_batch` helpers below CANNOT be used to seed. Tests seed fixtures
-//! by calling `domain::*::service` directly (same business logic the handler
-//! wraps) and reserve the HTTP path for READ routes + the `#[ignore]`d
-//! BUG-001 reproductions. See the bitácora bug list.
+//! ## Fixture seeding
+//! Tests seed fixtures by calling `domain::*::service` directly (the same
+//! business logic the handlers wrap) and use HTTP for the behaviour under test.
 
 #![allow(dead_code)]
 
@@ -38,7 +30,7 @@ pub fn tid_thing(tenant_id: &str) -> Thing {
 }
 
 /// Seed a product directly through `domain::catalog::service` (bypasses the
-/// BUG-001 HTTP write gate). Returns the `product:xxx` id.
+/// HTTP role gate). Returns the `product:xxx` id.
 pub async fn seed_product(
     db: &db::Db,
     tenant: &Thing,
@@ -126,8 +118,7 @@ pub struct SaleLine<'a> {
     pub unit_price: &'a str,
 }
 
-/// Drive a full POS sale through `domain::sales::service::post_sale` (bypasses
-/// the BUG-001 HTTP gate). Returns the `PosSaleResponse`.
+/// Drive a full POS sale through `domain::sales::service::post_sale`. Returns the `PosSaleResponse`.
 #[allow(clippy::too_many_arguments)]
 pub async fn seed_sale(
     db: &db::Db,

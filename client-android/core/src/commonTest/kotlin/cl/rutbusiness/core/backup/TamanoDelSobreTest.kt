@@ -142,7 +142,7 @@ class TamanoDelSobreTest {
                 "· ${sobre.envelopeBytes.size / cola.size} B/boleta",
         )
 
-        // Medido 2026-08-09: 65.795 B. Bandas anchas a propósito: esto no fija
+        // Medido: 65.795 B. Bandas anchas a propósito: esto no fija
         // el formato, fija el orden de magnitud con que se hizo la cuenta del
         // ADR-0023. Si el sobre se sale de acá, la cuenta hay que rehacerla, no
         // ajustar el número de arriba.
@@ -159,7 +159,7 @@ class TamanoDelSobreTest {
         val cola = diaDeFeria(ventas = 200)
         val sobre = sobreDe(cola)
         println("MEDIDO cola al tope (200 boletas): sobre ${sobre.envelopeBytes.size} B")
-        // Medido 2026-08-09: 108.073 B. Es el techo real de hoy y es el número
+        // Medido: 108.073 B. Es el techo real de hoy y es el número
         // con el que se eligió el tope por sobre de las cuotas (ADR-0023).
         assertTrue(
             sobre.envelopeBytes.size in 80_000..150_000,
@@ -217,7 +217,7 @@ class TamanoDelSobreTest {
                 "un año (31.200 boletas) ≈ ${31_200L * porBoleta / 1024 / 1024} MB",
         )
 
-        // Medido 2026-08-09: 569 B/boleta → 16 MB de historia al año, sin
+        // Medido: 569 B/boleta → 16 MB de historia al año, sin
         // comprimir. El costo por boleta es lo que se proyecta; el total de
         // este test es sólo la muestra con la que se midió. Es alto porque el
         // snapshot repite el nombre del producto en cada línea y

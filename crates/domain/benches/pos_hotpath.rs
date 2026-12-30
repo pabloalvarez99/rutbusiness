@@ -28,7 +28,7 @@
 //!   (what every phone sends).
 //! - `post_sale_fiado` — on credit, rotating over 2 000 customers.
 //!
-//! Budget (CLAUDE.md § "Performance budget"): POS endpoints <50ms p99 on the
+//! Budget: POS endpoints <50ms p99 on the
 //! minimum target box (i3 + SSD + 8GB). Criterion reports mean/median but NOT
 //! p99, so on top of the Criterion groups this bench runs a **manual percentile
 //! pass** (p50/p95/p99 per op) and prints a table + an explicit budget verdict
@@ -49,7 +49,7 @@
 //! before/after a fix without the harness panicking):
 //!   PHARMA_BENCH_GATE=1                 fail if ANY op breaks the <50ms p99 budget
 //!   PHARMA_BENCH_GATE=cierre_caja_agg   fail only if that op does (comma-list for >1)
-//! e.g. guard BUG-perf-005 post-fix:
+//! e.g. guard the cash-close aggregate:
 //!   PHARMA_BENCH_GATE=cierre_caja_agg cargo bench -p domain --bench pos_hotpath
 
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -401,7 +401,7 @@ async fn op_post_sale_fiado(h: &Harness) {
 
 /// Manual percentile pass: run `op` `samples` times, sort the latencies, print
 /// p50/p95/p99 + a budget verdict. Criterion gives mean/median for regression
-/// tracking but not p99, which is the figure CLAUDE.md's budget is stated in.
+/// tracking but not p99, which is the figure the latency budget is stated in.
 fn percentiles(name: &str, samples: usize, mut run: impl FnMut() -> Duration) -> bool {
     let mut lat: Vec<Duration> = Vec::with_capacity(samples);
     for _ in 0..samples {
@@ -511,7 +511,7 @@ fn bench_pos_hotpath(c: &mut Criterion) {
     );
 
     // Opt-in regression gate. By default the bench only PRINTS the verdict and
-    // exits 0, so a known-OVER op (e.g. BUG-perf-005 cierre_caja_agg pre-fix) can
+    // exits 0, so a known-OVER op (e.g. cierre_caja_agg) can
     // still be MEASURED before/after a fix without the harness panicking. Set
     // PHARMA_BENCH_GATE to turn the budget into a HARD failure — the post-fix /
     // CI regression guard:
@@ -530,7 +530,7 @@ fn bench_pos_hotpath(c: &mut Criterion) {
         assert!(
             gated.is_empty(),
             "PHARMA_BENCH_GATE regression guard: op(s) over the <50ms p99 budget: {gated:?} \
-             (see the *** OVER *** rows above; file in teamwork_op.txt BUG LOG)"
+             (see the *** OVER *** rows above)"
         );
     }
 

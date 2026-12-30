@@ -16,7 +16,7 @@ export interface CashSession {
   opened_at: string;
   closed_at: string | null;
   status: string; // "open" | "closed"
-  /** Caja física y sucursal donde se abrió (V2). Ausentes en sesiones previas
+  /** Caja física y sucursal donde se abrió. Ausentes en sesiones previas
    *  a la migración 0041 y en cajas sueltas de un negocio de un solo local. */
   register?: string | null;
   branch?: string | null;

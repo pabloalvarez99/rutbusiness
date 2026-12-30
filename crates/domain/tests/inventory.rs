@@ -418,7 +418,7 @@ async fn summary_aggregates_products_batches_faltas() {
 
 /// The inventory-module-landing summary serves its product-side aggregate from
 /// the maintained `product_stats` view (migration 0029) instead of a fresh
-/// `GROUP ALL` full scan over `product` — the BUG-perf-001 fix, previously only
+/// `GROUP ALL` full scan over `product` — the maintained view, previously only
 /// wired into `catalog::service::stats` (the dashboard). This pins that the
 /// numbers stay correct across the writes the view maintains incrementally,
 /// including the `active` flip that a `DEFINE TABLE … AS SELECT` view would have

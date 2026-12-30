@@ -1,4 +1,4 @@
-//! Subtask 9.1.a — render boleta 39 mínima. Verifica que el XML producido sea
+//! Render boleta 39 mínima. Verifica que el XML producido sea
 //! determinístico y contenga los campos clave en orden.
 
 mod common;
@@ -23,7 +23,7 @@ fn boleta_minimal_xml_contiene_campos_clave() {
     assert!(xml.contains("<GiroEmisor>FARMACIA</GiroEmisor>"));
     assert!(xml.contains("<Acteco>477310</Acteco>"));
     assert!(xml.contains("<DirOrigen>CALLE 123</DirOrigen>"));
-    assert!(xml.contains("<CmnaOrigen>COQUIMBO</CmnaOrigen>"));
+    assert!(xml.contains("<CmnaOrigen>PROVIDENCIA</CmnaOrigen>"));
     assert!(xml.contains("<RUTRecep>66666666-6</RUTRecep>"));
     assert!(xml.contains("<RznSocRecep>SIN INFORMACION</RznSocRecep>"));
     assert!(xml.contains("<MntTotal>1000</MntTotal>"));

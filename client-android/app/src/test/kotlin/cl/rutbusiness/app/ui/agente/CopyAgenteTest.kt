@@ -13,7 +13,7 @@ import org.junit.Test
 class CopyAgenteTest {
 
     /**
-     * La ola 23 sacó todo el voseo rioplatense de la app (43 archivos). Estas
+     * La app no usa voseo rioplatense. Estas
      * dos frases son las que enseñan a hablarle al agente por primera vez, así
      * que un "anotá"/"vendé" colado acá es el peor lugar para que reaparezca.
      */
@@ -50,10 +50,9 @@ class CopyAgenteTest {
     }
 
     /**
-     * `AssistSugerencias.feria` (`ui/assist`, otro dueño de esta ola) escribe
+     * `AssistSugerencias.feria` (`ui/assist`) escribe
      * de nuevo las mismas dos frases en vez de importar estas constantes — ver
-     * el comentario de cabecera de `CopyAgente.kt`. No se puede unificar desde
-     * acá sin tocar ese archivo, pero si una de las dos copias cambia sola,
+     * el comentario de cabecera de `CopyAgente.kt`. Si una de las dos copias cambia sola,
      * este test lo agarra en vez de dejar que las dos pantallas le enseñen a
      * la dueña dos maneras distintas de hablarle al mismo agente.
      */

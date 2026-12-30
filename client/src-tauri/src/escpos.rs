@@ -1,4 +1,4 @@
-//! ESC/POS byte builder for thermal receipt printers (P0.4).
+//! ESC/POS byte builder for thermal receipt printers.
 //!
 //! Pure functions, no I/O — unit-testable. The command layer
 //! (`commands/print.rs`) sends the bytes RAW to the Windows spooler.
@@ -39,7 +39,10 @@ pub struct ReceiptBuilder {
 impl ReceiptBuilder {
     pub fn new(width: PaperWidth) -> Self {
         // ESC @ — initialize (clears buffer, resets styles).
-        Self { width, buf: vec![ESC, b'@'] }
+        Self {
+            width,
+            buf: vec![ESC, b'@'],
+        }
     }
 
     fn push_str(&mut self, s: &str) {
@@ -48,8 +51,16 @@ impl ReceiptBuilder {
         // failing the whole ticket.
         for ch in s.chars() {
             let b = match ch {
-                'á' => 0xA0, 'é' => 0x82, 'í' => 0xA1, 'ó' => 0xA2, 'ú' => 0xA3,
-                'ñ' => 0xA4, 'Ñ' => 0xA5, 'ü' => 0x81, 'Á' => 0xB5, '°' => 0xF8,
+                'á' => 0xA0,
+                'é' => 0x82,
+                'í' => 0xA1,
+                'ó' => 0xA2,
+                'ú' => 0xA3,
+                'ñ' => 0xA4,
+                'Ñ' => 0xA5,
+                'ü' => 0x81,
+                'Á' => 0xB5,
+                '°' => 0xF8,
                 c if c.is_ascii() => c as u8,
                 _ => b'?',
             };
@@ -94,7 +105,8 @@ impl ReceiptBuilder {
         let cols = self.width.cols() / 2;
         let truncated: String = s.chars().take(cols).collect();
         self.push_str(&truncated);
-        self.buf.extend_from_slice(&[b'\n', GS, b'!', 0x00, ESC, b'a', 0]);
+        self.buf
+            .extend_from_slice(&[b'\n', GS, b'!', 0x00, ESC, b'a', 0]);
         self
     }
 
@@ -203,10 +215,7 @@ mod tests {
         assert_eq!(body.len(), 32 + 1);
         assert!(body.starts_with(b"TOTAL"));
         assert!(body.windows(6).any(|w| w == b"$1.000"));
-        let text: String = body[..32]
-            .iter()
-            .map(|&c| c as char)
-            .collect();
+        let text: String = body[..32].iter().map(|&c| c as char).collect();
         assert_eq!(text.chars().count(), 32);
         assert!(text.ends_with("$1.000"));
     }

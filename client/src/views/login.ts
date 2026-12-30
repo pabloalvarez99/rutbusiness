@@ -1,23 +1,14 @@
-// LoginView — phase 1 of the two-phase client. Riot-Client analogy: credentials
-// + server, then a "produced" transition into the ERP shell.
+// LoginView — phase 1 of the two-phase client: credentials + server, then a
+// transition into the ERP shell.
 //
-// Polish wave (feat/client-login-polish):
-//  - Brand panel + tagline ("Tu negocio, listo.") in a two-column launcher layout.
-//  - Server URL moved behind a collapsible "Conexión avanzada" disclosure.
-//  - Password show/hide toggle.
-//  - Field-level inline errors in Spanish (no toast spam).
-//  - Loading uses a pulse track on the button, not a spinner emoji.
-//  - Focus rings, real <label for>, AA contrast, full keyboard nav.
-//  - Existing Tauri command + payload shapes (server_url/tenant/email/password)
-//    and the onSuccess(session, serverUrl) callback are untouched.
-//
-// Onboarding UX hardening (feat/onboarding-ux-hardening):
-//  - Server URL resolution / validation / connection-state come from first-run.ts
-//    (the single source of truth for the first-run journey) — no drifting copy.
+//  - Brand panel + tagline ("Ventas, stock y caja.") in a two-column layout.
+//  - Server URL behind a collapsible "Conexión avanzada" disclosure.
+//  - Password show/hide toggle, inline field errors in Spanish, full keyboard nav.
+//  - Server URL resolution, validation and connection state come from
+//    first-run.ts, so the copy does not drift.
 //  - "Probar conexión" wraps each probe in a hard timeout and retries an
 //    unreachable server with bounded backoff (connFeedback narrates the wait)
-//    instead of spinning forever — the retry loop runs over first-run's
-//    connectionState so the operator-facing messages stay single-sourced.
+//    instead of spinning forever.
 //  - The chosen server is persisted (and re-validated on load) via the storage
 //    helpers in onboarding-ux.ts.
 import {
@@ -142,10 +133,6 @@ export function renderLogin(
   const initialEmail = prefill.email ?? DEFAULT_EMAIL;
   root.innerHTML = `
     <div class="login-stage" role="main">
-      <div class="login-bg" aria-hidden="true">
-        <div class="login-bg-drift"></div>
-        <div class="login-bg-noise"></div>
-      </div>
 
       <div class="login-frame">
         <aside class="login-brand-panel" aria-hidden="true">
@@ -160,19 +147,17 @@ export function renderLogin(
             </div>
             <div class="brand-wordmark">
               <span class="wm-main rb-wordmark">Rut<b>Business</b></span>
-              <span class="wm-sub">EL SO DE TU NEGOCIO</span>
+              <span class="wm-sub">Punto de venta y gestión</span>
             </div>
           </div>
 
           <div class="brand-tagline">
-            <h2 class="rb-display">Tu negocio, listo.</h2>
+            <h2 class="rb-display">Ventas, stock y caja</h2>
             <p>Tu catálogo, tus ventas y tu caja — siempre en tu local. Tu RUT es la llave.</p>
           </div>
 
           <ul class="brand-pillars">
             <li><span class="pillar-dot"></span> Funciona sin internet</li>
-            <li><span class="pillar-dot"></span> Boleta y factura SII</li>
-            <li><span class="pillar-dot"></span> POS en menos de 50 ms</li>
           </ul>
         </aside>
 
@@ -292,7 +277,6 @@ export function renderLogin(
 
           <footer class="login-foot">
             <span class="foot-line">Funciona sin internet — datos siempre en tu negocio.</span>
-            <span class="foot-meta">El token de sesión vive sólo en memoria.</span>
           </footer>
         </section>
       </div>
@@ -483,7 +467,10 @@ export function renderLogin(
     try {
       const session = await login(serverUrl, tenant, email, password);
       // Friendly tenant label for the shell (server /me only returns the record id).
-      try { sessionStorage.setItem("tenant_slug", tenant); } catch { /* noop */ }
+      try {
+        sessionStorage.setItem("tenant_slug", tenant);
+        sessionStorage.setItem("user_email", email);
+      } catch { /* noop */ }
       // Persist the slug that worked so the next launch pre-fills Sucursal.
       rememberTenant(tenant);
       // Remember the server that worked so the next launch pre-fills it (and
@@ -538,15 +525,11 @@ export function renderFirstRunSetup(
   const own = ownWebServer(import.meta.env); // web build: no server field
   const rubroOptions = RUBRO_CATALOG.map(
     (r) =>
-      `<option value="${r.value}">${escapeAttr(r.icon)} ${escapeAttr(r.label)}</option>`,
+      `<option value="${r.value}">${escapeAttr(r.label)}</option>`,
   ).join("");
 
   root.innerHTML = `
     <div class="login-stage" role="main">
-      <div class="login-bg" aria-hidden="true">
-        <div class="login-bg-drift"></div>
-        <div class="login-bg-noise"></div>
-      </div>
       <div class="login-frame">
         <aside class="login-brand-panel" aria-hidden="true">
           <div class="brand-stack">
@@ -560,7 +543,7 @@ export function renderFirstRunSetup(
             </div>
             <div class="brand-wordmark">
               <span class="wm-main rb-wordmark">Rut<b>Business</b></span>
-              <span class="wm-sub">EL SO DE TU NEGOCIO</span>
+              <span class="wm-sub">Punto de venta y gestión</span>
             </div>
           </div>
           <div class="brand-tagline">
@@ -733,7 +716,10 @@ export function renderFirstRunSetup(
         password,
         vertical: rubro,
       });
-      try { sessionStorage.setItem("tenant_slug", session.tenant_slug); } catch { /* noop */ }
+      try {
+        sessionStorage.setItem("tenant_slug", session.tenant_slug);
+        sessionStorage.setItem("user_email", email);
+      } catch { /* noop */ }
       // The server derives the slug from the business name — persist it so the
       // owner isn't locked out on the next launch by a wrong "principal" pre-fill.
       rememberTenant(session.tenant_slug);

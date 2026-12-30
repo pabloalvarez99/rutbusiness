@@ -1,4 +1,4 @@
-//! Regression tests for BUG-perf-002: the POS write hot path
+//! Regression tests for POS write hot path
 //! (`load_products_for_sale` + `load_active_ingredients`) must fetch products
 //! directly by record-id (`FROM $ids`) instead of full-scanning the product
 //! table (`FROM product WHERE id IN $ids`). These tests lock CORRECTNESS — the

@@ -10,7 +10,7 @@ use secrecy::ExposeSecret;
 use tauri::State;
 
 use crate::http::{base, client, conn_error, error_message};
-use crate::state::{SessionState, token_of};
+use crate::state::{token_of, SessionState};
 
 /// GET `/api/v1/rubro-pack` (Bearer, any role). The pack for the tenant's
 /// stored `business.vertical` (generic `otro` when unset). Open to every

@@ -16,7 +16,7 @@ import kotlinx.coroutines.withTimeoutOrNull
  * El que saca las ventas de la cola y las manda, solo, cuando se puede.
  *
  * Vive lo que vive el proceso. No es un servicio de fondo ni un `WorkManager`:
- * el encargo es que la venta salga cuando vuelva la señal, y mientras la app
+ * la promesa es que la venta salga cuando vuelva la señal, y mientras la app
  * esté abierta esto lo hace sin traer una dependencia más. Si la app se cierra
  * con la cola llena, la cola queda en disco y sale al abrirla de nuevo — que es
  * lo que la dueña hace apenas nota que no hay sistema.

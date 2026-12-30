@@ -10,7 +10,7 @@
 //   - recetas/controlados are PHARMACY-ONLY: a minimarket sale must NOT require a
 //     prescription. We assert a plain minimarket sale closes with no receta step.
 
-import { Client, check, eq, section, knownBug } from "./lib/harness.mjs";
+import { Client, check, eq, section } from "./lib/harness.mjs";
 
 /** First integer captured by `<tag>NNN</tag>` in an XML string, or null. */
 function xmlInt(xml, tag) {
@@ -74,7 +74,7 @@ export async function goldenPath({ tenant, email, password, vertical }) {
   const orderId = sale.body.order?.id;
   check(!!orderId, "sale returns order id");
 
-  // stock decremented by exactly 1 (FEFO consistency, BUG-003/004 invariant)
+  // stock decremented by exactly 1 (FEFO consistency)
   const afterSale = (await c.get(`/products/${encodeURIComponent(sellable.id)}`)).body;
   eq(afterSale.stock, stockBefore - 1, "stock decremented by 1 after sale");
 
@@ -100,7 +100,7 @@ export async function goldenPath({ tenant, email, password, vertical }) {
   }
 
   // 8. devolución (return) — restock the unit -----------------------------
-  //    BUG-bob-001 RESOLVED: devoluciones.ts now sends `tipo: DEFAULT_RETURN_MOTIVO`
+  //    devoluciones.ts sends `tipo: DEFAULT_RETURN_MOTIVO`
   //    ("venta"), the MOTIVO axis the schema (migrations/0007_sales.surql) asserts
   //    (venta|cancelacion|garantia|error) — the total/parcial scope it used to send
   //    (which 500'd every refund) is now a presentational badge only. This flow
@@ -145,7 +145,7 @@ export async function goldenPath({ tenant, email, password, vertical }) {
 
 /** Multi-tender (split-payment) flow — the cashier splits one sale across cash
  *  AND card, over-tendering the cash side, then prints the receipt and emits a
- *  boleta. Pins the regression that F-paul-pay-001 closed: the vuelto on a MIXED
+ *  boleta. Pins that the vuelto on a MIXED
  *  sale is `(cash + card) − total`, the overpayment falling on the cash side (a
  *  card is never over-charged) — the cashier must see the vuelto on a mixed sale,
  *  not just on pos_cash. Universal across verticals (split pago + boleta both
@@ -216,7 +216,7 @@ export async function multiTenderFlow({ tenant, email, password, vertical }) {
   eq(Number(receipt.total), total, "receipt total == unit price (qty 1, no discount)");
   eq(Number(receipt.cash_amount), cash, "receipt cash_amount == cash tendered");
   eq(Number(receipt.card_amount), card, "receipt card_amount == card tendered");
-  // F-paul-pay-001: vuelto on a mixed sale = (cash + card) − total = the overpay.
+  // Vuelto on a mixed sale = (cash + card) − total = the overpay.
   eq(
     Number(receipt.change),
     OVERPAY,
@@ -230,9 +230,8 @@ export async function multiTenderFlow({ tenant, email, password, vertical }) {
   check(close.ok, "multi-tender: cash session closed");
 }
 
-/** Goods-receipt path (charter: producto+lote → recepción → stock). Mirrors
- *  compras.ts verbatim: create a supplier, create a draft PO, then try to receive
- *  goods against it. A receipt must bump on-hand stock by the quantity received.
+/** Goods-receipt path (producto+lote → recepción → stock). Mirrors
+ *  compras.ts: create a supplier, create a draft PO, send it, receive the goods. A receipt must bump on-hand stock by the quantity received.
  *
  *  Assumes goldenPath already seeded this tenant (run order in run.mjs). */
 export async function goodsReceiptFlow({ tenant, email, password, vertical }) {
@@ -273,77 +272,32 @@ export async function goodsReceiptFlow({ tenant, email, password, vertical }) {
   const poLineId = detail?.items?.[0]?.id;
   check(!!poLineId, "PO detail returns a line id");
 
-  // 4. probe for a draft→sent/approved transition (the MISSING link) ----------
-  //    BUG-bob-002: create makes a `draft`, but the wired POST /receive
-  //    (service::receive_purchase_order_lines) only accepts
-  //    sent/approved/partially_received, and NO route issues a draft→sent
-  //    transition (purchasing.rs exposes only create/receive/payments/cancel —
-  //    no /send, /approve, /submit; create can't set status). So the receipt
-  //    409s and on-hand stock NEVER moves — the whole goods-receipt pillar is
-  //    unreachable through the app.
-  //
-  //    This probe is SELF-HEALING: it tries each plausible transition verb. If
-  //    one lands on origin, it advances the PO and the real receive+stock
-  //    assertions below run for keeps; until then it pins the exact gap so the
-  //    xfail flips red the moment a transition ships.
-  const TRANSITION_VERBS = ["send", "approve", "submit"];
-  let advanced = false;
-  for (const verb of TRANSITION_VERBS) {
-    const r = await c.post(
-      `/purchase-orders/${encodeURIComponent(poId)}/${verb}`,
-      {},
-      { expectOk: false },
-    );
-    if (r.ok) {
-      advanced = true;
-      check(true, `draft→sent transition landed via /${verb} (BUG-bob-002 fixed)`);
-      break;
-    }
-  }
+  // 4. issue the draft (compras.ts "Enviar al proveedor"): draft → sent ------
+  const sent = await c.post(`/purchase-orders/${encodeURIComponent(poId)}/send`, {});
+  eq(sent.body?.status, "sent", "purchase order sent to the supplier");
 
   // 5. receive the goods — the operator's "Recibir" button --------------------
-  const recv = await c.post(
-    `/purchase-orders/${encodeURIComponent(poId)}/receive`,
-    // Lot-tracked products (the seed creates batches) require a lot + expiry on
-    // receipt: a lotless line on a batched product is a clean 409 (BUG-marvin-004
-    // guard, #231) so product.stock can't desync from Σ batch.stock. Send one so
-    // the real lot path runs end-to-end.
-    {
-      lines: [
-        {
-          po_line_id: poLineId,
-          qty_received: QTY,
-          lot: "E2E-LOT-1",
-          expiry_date: "2027-12-31T00:00:00Z",
-        },
-      ],
-    },
-    { expectOk: false },
-  );
-  if (recv.ok) {
-    check(true, "purchase order received");
-    const after = (await c.get(`/products/${encodeURIComponent(target.id)}`)).body;
-    eq(after.stock, stockBefore + QTY, "stock increased by received quantity");
-  } else if (advanced) {
-    // A transition landed but receive still failed → that's a NEW, real bug.
-    check(false, `receive failed after a successful transition → ${recv.status} ${recv.body?.error?.code ?? ""}`);
-  } else {
-    // receive must 409 a draft cleanly (coded conflict, never a 5xx/crash).
-    check(
-      recv.status === 409,
-      `draft receive rejected with a clean 409 (got ${recv.status}, no 5xx)`,
-    );
-    knownBug(
-      `BUG-bob-002 compras: draft PO no se puede recibir — no existe transición ` +
-        `draft→sent (probé /send /approve /submit, ninguna existe) y POST /receive ` +
-        `exige sent/approved/partially_received → ${recv.status} ${recv.body?.error?.code ?? ""}`,
-    );
-  }
+  // The seed creates batches, so the line needs a lot and an expiry date: a
+  // lotless line on a batched product is a 409, to keep product.stock equal to
+  // the sum of its batches.
+  const recv = await c.post(`/purchase-orders/${encodeURIComponent(poId)}/receive`, {
+    lines: [
+      {
+        po_line_id: poLineId,
+        qty_received: QTY,
+        lot: "E2E-LOT-1",
+        expiry_date: "2027-12-31T00:00:00Z",
+      },
+    ],
+  });
+  check(recv.ok, "purchase order received");
+  const after = (await c.get(`/products/${encodeURIComponent(target.id)}`)).body;
+  eq(after.stock, stockBefore + QTY, "stock increased by received quantity");
 }
 
-/** Compliance + reporting path (charter: boleta/factura/DTE = UNIVERSAL, must
+/** Compliance + reporting path (boleta/factura/DTE = UNIVERSAL, must
  *  work in minimarket too; reports must not crash). Free tier: paid surfaces
- *  (margins-daily Pro-gate, factura/libro without CAF/cert) must fail CLEANLY
+ *  (factura/libro without CAF/cert) must fail CLEANLY
  *  with a coded 4xx upsell — NEVER a 5xx/crash. Runs after goldenPath so a sale
  *  already exists for sales-daily/top-products to report on. */
 export async function complianceFlow({ tenant, email, password, vertical }) {
@@ -357,16 +311,10 @@ export async function complianceFlow({ tenant, email, password, vertical }) {
     "/reports/top-products",
     "/reports/stock-rotation",
     "/reports/near-expiry",
-  ]) {
+    "/reports/margins-daily",
+    ]) {
     const r = await c.get(path, { expectOk: false });
     check(r.status === 200 && Array.isArray(r.body), `${path} → 200 array`);
-  }
-
-  // margins-daily is Pro-gated — Free = clean 402 upsell, never a 5xx --------
-  const margins = await c.get("/reports/margins-daily", { expectOk: false });
-  check(margins.status < 500, `margins-daily handled cleanly (status ${margins.status})`);
-  if (!margins.ok) {
-    console.log(`    ↳ Pro-gate: ${margins.status} code=${margins.body?.error?.code ?? "(none)"}`);
   }
 
   // factura (DTE 33) is UNIVERSAL — every CL business emits, incl. minimarket.
@@ -382,7 +330,7 @@ export async function complianceFlow({ tenant, email, password, vertical }) {
         razon_social: "Cliente E2E SpA",
         giro: "Comercio",
         direccion: "Av Siempre Viva 742",
-        comuna: "Coquimbo",
+        comuna: "Providencia",
       },
       items: [{ nombre: "Item E2E", cantidad: "1", precio_unitario: "1190" }],
     },
@@ -404,13 +352,12 @@ export async function complianceFlow({ tenant, email, password, vertical }) {
 export const DTE_EMISOR_RUT = "76123456-7";
 export const DTE_CERT_PASS = "test1234"; // crates/dte/tests/assets/test-cert.pfx
 
-/** Full DTE document lifecycle over the live stack (charter ola-6 spina vendible).
+/** Full DTE document lifecycle over the live stack.
  *  Runs against a tenant that run.mjs pre-loaded (server down) with a digital cert
  *  and CAFs for boleta(39, folios 1..2) + factura(33, 1..1) + nota-crédito(61,
  *  1..10), and NO CAF for guía(52). Drives REAL signed emission and asserts:
  *    1. sin CAF       → emitting a tipo with no CAF fails CLEANLY (coded 409
- *                       FOLIO_EXHAUSTED, never a 5xx). [charter said "422"; the
- *                       real coded status is 409 — see MULTI-RUBRO/BUG notes.]
+ *                       FOLIO_EXHAUSTED, never a 5xx).
  *    2. folio burn    → each emit consumes one folio; caf-status next_folio
  *                       advances and `restantes` drops.
  *    3. reference chain→ a nota-crédito referencing the factura persists
@@ -434,8 +381,8 @@ export async function dteLifecycleFlow({ tenant, email, password }) {
       razon_social: "FARMACIA TEST SPA",
       giro: "FARMACIA",
       direccion: "CALLE 123",
-      comuna: "COQUIMBO",
-      ciudad: "COQUIMBO",
+      comuna: "PROVIDENCIA",
+      ciudad: "SANTIAGO",
       acteco: 477310,
     }),
   });
@@ -470,7 +417,7 @@ export async function dteLifecycleFlow({ tenant, email, password }) {
     razon_social: "Cliente DTE SpA",
     giro: "Comercio",
     direccion: "Av Siempre Viva 742",
-    comuna: "Coquimbo",
+    comuna: "Providencia",
   };
   const today = new Date().toISOString().slice(0, 10);
 
@@ -489,7 +436,7 @@ export async function dteLifecycleFlow({ tenant, email, password }) {
     { expectOk: false },
   );
   check(guia.status < 500, `sin-CAF guía handled cleanly (status ${guia.status}, no 5xx)`);
-  eq(guia.status, 409, "sin-CAF guía → 409 (coded folio gate, charter approx 422)");
+  eq(guia.status, 409, "sin-CAF guía → 409 (coded folio gate)");
   eq(guia.body?.error?.code, "FOLIO_EXHAUSTED", "sin-CAF guía code FOLIO_EXHAUSTED");
 
   // --- 2. boleta(39): emit consumes a folio; next_folio advances -------------
@@ -633,46 +580,32 @@ export async function dteLifecycleFlow({ tenant, email, password }) {
   );
 }
 
-/** 402 matrix: every Pro-gated report returns a clean 402 FEATURE_REQUIRES_UPGRADE
- *  on Free (never a 5xx, never silent 200), while the core/free reports return a
- *  200 JSON array. Pins the freemium gate contract (ADR-0005: core gratis, paid
- *  surfaces upsell). Runs on any seeded tenant — no DTE setup needed. */
-export async function reports402Matrix({ tenant, email, password }) {
-  section(`reports-402-matrix tenant=${tenant}`);
+/** Reports over the business's own data are free: each one answers 200 on a
+ *  Free tenant, and the dashboard carries today's margin. Runs on any seeded
+ *  tenant; no DTE setup needed. */
+export async function freeReportsFlow({ tenant, email, password }) {
+  section(`free-reports tenant=${tenant}`);
   const c = new Client();
   await c.login(tenant, email, password);
 
-  // Core (Free) reports — 200 + JSON array, both verticals. This is exactly the
-  // feed set the Reportes "insight strip" reads (sales delta, money-at-risk by
-  // expiry, top seller, stalled stock) — `/products` is the price source the
-  // money-at-risk/stalled math joins to value the units. A green row here means
-  // the actionable-insight view never hits a missing/5xx endpoint on Free.
+  // The feed set of the Reportes insight cards: sales delta, money at risk by
+  // expiry, top seller, stalled stock and margin. `/products` is the price
+  // source those cards use to value the units.
   for (const path of [
     "/reports/sales-daily",
     "/reports/top-products",
     "/reports/stock-rotation",
     "/reports/near-expiry",
+    "/reports/margins-daily",
     "/products",
   ]) {
     const r = await c.get(path, { expectOk: false });
     check(r.status === 200 && Array.isArray(r.body), `core ${path} → 200 array`);
   }
 
-  // Pro-gated reports — clean 402 FEATURE_REQUIRES_UPGRADE on Free.
-  for (const path of ["/reports/margins-daily"]) {
-    const r = await c.get(path, { expectOk: false });
-    eq(r.status, 402, `gated ${path} → 402`);
-    eq(r.body?.error?.code, "FEATURE_REQUIRES_UPGRADE", `gated ${path} code FEATURE_REQUIRES_UPGRADE`);
-  }
-
-  // Dashboard stays 200 on Free but degrades the gated margin field to null
-  // (never a 402 — the executive view must still load). ADR-0005 invariant.
   const dash = await c.get("/reports/dashboard", { expectOk: false });
   check(dash.status === 200, `dashboard → 200 on Free (status ${dash.status})`);
-  check(
-    dash.body != null && (dash.body.margen_hoy === null || dash.body.margen_hoy === undefined),
-    "dashboard margen_hoy degraded to null on Free (no 402)",
-  );
+  check(dash.body?.margen_hoy?.revenue !== undefined, "dashboard carries margen_hoy on Free");
 }
 
 /** Multi-rubro contract for a NON-pharmacy rubro (minimarket): the operator must
@@ -762,13 +695,12 @@ const RUBRO_CATALOG_E2E = [
   { value: "otro", seed: false, service: false },
 ];
 
-/** Rubro-select showcase end-to-end (the founder's vitrina RutBusiness, ULTRA-PLAN
- *  docs/strategy/rubro-select-experience.md; P1 = the 2-panel configurator + live
- *  preview). The preview is pure client logic (covered by first-run.test.ts +
- *  rubro-gating-matrix); what only a LIVE run can prove is that the value the
- *  configurator SAVES round-trips through the real settings API and that the ERP
- *  the preview promises actually works over HTTP for ANY rubro — including a
- *  service rubro the onboarding flow can land on. Two contracts:
+/** Rubro-select showcase end-to-end. The preview is pure client logic (covered
+ *  by first-run.test.ts + rubro-gating-matrix); what only a LIVE run can prove
+ *  is that the value the configurator SAVES round-trips through the real
+ *  settings API and that the ERP the preview promises actually works over HTTP
+ *  for ANY rubro — including a service rubro the onboarding flow can land on.
+ *  Two contracts:
  *
  *   (A) configurator persistence — every one of the 8 catalog rubros persists
  *       to `business.vertical` and reads back EXACTLY (raw catalog key, not folded
@@ -858,14 +790,11 @@ export async function rubroShowcaseFlow({ tenant, email, password }) {
     eq(recetas.body.length, 0, "servicio: cero recetas/controlados dispensados");
   }
 
-  // Core reports stay 200 arrays; the Pro-gated one stays a clean 402 — the
-  // preview's "Reportes" category is honest in a service rubro too.
-  for (const path of ["/reports/sales-daily", "/reports/top-products"]) {
+  // Reports work in a service rubro too.
+  for (const path of ["/reports/sales-daily", "/reports/top-products", "/reports/margins-daily"]) {
     const rr = await c.get(path, { expectOk: false });
     check(rr.status === 200 && Array.isArray(rr.body), `servicio: ${path} → 200 array`);
   }
-  const margins = await c.get("/reports/margins-daily", { expectOk: false });
-  eq(margins.status, 402, "servicio: margins-daily → 402 (Pro-gate, sin 5xx)");
 
   // Close the day — no open session left behind; the loop has no dead-end.
   const close = await c.post(`/cash-sessions/${sessionId}/close`, { closing_cash_counted: "12000" });
@@ -901,8 +830,8 @@ async function salesDailyTotals(c) {
   return { revenue, orders };
 }
 
-/** Business agent ("Pregúntale a tu negocio", ADR-0016) end-to-end over HTTP —
- *  the W2 ask-bar (`POST /api/v1/assist/ask`). READ-ONLY: the agent parses a
+/** Business agent ("Pregúntale a tu negocio", ADR-0016) end-to-end over HTTP—
+ *  the ask-bar (`POST /api/v1/assist/ask`). READ-ONLY: the agent parses a
  *  Spanish question into a deterministic intent and answers from the tenant's own
  *  data. Runs for BOTH verticals AFTER the sales flows have seeded + sold, so the
  *  numbers are non-trivial. Three things only a LIVE run proves:
@@ -913,11 +842,9 @@ async function salesDailyTotals(c) {
  *   (2) CONSISTENCY — the figure the agent gives for "ventas hoy" is the SAME
  *       number /reports/sales-daily reports (the agent's `ventas` executor and the
  *       report endpoint both fold `expenses::service::sales_daily`, so a drift here
- *       means someone forked the source — the bug paxoloop must hear about, not a
- *       number to patch on one side). Same for "stock de X" vs /products.
- *   (3) the agent NEVER 402s in the owner's face: the Pro-gated margin question
- *       DEGRADES to a friendly upgrade nudge on Free (ADR-0005 inv. 1), the mirror
- *       of /reports/margins-daily's hard 402 (reports402Matrix). */
+ *       means someone forked the source: a bug, not a number to patch on one
+ *       side). Same for "stock de X" vs /products.
+ *   (3) the margin question is answered on Free, like the margin report. */
 export async function agentAskFlow({ tenant, email, password, vertical }) {
   section(`agent ask-bar (read-only) vertical=${vertical} tenant=${tenant}`);
   const c = new Client();
@@ -982,24 +909,20 @@ export async function agentAskFlow({ tenant, email, password, vertical }) {
     );
   }
 
-  // (3) Pro-gated margin DEGRADES (not 402) on Free — the agent must always
-  // answer something. Mirror of /reports/margins-daily's hard 402.
+  // (3) the margin question is answered on Free, with the figure.
   const margen = await c.post("/assist/ask", { question: "¿cuál fue mi margen del mes?" }, { expectOk: false });
-  eq(margen.status, 200, "agente «margen del mes» NO 402 en Free (degrada amable)");
-  eq(margen.body?.intent, "margen_mes", "intent = margen_mes (aun degradado)");
-  check(
-    typeof margen.body?.text === "string" && /pro/i.test(margen.body.text),
-    "«margen» en Free nudge-ea al plan Pro en vez de 402",
-  );
+  eq(margen.status, 200, "agente «margen del mes» → 200");
+  eq(margen.body?.intent, "margen_mes", "intent = margen_mes");
+  check(margen.body?.data?.margin !== undefined, "«margen» trae la cifra en Free");
 
   // Read-only guarantee: asking changed nothing — the probe's stock is intact.
   const after = (await c.get(`/products/${encodeURIComponent(probe.id)}`)).body;
   eq(after.stock, probe.stock, "el agente es read-only: el stock no cambió tras preguntar");
 }
 
-// --- business agent WRITE actions (W3, two-step propose/confirm) -------------
+// --- business agent WRITE actions (two-step propose/confirm) -------------
 
-/** Business agent WRITE-action flow ("el agente actúa", ADR-0016 Wave 3) over
+/** Business agent WRITE-action flow ("el agente actúa", ADR-0016) over
  *  HTTP — the two-step `propose → confirm` handshake the ask-bar uses to let the
  *  agent register an expense or draft a purchase order WITHOUT ever auto-writing.
  *  This is the live counterpart to the unit tests in crates/assist: only a real
@@ -1132,11 +1055,11 @@ export async function agentActionFlow({
   );
 }
 
-// --- service sale: physical_stock = false (W2) -------------------------------
+// --- service sale: physical_stock = false -------------------------------
 
 /** A SERVICE rubro sells items that are NOT physical goods — a haircut has no
- *  inventory, no lot, no expiry (migración 0031, `product.physical_stock`). W2
- *  landed the honest flag; this proves the contract end-to-end on a tenant seeded
+ *  inventory, no lot, no expiry (migración 0031, `product.physical_stock`).
+ *  This proves the contract end-to-end on a tenant seeded
  *  with the `servicios` pack (every item `physical_stock = false`, `stock = 0`):
  *
  *   - a service line sells with stock 0 → 201 (the sale path SKIPS the

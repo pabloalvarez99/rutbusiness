@@ -1,14 +1,13 @@
 // Business vertical (rubro) — the core signal of the freemium multi-rubro pivot.
 //
-// pharma-server is sold as a generic on-prem ERP. From 2026-08-08 the primary
-// focus is **feria / calle** (ADR-0022); farmacia remains a full vertical pack
-// but is not the product north star. The operator picks their rubro in
+// pharma-server is sold as a generic on-prem ERP. The primary
+// focus is **feria / calle** (ADR-0022); farmacia remains a full vertical pack.
+// The operator picks their rubro in
 // Configuración (`business.vertical`). The UI reads the pack flags to show/hide
 // sections so a feriante never sees barcode/printer/DTE as first-day work.
 //
-// This module is the single source of truth for the concept so every lane
-// (onboarding shell nav here, Recetas/Facturas conditioning in the compliance
-// lane) agrees on the key, the allowed values, and the gating rules. Pure
+// This module is the single source of truth for the concept so onboarding,
+// shell nav and the compliance views agree on the key, the allowed values, and the gating rules. Pure
 // helpers (no I/O) live here too so they are unit-testable.
 
 import { getSetting } from "./api";
@@ -51,7 +50,7 @@ export const VERTICAL_OPTIONS: ReadonlyArray<{
   {
     value: "minimarket",
     label: "Minimarket / Almacén",
-    help: "POS, inventario y boletas SII. Sin módulo de recetas.",
+    help: "POS e inventario. Sin módulo de recetas.",
   },
   {
     value: "otro",
@@ -113,17 +112,16 @@ export async function loadBusinessName(serverUrl: string): Promise<string | null
 
 // --- rubro catalog (onboarding "elige tu rubro") ----------------------------
 //
-// The onboarding grid (docs/strategy/rubro-catalog.md). The catalog LISTS every
-// rubro from day one; the seed pack + vertical features are built per-rubro as
-// each is validated with a real client (anti-premature-framework discipline).
+// The onboarding grid. The catalog LISTS every rubro from day one; the seed pack
+// and vertical features are built per rubro as each is validated with a real
+// client.
 //
-// Naming (docs/strategy/rubro-catalog.md §naming): the seed-demo endpoint speaks
-// English (`pharmacy`/`minimarket`). The client historically stored Spanish
-// (`farmacia`) for the gated rubros, and other lanes (recetas/facturas) gate on
-// those Spanish values via {@link parseVertical}. To avoid breaking that
-// contract we KEEP the stored value as-is and only map es→en at the seed call
-// (see `seedVertical`). Core rubros keep their Spanish stored value; extras use
-// their catalog key (which `parseVertical` coerces to `otro` = generic ERP).
+// Naming: the seed-demo endpoint speaks English (`pharmacy`/`minimarket`). The
+// client historically stored Spanish (`farmacia`) for the gated rubros, and the
+// recetas/facturas views gate on those values via {@link parseVertical}. We KEEP
+// the stored value as-is and only map es→en at the seed call (see
+// `seedVertical`). Core rubros keep their Spanish stored value; extras use their
+// catalog key (which `parseVertical` coerces to `otro` = generic ERP).
 
 /** Seed pack a rubro maps to (en, for the seed-demo endpoint), or `null` when
  *  no demo pack exists yet for that rubro. The string values mirror
@@ -166,8 +164,7 @@ export interface RubroCard {
   seedVertical: SeedVertical;
 }
 
-/** Catalog v1 — taxonomy reused from the founder's DSS project + farmacia/
- *  minimarket. `✅` packs today: farmacia, minimarket, cafe, tienda; the rest
+/** Catalog v1. Seed packs today: farmacia, minimarket, cafe, tienda; the rest
  *  seed nothing until their rubro is validated. */
 export const RUBRO_CATALOG: readonly RubroCard[] = [
   {
@@ -228,7 +225,7 @@ export const RUBRO_CATALOG: readonly RubroCard[] = [
     accent: "#ff6b5d",
     valueLines: [
       "Insumos y stock de cocina",
-      "Boletas y facturas SII, sin ficha clínica",
+      "Boletas y facturas, sin ficha clínica",
     ],
     comingSoon: ["Comandas y gestión de mesas"],
     seedVertical: null,
@@ -273,7 +270,7 @@ export const RUBRO_CATALOG: readonly RubroCard[] = [
     accent: "#e879c7",
     valueLines: [
       "Venta de servicios sin inventario ni lotes",
-      "Boletas y facturas SII por cada servicio",
+      "Boletas y facturas por cada servicio",
     ],
     comingSoon: ["Agenda de horas y profesionales"],
     seedVertical: null,
@@ -288,7 +285,7 @@ export const RUBRO_CATALOG: readonly RubroCard[] = [
     accent: "#94a3c4",
     valueLines: [
       "Servicios sin inventario: cobrás por el trabajo, no por stock",
-      "Boletas y facturas SII por trabajo realizado",
+      "Boletas y facturas por trabajo realizado",
     ],
     comingSoon: ["Órdenes de trabajo y presupuestos"],
     seedVertical: null,
@@ -326,9 +323,9 @@ export function rubroCard(value: string | null | undefined): RubroCard | undefin
 // full 8-rubro catalog key, so the gate must key off THAT, not the coarse trio.
 //
 // `Rubro` is the full catalog key; `featuresForRubro` is the single source of
-// truth mapping a rubro to the capabilities its UI turns on. Every lane that
+// truth mapping a rubro to the capabilities its UI turns on. Every view that
 // shows/hides a vertical-specific module routes through here so the rules live in
-// exactly one tested place (docs/strategy/rubro-catalog.md §"features gated").
+// exactly one tested place.
 
 /** Full rubro key — every value in {@link RUBRO_CATALOG}. Distinct from the
  *  coarse {@link Vertical}, which collapses extras to `otro`. */
@@ -442,7 +439,7 @@ export async function loadRubro(serverUrl: string): Promise<Rubro> {
 
 // --- server rubro pack (source of truth) ------------------------------------
 //
-// Since P0.3 the server serves the declarative pack (`GET /api/v1/rubro-pack`,
+// The server serves the declarative pack (`GET /api/v1/rubro-pack`,
 // `domain::rubro`). The client consumes it with the LOCAL constants above as
 // an offline fallback: a LAN hiccup or an old server must never break gating.
 
@@ -483,7 +480,7 @@ export function localAttrsForRubro(rubro: string | null | undefined): PackAttrFi
 
 /** Build a pack-shaped object from the local constants (offline fallback).
  *  Attrs mirror domain::rubro so the product form still shows talla/color/sku
- *  when the LAN is down or the server is older than P0.3. */
+ *  when the LAN is down or the server is older than the pack endpoint. */
 function localPack(rubro: Rubro): RubroPack {
   const card = rubroCard(rubro);
   const f = featuresForRubro(rubro);

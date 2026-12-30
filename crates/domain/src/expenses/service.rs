@@ -586,7 +586,7 @@ pub async fn near_expiry(
     }
     // Fetch directly by record-id (`FROM $ids`) = O(distinct products in the
     // report). `FROM product WHERE id IN $ids` full-scans the product table on
-    // every call (BUG-perf-002 class). `WHERE tenant = $t` keeps the cross-tenant
+    // every call. `WHERE tenant = $t` keeps the cross-tenant
     // guard — ids not owned by this tenant are dropped.
     let prods: Vec<P> = db
         .query("SELECT id, name FROM $ids WHERE tenant = $t")
@@ -848,7 +848,7 @@ pub async fn margins_daily(
         HashMap::new()
     } else {
         // Record-id fetch (`FROM $ids`) = O(distinct products), not a product
-        // table full-scan (BUG-perf-002 class). `WHERE tenant = $t` retains the
+        // table full-scan. `WHERE tenant = $t` retains the
         // cross-tenant guard.
         let rows: Vec<P> = db
             .query("SELECT id, cost_price FROM $ids WHERE tenant = $t")
@@ -1172,7 +1172,7 @@ pub async fn stock_rotation(
         stock: i64,
     }
     // Record-id fetch (`FROM $ids`) = O(distinct products sold), not a product
-    // table full-scan (BUG-perf-002 class). `WHERE tenant = $t` retains the
+    // table full-scan. `WHERE tenant = $t` retains the
     // cross-tenant guard.
     let prods: Vec<P> = db
         .query("SELECT id, name, stock FROM $ids WHERE tenant = $t")

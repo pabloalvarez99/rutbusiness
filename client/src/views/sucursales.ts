@@ -1,4 +1,4 @@
-// Sucursales — stock POR local + transferencias entre locales (V2).
+// Sucursales — stock POR local + transferencias entre locales.
 //
 // Responde las dos preguntas que el dueño con más de un local se hace todos los
 // días: "¿cuánto tengo de esto en cada parte?" y "¿cómo mando 20 del local 1 al
@@ -77,7 +77,7 @@ export function renderSucursales(host: HTMLElement, serverUrl: string): void {
   const transferBtn = host.querySelector<HTMLButtonElement>("#suc-transferir")!;
   const toastEl = host.querySelector<HTMLElement>("#suc-toast")!;
 
-  // Confirmación visible de cada acción (vara UX #8: nunca dejar al operador sin
+  // Confirmación visible de cada acción (nunca dejar al operador sin
   // saber si pasó algo). Mismo patrón local que Caja.
   function toast(msg: string): void {
     toastEl.textContent = msg;

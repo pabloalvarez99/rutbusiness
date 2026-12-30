@@ -1,24 +1,24 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    Stage Tauri updater artifacts for the RutBusiness CDN layout (local only).
+Stage Tauri updater artifacts for the RutBusiness CDN layout (local only).
 
 .DESCRIPTION
-    Collects signed updater outputs from a prior `tauri build` (with
-    createUpdaterArtifacts + TAURI_SIGNING_PRIVATE_KEY) into dist-updater/,
-    writes a latest.json template, and prints the suggested CDN paths.
+Collects signed updater outputs from a prior `tauri build` (with
+createUpdaterArtifacts + TAURI_SIGNING_PRIVATE_KEY) into dist-updater/,
+writes a latest.json template, and prints the suggested CDN paths.
 
-    NEVER uploads to cdn.pharma-server.cl. NEVER reads/writes the private key
-    into the staging tree. See docs/ops/cdn-updater.md.
+NEVER uploads to the CDN. NEVER reads/writes the private key
+into the staging tree. See docs/ops/cdn-updater.md.
 
 .PARAMETER Version
-    Override product version (default: read client/src-tauri/tauri.conf.json).
+Override product version (default: read client/src-tauri/tauri.conf.json).
 
 .PARAMETER Notes
-    Release notes string for latest.json.
+Release notes string for latest.json.
 
 .PARAMETER BundleDir
-    Override path to tauri bundle dir (default: auto-detect root/in-crate target).
+Override path to tauri bundle dir (default: auto-detect root/in-crate target).
 #>
 [CmdletBinding()]
 param(

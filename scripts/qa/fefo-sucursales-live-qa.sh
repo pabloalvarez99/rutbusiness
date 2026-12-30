@@ -11,7 +11,7 @@
 #      lote nace en B, y B puede vender contra él de inmediato.
 #   4. Invariante 0042: Σ product_batch.stock[X] == product_branch_stock[X],
 #      verificado en ambos locales después de cada movimiento.
-#   5. Vencimientos por sucursal (V2.1): la alerta de un local NO lista los
+#   5. Vencimientos por sucursal: la alerta de un local NO lista los
 #      lotes del otro, y cada fila trae el nombre del local resuelto.
 #
 # Usage:  bash scripts/qa/fefo-sucursales-live-qa.sh
@@ -214,7 +214,7 @@ assert_cuadra "${PID}" "${BR_B}" "sucursal B"
 assert_cuadra "${PID}" none "casa matriz"
 
 
-# 9. ALERTA DE VENCIMIENTO POR SUCURSAL (V2.1 vencimientos) ------------------
+# 9. ALERTA DE VENCIMIENTO POR SUCURSAL ------------------
 # Lotes nuevos, cortos, uno en cada local: la alerta de A no puede listar el de
 # B (si lo hiciera, mandaría al operador a revisar la góndola equivocada).
 gp POST /api/v1/batches   "{\"product\":\"${PID}\",\"batch_code\":\"L-VENCE-CASA\",\"expiry_date\":\"$(exp_in 5)\",\"stock\":5,\"cost\":\"400\"}" >/dev/null

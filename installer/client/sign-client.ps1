@@ -7,7 +7,7 @@
     Thin wrapper over installer/sign/sign-msi.ps1 (which works on any Authenticode-
     signable file, .msi and .exe alike) passing -Description "Pharma Client" so the
     signature names the right product. Reuses the SAME pilot.pfx as the server
-    (ADR-0008) — one signer, two products. Reads the pfx password from
+        — one signer, two products. Reads the pfx password from
     PHARMA_CERT_PASSWORD.
 
 .PARAMETER MsiPath

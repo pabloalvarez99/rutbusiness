@@ -7,7 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Gate de copy de "Lo que vendiste" (ola 29, ADR-0022). Puro JVM, mismo
+ * Gate de copy de "Lo que vendiste" (ADR-0022). Puro JVM, mismo
  * criterio que `CopyMenuTest.kt`.
  */
 class CopyVentasTest {

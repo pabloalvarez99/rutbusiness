@@ -1,19 +1,20 @@
+<!-- HostFolder exige rutas absolutas: cambia C:\rutbusiness por la carpeta de tu clon. -->
 <Configuration>
   <VGpu>Disable</VGpu>
   <Networking>Default</Networking>
   <MappedFolders>
     <MappedFolder>
-      <HostFolder>C:\Users\usuario\Documents\GitHub\pharma-server\target\wix</HostFolder>
+      <HostFolder>C:\rutbusiness\target\wix</HostFolder>
       <SandboxFolder>C:\msi</SandboxFolder>
       <ReadOnly>true</ReadOnly>
     </MappedFolder>
     <MappedFolder>
-      <HostFolder>C:\Users\usuario\Documents\GitHub\pharma-server\installer\sandbox</HostFolder>
+      <HostFolder>C:\rutbusiness\installer\sandbox</HostFolder>
       <SandboxFolder>C:\scripts</SandboxFolder>
       <ReadOnly>true</ReadOnly>
     </MappedFolder>
     <MappedFolder>
-      <HostFolder>C:\Users\usuario\Documents\GitHub\pharma-server\installer\sandbox\out</HostFolder>
+      <HostFolder>C:\rutbusiness\installer\sandbox\out</HostFolder>
       <SandboxFolder>C:\out</SandboxFolder>
       <ReadOnly>false</ReadOnly>
     </MappedFolder>

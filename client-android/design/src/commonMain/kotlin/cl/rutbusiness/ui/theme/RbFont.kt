@@ -33,8 +33,8 @@ import androidx.compose.ui.text.font.FontFamily
  *    instance. `minSdk = 23` is a deliberate, recent decision (see
  *    `libs.versions.toml`), so API 23-25 is real population, not a
  *    rounding error - and it is exactly the cheap/old end of the hardware
- *    floor. A single variable file would have quietly undone this same
- *    ola's weight-contrast goal on precisely the devices the floor exists
+ *    floor. A single variable file would have quietly undone the
+ *    weight-contrast goal on precisely the devices the floor exists
  *    to protect. Four small static cuts cost more bytes (338 KiB instead of
  *    ~103 KiB for the variable file alone) but render the declared weight
  *    everywhere, no OS-version caveat.

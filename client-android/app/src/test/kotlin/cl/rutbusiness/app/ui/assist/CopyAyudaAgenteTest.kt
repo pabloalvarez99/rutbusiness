@@ -8,7 +8,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * La lista de ayuda (ola 30, paso 3): tres grupos por lo que la dueña está
+ * La lista de ayuda: tres grupos por lo que la dueña está
  * tratando de hacer, ninguno vacío, sin jerga en feria, sin voseo en ninguna
  * rama — mismo gate que el resto del copy de puesto.
  */

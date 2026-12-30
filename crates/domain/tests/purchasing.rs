@@ -276,7 +276,7 @@ async fn tenant_isolation() {
     assert!(seen.is_empty(), "tenant 2 must not see tenant 1 suppliers");
 }
 
-// --- purchase orders (Fase 5-full, BACKLOG #8 slice 1) ---------------------
+// --- purchase orders --------------------------------------------------------
 
 fn po_item(product: Option<&str>, name: &str, qty: i64, cost: &str) -> NewPurchaseOrderItem {
     NewPurchaseOrderItem {
@@ -463,7 +463,7 @@ async fn po_list_filters_by_status_and_is_tenant_scoped() {
     assert!(other.is_empty(), "tenant 2 must not see tenant 1 POs");
 }
 
-// --- purchase order receipt (Fase 5-full, BACKLOG #8 slice 2) --------------
+// --- purchase order receipt --------------
 
 async fn product_stock_cost(db: &Db, pid: &str) -> (i64, Option<Decimal>) {
     #[derive(serde::Deserialize)]
@@ -494,7 +494,7 @@ async fn po_receive_bumps_stock_recomputes_wac_logs_movement_and_marks_received(
         .await
         .unwrap();
     let pid_thing = surrealdb::sql::thing(&prod.id).unwrap();
-    // Seed stock=10 directly (Fase 3 inventory not in scope here).
+    // Seed stock=10 directly (inventory not in scope here).
     db.query("UPDATE product SET stock = 10 WHERE id = $p")
         .bind(("p", pid_thing.clone()))
         .await
@@ -955,7 +955,7 @@ async fn po_send_moves_draft_to_sent_and_enables_line_receive() {
     assert_eq!(po.status, "draft");
     let line_id = po.items[0].id.clone();
 
-    // draft → sent unblocks the goods-receipt path (BUG-bob-002).
+    // draft → sent unblocks the goods-receipt path.
     let sent = service::send_purchase_order(&db, &t, &po.id).await.unwrap();
     assert_eq!(sent.status, "sent");
 
@@ -1008,7 +1008,7 @@ async fn po_send_refuses_non_draft() {
     assert_eq!(err.code(), "CONFLICT");
 }
 
-// --- accounts payable (Fase 5-full, BACKLOG #8 slice 3) --------------------
+// --- accounts payable -------------------------------------------------------
 
 async fn seed_po_with_total(db: &Db, t: &Thing, total: &str) -> String {
     let s = service::create_supplier(db, t, new_supplier("S"))
@@ -1070,7 +1070,7 @@ async fn po_payment_records_and_summary_tracks_balance_until_fully_paid() {
     .unwrap();
     assert_eq!(p1.amount, dec("4000"));
     assert_eq!(p1.payment_method, "transfer");
-    // PO currency defaults to CLP (slice 1) → payment inherits unless overridden.
+    // PO currency defaults to CLP  → payment inherits unless overridden.
     assert_eq!(p1.currency, "CLP");
 
     let s1 = service::get_purchase_payment_summary(&db, &t, &po_id)
@@ -1261,7 +1261,7 @@ async fn po_payment_refuses_payment_to_cancelled_order() {
     assert_eq!(err.code(), "CONFLICT");
 }
 
-// --- cancel purchase order (Fase 5-full slice 4 — closes lifecycle) --------
+// --- cancel purchase order ------------------------------------------------
 
 #[tokio::test]
 async fn po_cancel_marks_draft_as_cancelled_and_blocks_subsequent_receive() {
@@ -1319,7 +1319,7 @@ async fn po_cancel_refuses_when_payments_already_recorded() {
     let (db, t) = setup().await;
     let po_id = seed_po_with_total(&db, &t, "1000").await;
 
-    // Prepayment on a draft PO is allowed by the AP slice. Cancelling now
+    // Prepayment on a draft PO is allowed. Cancelling now
     // must refuse so the AP ledger never has paid money against a cancelled
     // doc — operator must reverse the payment first (reversal not yet built).
     service::create_purchase_payment(

@@ -1,5 +1,5 @@
 -- Migration 0017 — idempotency body fingerprint for `Idempotency-Key`
--- reuse detection (BUG-002).
+-- reuse detection.
 --
 -- Additive only. Adds `body_fingerprint` to `idempotency_key`: a stable
 -- canonical-JSON serialization (sorted object keys) of the incoming POST body.

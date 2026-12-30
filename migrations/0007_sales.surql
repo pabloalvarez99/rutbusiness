@@ -1,5 +1,5 @@
 -- pharma-server 0007: sales / POS — orders, order_items, returns, admin_settings,
--- idempotency_key (Fase 4 · erp-parity). Multi-tenant, SCHEMAFULL, append-only.
+-- idempotency_key. Multi-tenant, SCHEMAFULL, append-only.
 --
 -- Notes:
 -- * `order` is INMUTABLE post-create at app layer (except `status` transitions
@@ -8,7 +8,7 @@
 --   prescription_record creation are ALL done in the same multi-statement
 --   SurrealQL BEGIN/COMMIT tx inside `domain::sales::service::post_sale`.
 -- * `idempotency_key` enforces POST /pos/sale idempotency per tenant for 24h
---   (TTL purge handled by Fase 8 cron); response cached as JSON.
+--   (TTL purge handled by a cron job); response cached as JSON.
 -- * `admin_setting` is a tenant-scoped key/value store for runtime config
 --   (low_stock_threshold, loyalty_points_per_clp, alert_email, etc.).
 
@@ -98,7 +98,7 @@ DEFINE FIELD updated_at ON admin_setting TYPE datetime DEFAULT time::now() VALUE
 DEFINE INDEX admin_setting_tenant_key ON admin_setting FIELDS tenant, key UNIQUE;
 
 -- ---------------------------------------------------------------------------
--- idempotency_key (POST /pos/sale dedup, 24h TTL handled by Fase 8 cron)
+-- idempotency_key (POST /pos/sale dedup, 24h TTL handled by a cron job)
 -- ---------------------------------------------------------------------------
 DEFINE TABLE idempotency_key SCHEMAFULL;
 DEFINE FIELD tenant         ON idempotency_key TYPE record<tenant>;

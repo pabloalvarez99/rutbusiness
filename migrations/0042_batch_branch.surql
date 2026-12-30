@@ -36,7 +36,7 @@
 -- ---------------------------------------------------------------------------
 -- 1. product_batch.branch — el lote pertenece a una sucursal.
 --
--- El índice lidera con `tenant` (regla #4) y ordena por `expiry_date` para que
+-- El índice lidera con `tenant` y ordena por `expiry_date` para que
 -- el plan FEFO acotado al local (`WHERE tenant AND product AND branch AND active
 -- AND stock > 0 AND expiry_date >= now ORDER BY expiry_date ASC`) se resuelva
 -- por índice y no por scan: es hot path de venta (<50ms p99).

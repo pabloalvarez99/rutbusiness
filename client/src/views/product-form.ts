@@ -285,8 +285,8 @@ export function buildProductInput(raw: ProductFormRaw, opts: ProductFormOptions)
     laboratory: top.laboratory,
     activeIngredient: top.active_ingredient,
     presentation: top.presentation ?? (raw.presentation?.trim() || undefined),
-    // Flexible bag — server persists when NewProduct.attrs is wired (P0.2 field
-    // exists on ProductDto; create path may ignore until B completes write path).
+    // Flexible bag — server persists when NewProduct.attrs is wired (the field exists on
+    // ProductDto; the create path may ignore it).
     attrs: Object.keys(restAttrs).length > 0 ? restAttrs : undefined,
   };
 

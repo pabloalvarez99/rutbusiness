@@ -1,4 +1,4 @@
--- pharma-server 0009: inter-node purchase orders (Fase 11 step 4).
+-- pharma-server 0009: inter-node purchase orders.
 -- SCHEMAFULL. An `agent_order` is a purchase order a remote signed peer
 -- placed ON one of this install's tenants via `po.create`. It is
 -- tenant-scoped (the supplier tenant that fulfills it) AND carries the

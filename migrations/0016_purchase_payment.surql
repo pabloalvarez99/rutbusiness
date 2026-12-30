@@ -1,5 +1,4 @@
--- pharma-server 0016: accounts payable — payments against a purchase order
--- (Fase 5-full, BACKLOG #8 slice 3 — closes the full PO loop).
+-- pharma-server 0016: accounts payable — payments against a purchase order.
 --
 -- `purchase_payment` records each payment the pharmacy makes against a
 -- `purchase_order`. The PO is `paid` once `SUM(purchase_payment.amount) >=

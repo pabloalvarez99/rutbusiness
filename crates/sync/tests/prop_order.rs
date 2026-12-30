@@ -1,4 +1,4 @@
-//! Property test (slice 5): for any randomized, interleaved sequence of stock
+//! Property test: for any randomized, interleaved sequence of stock
 //! deltas across two tenants, draining each tenant pushes its envelopes to the
 //! peer in exactly the order they were enqueued — and never leaks another
 //! tenant's deltas into that order. Generative coverage of the per-tenant FIFO

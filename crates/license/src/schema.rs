@@ -1,4 +1,4 @@
-//! License document schema. Mirrors `docs/strategy/license-architecture.md` §2.1.
+//! License document schema.
 //!
 //! Forward-compat rule: parsers reject `schema_version > SCHEMA_VERSION` with
 //! a clear error (binary is stale). Unknown optional fields are tolerated by
@@ -80,9 +80,8 @@ pub struct License {
 
 impl License {
     /// Default Free-tier license used when no file is present on disk.
-    /// Entitles the features documented as included in Free
-    /// (license-architecture.md §9): todos los reportes sobre los datos del
-    /// propio negocio, más `federation.receive_cards`.
+    /// Entitles the features documented as included in Free: todos los reportes
+    /// sobre los datos del propio negocio, más `federation.receive_cards`.
     ///
     /// La lista se mantiene explícita aunque `gate::entitled` ya conceda
     /// cualquier feature de tier Free sin mirarla: este struct es lo que

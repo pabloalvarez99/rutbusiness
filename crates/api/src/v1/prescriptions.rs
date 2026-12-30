@@ -1,4 +1,4 @@
-//! Prescriptions + pharmacist-shift HTTP handlers (Fase 7 subset · erp-parity).
+//! Prescriptions + pharmacist-shift HTTP handlers.
 //!
 //! Prescription rows are immutable (Ley 20.000): only `POST` / `GET` are
 //! exposed; there is no `PATCH` or `DELETE` route by design. Controlled

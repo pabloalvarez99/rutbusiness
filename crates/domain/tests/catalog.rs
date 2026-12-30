@@ -2,6 +2,7 @@
 //! Each test gets an isolated db + the real migrations applied.
 
 use domain::catalog::{model::*, service};
+use domain::inventory::{model::NewBatch, service as inventory};
 use rust_decimal::Decimal;
 use std::str::FromStr;
 use surrealdb::engine::local::Mem;
@@ -180,6 +181,35 @@ async fn stats_aggregates() {
     assert_eq!(s.low_stock, 2);
     assert_eq!(s.inventory_value, dec("30")); // 0*50 + 3*10
     assert_eq!(s.expired, 0);
+}
+
+/// `expired` son los lotes activos con stock y fecha pasada, tanto por la vista
+/// (umbral por defecto) como por el escaneo.
+#[tokio::test]
+async fn stats_counts_expired_batches() {
+    let (db, t) = setup().await;
+    let p = service::create_product(&db, &t, new_product("Yogur", "100"))
+        .await
+        .unwrap();
+    let ahora = chrono::Utc::now();
+    for (code, dias, stock) in [("VENCIDO", -3, 5), ("VIGENTE", 30, 5), ("AGOTADO", -3, 0)] {
+        let lote = NewBatch {
+            product: p.id.clone(),
+            branch: None,
+            batch_code: code.into(),
+            expiry_date: ahora + chrono::Duration::days(dias),
+            stock,
+            cost: None,
+            notes: None,
+        };
+        inventory::create_batch(&db, &t, lote, None).await.unwrap();
+    }
+
+    assert_eq!(service::stats(&db, &t).await.unwrap().expired, 1);
+    let scan = domain::catalog::repo::stats_scan_for_test(&db, &t, 5)
+        .await
+        .unwrap();
+    assert_eq!(scan.expired, 1);
 }
 
 #[tokio::test]
@@ -599,7 +629,7 @@ async fn cursor_from_another_tenant_is_rejected() {
 }
 
 // ---------------------------------------------------------------------------
-// BUG-perf-001: product_stats pre-computed view (migration 0029) replaces the
+// The product_stats pre-computed view (migration 0029) replaces the
 // O(n) full-scan aggregate. These lock in that the maintained view returns the
 // *exact same* numbers the scan did, across create/update/delete, per tenant,
 // at scale, and on the upgrade (backfill) path.
@@ -914,7 +944,7 @@ async fn stats_backfill_on_define() {
 
 /// Correctness must hold at catalog scale (the O(n) cliff this fixes only shows
 /// at size). 3 000 products; the view read stays exact. Absolute <50ms p99 at
-/// 50k is proven by bob's pos_hotpath bench.
+/// 50k is proven by the pos_hotpath bench.
 #[tokio::test]
 async fn stats_large_dataset_correct() {
     let (db, t) = setup().await;
@@ -931,11 +961,11 @@ async fn stats_large_dataset_correct() {
     assert_eq!(view.inventory_value, dec("60000")); // 3000 * 10 * 2
 }
 
-/// Before/after proof for BUG-perf-001 at full catalog scale. Ignored (50k seed
+/// Latency proof at full catalog scale. Ignored (50k seed
 /// + percentile pass is too slow for the default suite); run explicitly:
 ///   cargo test -p domain --test catalog -- --ignored --nocapture stats_perf
 /// Asserts the maintained-view path stays under the <50ms POS budget at 50k,
-/// where the old O(n) scan blew it (bob's bench: 2.7s p99). Prints both p99s.
+/// where the old O(n) scan blew it (2.7s p99). Prints both p99s.
 #[tokio::test]
 #[ignore]
 async fn stats_perf_50k_view_vs_scan() {

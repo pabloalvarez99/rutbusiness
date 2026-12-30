@@ -154,7 +154,7 @@ pub struct CompareResponse {
     pub items: Vec<CompareResult>,
 }
 
-// --- purchase orders (Fase 5-full, BACKLOG #8 slice 1) ---------------------
+// --- purchase orders --------------------------------------------------------
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
 pub struct PurchaseOrderItemDto {
@@ -254,7 +254,7 @@ pub struct ReceivePurchaseOrder {
     pub notes: Option<String>,
 }
 
-// --- accounts payable (Fase 5-full, BACKLOG #8 slice 3) --------------------
+// --- accounts payable -------------------------------------------------------
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
 pub struct PurchasePaymentDto {

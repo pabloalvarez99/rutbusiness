@@ -1,10 +1,10 @@
-// Plain-text rendering of a completed-sale boleta. Lives apart from pos.ts (no
+// Plain-text rendering of a completed-sale receipt (not a SII boleta). Lives apart from pos.ts (no
 // DOM, no CSS) so the cashier "compartir recibo" path is regression-tested
 // headless and reused verbatim by the clipboard copy + share affordances.
 //
 // The goal is a ticket a real cashier can paste into WhatsApp/email: readable
 // without a monospace font, money via the same `clp` the on-screen receipt uses,
-// vuelto always explicit for cash AND mixed tenders (F-paul-pay-001).
+// vuelto always explicit for cash AND mixed tenders.
 import { clp, num, toNumber } from "../format";
 import type { Receipt } from "../api";
 
@@ -13,7 +13,14 @@ const METHOD_LABEL: Record<string, string> = {
   pos_debit: "Débito",
   pos_credit: "Crédito",
   pos_mixed: "Mixto",
+  pos_transferencia: "Transferencia",
+  pos_fiado: "Fiado",
 };
+
+/** Label for a sale's payment method; an unknown code is shown as is. */
+export function paymentMethodLabel(method: string): string {
+  return METHOD_LABEL[method] ?? method;
+}
 
 /** Human date for the ticket; falls back to the raw string if unparseable. */
 function when(datetime: string): string {
@@ -21,12 +28,12 @@ function when(datetime: string): string {
   return Number.isNaN(d.getTime()) ? datetime : d.toLocaleString("es-CL");
 }
 
-/** A pasteable boleta. Pure: same input → same text, no DOM, no locale traps
+/** A pasteable receipt. Pure: same input → same text, no DOM, no locale traps
  *  beyond `clp`/`toLocaleString` (shared with the rendered receipt). */
 export function receiptText(r: Receipt): string {
   const lines: string[] = [];
   lines.push(r.tenant_name);
-  lines.push(`Boleta ${r.folio_or_number} · ${when(r.datetime)}`);
+  lines.push(`Comprobante de venta ${r.folio_or_number} · ${when(r.datetime)}`);
   if (r.cashier) lines.push(`Cajero: ${r.cashier}`);
   lines.push("");
 
@@ -38,7 +45,7 @@ export function receiptText(r: Receipt): string {
   lines.push(`Subtotal: ${clp(r.subtotal)}`);
   if (toNumber(r.discount) > 0) lines.push(`Descuento: -${clp(r.discount)}`);
   lines.push(`TOTAL: ${clp(r.total)}`);
-  lines.push(`Pago: ${METHOD_LABEL[r.payment_method] ?? r.payment_method}`);
+  lines.push(`Pago: ${paymentMethodLabel(r.payment_method)}`);
 
   // Tender breakdown + vuelto — explicit for cash and mixed alike.
   if (r.payment_method === "pos_cash" && r.cash_amount) {

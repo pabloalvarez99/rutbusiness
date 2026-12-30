@@ -1,10 +1,10 @@
-//! Stock por sucursal + transferencias — business-depth V2 (HTTP).
+//! Stock por sucursal + transferencias (HTTP).
 //!
 //! `GET  /api/v1/stock/sucursales`        — on-hand por (producto, sucursal).
 //!   Rol cajero+ : el POS y el dashboard leen el stock del local para saber si
 //!   pueden vender.
 //! `GET  /api/v1/stock/sucursales/reporte` — una fila por producto con el
-//!   desglose por local + total (el total es `product.stock`, invariante V2).
+//!   desglose por local + total (el total es `product.stock`, invariante).
 //! `POST /api/v1/stock/transferencias`     — mueve stock entre dos locales,
 //!   atómico. Requiere admin+ : mover inventario entre sucursales es
 //!   back-office, no una acción de mostrador.

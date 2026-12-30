@@ -1,4 +1,4 @@
-//! Cuenta corriente / fiado (V1) — ledger inmutable, saldo, abonos.
+//! Cuenta corriente / fiado — ledger inmutable, saldo, abonos.
 
 use rust_decimal::Decimal;
 use surrealdb::engine::local::Mem;

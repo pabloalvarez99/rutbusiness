@@ -1,5 +1,5 @@
 -- Migration 0014 — multi-lot split traceability on agent_order fulfillment
--- (BACKLOG #2 remainder, sibling of migration 0013 on the sales path).
+-- (sibling of migration 0013 on the sales path).
 --
 -- Additive only. Adds `fulfillment_batches_json` to `agent_order`: a JSON-
 -- encoded list of per-line FEFO breakdowns recorded by `agent_orders::fulfill`,

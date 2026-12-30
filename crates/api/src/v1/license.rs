@@ -12,7 +12,7 @@
 //!   the UI can warn.
 //! - Reload is idempotent: calling twice with the same file is a no-op
 //!   semantically (same License contents → same `ArcSwap` pointee).
-//! - Tenant binding (BUG-006): a *validly signed* license is only accepted if
+//! - Tenant binding: a *validly signed* license is only accepted if
 //!   its `tenant_id` belongs to the reloading operator's tenant (JWT
 //!   `tenant_id` claim). A foreign-tenant license is rejected (403) and the
 //!   active license is left untouched. This check applies ONLY to a
@@ -62,7 +62,7 @@ fn require_admin(claims: &platform::auth::Claims) -> Result<(), ApiError> {
     }
 }
 
-/// BUG-006: a validly-signed license must belong to the operator's own tenant.
+/// A validly-signed license must belong to the operator's own tenant.
 ///
 /// The JWT carries the caller's tenant as a SurrealDB record-id string
 /// (`tenant:<key>`); the license carries `tenant_id` as a `Uuid`. The binding
@@ -141,7 +141,7 @@ pub async fn reload_license(
     // ADR-0005: a missing/invalid file must still fall back to Free so core
     // ERP keeps working — there is no tenant binding to enforce on a fallback.
     // A *successfully verified* license, however, must belong to the operator's
-    // own tenant (BUG-006); otherwise reject without swapping the active one.
+    // own tenant; otherwise reject without swapping the active one.
     let fresh = if path.exists() {
         match license::load_from_disk(path) {
             Ok(lic) => {
@@ -280,7 +280,7 @@ mod tests {
     #[test]
     fn tenant_bind_rejects_foreign_tenant_license() {
         // A validly-signed license issued for T2 must NOT be accepted by a T1
-        // operator (BUG-006). Mismatch → 403, caller must not swap.
+        // operator. Mismatch → 403, caller must not swap.
         let license_tenant = Uuid::new_v4(); // belongs to "T2"
         let caller_t1 = format!("tenant:{}", Uuid::new_v4()); // a different tenant
         let err = require_license_tenant(license_tenant, &caller_t1)

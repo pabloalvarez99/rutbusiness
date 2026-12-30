@@ -1,6 +1,6 @@
 // Port of client/src-tauri/src/http.rs for the web build: same Spanish error
 // strings, same envelope parsing, same status fallbacks. The desktop client and
-// the browser MUST show identical copy (SP3 ley #3).
+// the browser MUST show identical copy.
 
 /** Max total time for a regular API call (http.rs API_TIMEOUT = 30s). */
 export const API_TIMEOUT_MS = 30_000;

@@ -8,7 +8,7 @@
     Always applies an RFC3161 timestamp so the signature stays valid after the cert
     expires (critical: without it, clients can't reinstall after 3 years).
 
-    Decision context: ADR-0008 (self-sign pilot MSI).
+    Signs with the self-signed pilot certificate.
 
 .PARAMETER MsiPath
     Path to the .msi to sign (required).

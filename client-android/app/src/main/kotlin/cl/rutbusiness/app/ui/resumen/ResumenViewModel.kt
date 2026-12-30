@@ -242,7 +242,7 @@ class ResumenViewModel(
                 is Resultado.Falla -> {
                     // El agregado es lo único sin lo cual no hay resumen. Si lo
                     // que falló fue la red y hay una copia guardada, se muestra
-                    // ésa con su fecha: el encargo es que la dueña pueda mirar
+                    // ésa con su fecha: la idea es que la dueña pueda mirar
                     // cuánto vendió aunque el sistema no conteste.
                     val salvado = r.error is AppError.ServidorNoResponde &&
                         mostrarGuardado(api.baseUrl)
@@ -383,7 +383,7 @@ class ResumenViewModel(
     }
 
     companion object {
-        /** Cinco filas es lo que se lee de un vistazo — ver el encargo del bloque. */
+        /** Cinco filas es lo que se lee de un vistazo. */
         const val LIMITE_MAS_VENDES = 5
     }
 }

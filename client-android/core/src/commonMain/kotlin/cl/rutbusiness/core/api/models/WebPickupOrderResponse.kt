@@ -29,13 +29,13 @@ import kotlinx.serialization.descriptors.*
 import kotlinx.serialization.encoding.*
 
 /**
- * 201 body — PR4 (storefront scripts) and PR5 (proxy) depend on these exact field names.
+ * 201 body — storefront scripts and proxy depend on these exact field names.
  *
- * @param currency 
- * @param expiresAt 
- * @param orderId 
- * @param pickupCode 
- * @param status 
+ * @param currency
+ * @param expiresAt
+ * @param orderId
+ * @param pickupCode
+ * @param status
  * @param total Total CLP as decimal string (server-computed; client prices ignored).
  */
 @Serializable

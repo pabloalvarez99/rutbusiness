@@ -1,6 +1,6 @@
 // Pure logic behind the Reportes view (reports.ts delegates to these): the row
-// picked for "hoy", the Pro-gate classification for márgenes, the ABC/rotación
-// row shaping, and the vendor-agnostic CSV/JSON export bundles. Extracting it
+// picked for "hoy", the ABC/rotación row
+// shaping, and the vendor-agnostic CSV/JSON export bundles. Extracting it
 // keeps what the dueño/contador SEES and EXPORTS regression-tested without a
 // webview — the same single-source discipline as cashier-loop.ts / stock-helpers.ts.
 //
@@ -8,7 +8,6 @@
 // formatting) so a CSV/JSON re-imports losslessly; the view layer formats for
 // display via ../format. CSV plumbing (RFC-4180 escaping + injection guard) is
 // reused from stock-helpers so reports and inventory export identically.
-import { parseSaleError } from "../api";
 import type {
   DailySalesRow,
   DailyMarginRow,
@@ -28,18 +27,6 @@ export function pickTodayRow<T extends { date: string }>(
 ): T | undefined {
   if (rows.length === 0) return undefined;
   return rows.find((r) => r.date === today) ?? rows[rows.length - 1];
-}
-
-/** Classify a márgenes-report rejection. Free rejects with
- *  `"FEATURE_REQUIRES_UPGRADE|msg"` → `gated:true` so the view shows a calm
- *  upsell card (no crash, no dark pattern); any other error → `gated:false`
- *  (a real failure to surface). Pure mirror of the Pro-gate the server enforces. */
-export function classifyMarginError(err: unknown): {
-  gated: boolean;
-  message: string;
-} {
-  const { code, message } = parseSaleError(err);
-  return { gated: code === "FEATURE_REQUIRES_UPGRADE", message };
 }
 
 /** Normalize a server ABC label to the `a|b|c` css/badge token (defensive
@@ -71,7 +58,7 @@ export function rotationDisplay(r: StockRotationRow): {
 
 /** Ventas diarias → CSV + JSON. Headers Spanish; money stays raw STRING. */
 export function buildSalesExport(rows: readonly DailySalesRow[]): ExportBundle {
-  const header = ["fecha", "boletas", "ingresos", "efectivo", "tarjeta"];
+  const header = ["fecha", "ventas", "ingresos", "efectivo", "tarjeta"];
   const body = rows.map((r) => [r.date, r.orders, r.revenue, r.cash, r.card]);
   return {
     csv: toCsv(header, body),
@@ -149,18 +136,16 @@ export function buildLibroExport(book: PurchaseBook): ExportBundle {
 export interface LoadedReports {
   sales?: readonly DailySalesRow[];
   margins?: readonly DailyMarginRow[];
-  margins_gated?: boolean;
   top?: readonly TopProductRow[];
   inventory?: InventorySummary;
   rotation?: readonly StockRotationRow[];
-  /** Libro de compras del mes (V3) — alimenta el export CSV/JSON. */
+  /** Libro de compras del mes — alimenta el export CSV/JSON. */
   libro?: PurchaseBook;
 }
 
 /** Combined machine-readable JSON of all loaded reports — the headline "exporta
  *  todo" (vendor-agnostic, raw values). `generated_at` stamps the snapshot;
- *  gated/unloaded panels are omitted, and `margins_gated` records that márgenes
- *  was Pro-locked (not an error) so the file is unambiguous. */
+ *  panels that have not loaded are omitted. */
 export function buildReportsJson(
   data: LoadedReports,
   now: Date = new Date(),
@@ -168,7 +153,6 @@ export function buildReportsJson(
   const bundle: Record<string, unknown> = { generated_at: now.toISOString() };
   if (data.sales) bundle.sales_daily = data.sales;
   if (data.margins) bundle.margins_daily = data.margins;
-  else if (data.margins_gated) bundle.margins_daily = { gated: true };
   if (data.top) bundle.top_products = data.top;
   if (data.inventory) bundle.inventory = data.inventory;
   if (data.rotation) bundle.stock_rotation = data.rotation;

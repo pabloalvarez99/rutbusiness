@@ -258,7 +258,7 @@ pub fn fefo_plan(
 
 /// Cumulative over-refund guard: would refunding `requested_now` more units —
 /// on top of `already_refunded` — exceed `sold`? Encodes "devolución ≤ venta
-/// original" across *sequential* partial refunds (BUG-005 fraud vector).
+/// original" across *sequential* partial refunds.
 #[inline]
 pub fn refund_exceeds_sold(already_refunded: i64, requested_now: i64, sold: i64) -> bool {
     already_refunded + requested_now > sold

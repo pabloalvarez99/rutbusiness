@@ -1,4 +1,4 @@
-//! Stock OPERATIVO por sucursal + transferencias entre locales — V2.
+//! Stock OPERATIVO por sucursal + transferencias entre locales.
 //!
 //! La migración 0032 dejó `branch`/`register` como records de configuración; el
 //! stock seguía siendo global. Acá vive la capa que lo hace operativo sobre el
@@ -8,7 +8,7 @@
 //! cuya `branch` es esa sucursal (`NONE` = casa matriz / sitio único),
 //! materializado incrementalmente por el evento `product_branch_stock_maint`
 //! (migración 0041). Como cada movimiento sigue contando en el ledger global,
-//! vale por construcción el invariante V2:
+//! vale por construcción el invariante:
 //!
 //! ```text
 //! Σ_sucursal product_branch_stock.stock == product.stock == Σ stock_movement.delta
@@ -23,10 +23,9 @@
 //! la devolución ([`crate::locks::tenant_stock_lock`]) — ver ahí por qué un lock
 //! por flujo no alcanza.
 //!
-//! Fuera de alcance de esta capa (lane siguiente): lotes físicos por sucursal
-//! (`product_batch.branch`) y FEFO acotado al local. Hoy esto es un ledger de
-//! CANTIDADES: la sucursal no puede vender ni transferir más de lo que tiene,
-//! pero la elección de lote por vencimiento sigue siendo global.
+//! Este módulo es un ledger de CANTIDADES: la sucursal no puede vender ni
+//! transferir más de lo que tiene. Los lotes por sucursal y el FEFO por local
+//! viven en `inventory` (migración 0042).
 
 pub mod model;
 pub mod repo;

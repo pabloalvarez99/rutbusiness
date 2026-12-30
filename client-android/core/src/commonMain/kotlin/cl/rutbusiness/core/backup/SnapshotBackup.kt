@@ -36,7 +36,7 @@ data class SnapshotBackupV1(
     @SerialName("device_label") val deviceLabel: String? = null,
     /**
      * Ventas cobradas offline que aún no llegaron al server.
-     * Prioridad #1 del feriante: no perder el día si se rompe el teléfono.
+     * Lo primero para el feriante: no perder el día si se rompe el teléfono.
      */
     @SerialName("pending_sales") val pendingSales: List<VentaEnCola> = emptyList(),
     /**

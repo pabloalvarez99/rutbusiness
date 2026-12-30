@@ -6,7 +6,7 @@ use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
-/// Default low-stock threshold until per-tenant `setting` lands (Fase 7).
+/// Default low-stock threshold until per-tenant settings exist.
 pub const LOW_STOCK_DEFAULT: i64 = 5;
 
 // --- responses -------------------------------------------------------------
@@ -84,7 +84,7 @@ pub struct ProductStats {
     #[serde(with = "rust_decimal::serde::str")]
     #[schema(value_type = String)]
     pub inventory_value: Decimal,
-    /// Always 0 until `product_batch` exists (Fase 3 — inventory).
+    /// Lotes activos con stock y fecha de vencimiento pasada.
     pub expired: i64,
 }
 
@@ -170,7 +170,7 @@ pub struct UpdateProduct {
     /// - empty string `""` → remove barcode mapping (frees EAN)
     #[serde(default)]
     pub barcode: Option<String>,
-    /// Free Web storefront opt-in per SKU (migration 0036, ADR-0020).
+    /// Free Web storefront opt-in per SKU (migration 0036, ADR-0012).
     pub online_visible: Option<bool>,
     pub online_title: Option<String>,
     pub online_description: Option<String>,
@@ -197,8 +197,7 @@ pub struct UpdateCategory {
 }
 
 /// Manual stock adjustment. Exactly one of `set` / `delta` required.
-/// Full audited movement (`stock_movement`) arrives in Fase 3 — this writes
-/// `product.stock` directly.
+/// Writes `product.stock` through an audited `stock_movement`.
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 pub struct StockAdjust {
     pub set: Option<i64>,
@@ -260,7 +259,7 @@ pub struct ProductFilters {
     pub after: Option<String>,
 }
 
-// --- public storefront (Free Web PR1, ADR-0020) ----------------------------
+// --- public storefront (ADR-0012) ----------------------------
 // Unauthenticated projection served under `/api/v1/public/{slug}/…`. Safety
 // contract: NEVER add cost/margin/stock-count fields here — this JSON leaves
 // the building without a JWT.
@@ -275,7 +274,7 @@ pub struct PublicStoreDto {
     pub whatsapp_e164: Option<String>,
     pub address_line: Option<String>,
     pub hours_label: Option<String>,
-    /// `true` in PR1 (pickup is the only fulfillment until PR3).
+    /// `true` (pickup is the only fulfillment).
     pub pickup_enabled: bool,
     pub pickup_instructions: Option<String>,
 }

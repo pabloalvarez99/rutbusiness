@@ -1,5 +1,5 @@
 -- pharma-server 0038: web pickup orders — status/channel extension, pickup
--- fields on `order`, `stock_reserved` on `product` (Free Web PR3, ADR-0020).
+-- fields on `order`, `stock_reserved` on `product` (ADR-0012).
 --
 -- Redefines extend existing fields (append-only doctrine: a NEW migration file
 -- may re-DEFINE a field to widen its ASSERT list):

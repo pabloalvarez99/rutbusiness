@@ -287,7 +287,7 @@ pub fn validate_rescue_request(req: &RescueBackupRequest) -> Result<Vec<u8>, Res
 /// Límites del respaldo. Sin esto, la cuenta de costo del ADR-0023 es ficción y
 /// el endpoint es hosting gratis para internet.
 ///
-/// Los defaults salen de lo **medido** (`TamanoDelSobreTest`, 2026-08-09):
+/// Los defaults salen de lo **medido** (`TamanoDelSobreTest`):
 /// un sábado de feria son 65,8 KB y la cola al tope son 108 KB.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BackupQuota {
@@ -758,7 +758,7 @@ mod tests {
     /// Estos tres números están fijados igual en
     /// `client-android/core/src/commonTest/.../PruebaDeRetiroTest.kt`, y se
     /// calcularon con una tercera implementación independiente (Python
-    /// `hashlib`/`hmac`, 2026-08-10). La restauración desde cero funciona sólo
+    /// `hashlib`/`hmac`). La restauración desde cero funciona sólo
     /// si el teléfono y el server derivan **exactamente** lo mismo: el teléfono
     /// manda la prueba, el server compara contra el hash que guardó al subir.
     /// Un byte de diferencia es un 404 para alguien que copió bien su tarjeta.

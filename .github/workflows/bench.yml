@@ -1,25 +1,34 @@
 name: bench
 
 on:
-  # Manual only — GitHub Actions billing is locked on this repo, so no auto-triggers.
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   CARGO_TERM_COLOR: always
 
 jobs:
   bench:
-    name: cargo bench (windows)
-    runs-on: windows-latest
+    name: criterion benchmarks (linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: install rust toolchain
-        uses: dtolnay/rust-toolchain@stable
+        run: rustup toolchain install
 
-      - name: cache cargo
-        uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
 
-      - name: cargo bench
-        shell: bash
-        run: cargo bench --workspace || echo "no benches yet"
+      # Shared runners are noisy: compare runs only as a rough signal.
+      - run: cargo bench -p api --bench pos_sale
+
+      - run: cargo bench -p domain --bench pos_hotpath

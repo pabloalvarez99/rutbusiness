@@ -1,5 +1,5 @@
-// Boletas view — DTE / boleta electrónica SII over the /api/v1/dte surface
-// (PR #118 wiring). Three blocks:
+// Boletas view — DTE / boleta electrónica SII over the /api/v1/dte surface.
+// Three blocks:
 //   • CAF banner    → /dte/caf-status (folios restantes; warns when low)
 //   • Emitir        → POST /dte/boletas (order id + cert passphrase; cashier+)
 //   • Listado       → /dte filtered by estado, with per-row actions:
@@ -14,8 +14,6 @@ import {
   dteLibroVentas,
   dteLibroVentasSigned,
   emitBoleta,
-  sendDte,
-  pollDte,
   cancelDte,
   parseSaleError,
   type Dte,
@@ -24,6 +22,7 @@ import { num } from "../format";
 import { tableSkeleton, asMessage, escapeHtml } from "./view-blocks";
 import { emptyState, errorState } from "./ui";
 import { dteCssKey, dteRowHtml } from "./dte-row";
+import { SII_UNAVAILABLE } from "./sii";
 
 const LIST_LIMIT = 100;
 const LOW_FOLIOS = 50;
@@ -43,7 +42,7 @@ export function renderBoletas(host: HTMLElement, serverUrl: string): void {
       <div class="view-head">
         <div>
           <h2 class="rb-display">Boletas electrónicas</h2>
-          <p class="muted">Emisión, firma y envío al SII de boletas (DTE 39).</p>
+          <p class="muted">Emisión y firma de boletas (DTE 39). ${SII_UNAVAILABLE}</p>
         </div>
       </div>
 
@@ -51,7 +50,7 @@ export function renderBoletas(host: HTMLElement, serverUrl: string): void {
 
       <div class="panel bol-emit">
         <h3 class="section-title rb-display">Emitir boleta de una venta</h3>
-        <p class="muted">Ingresa el id de la orden pagada (lo muestra el POS al cobrar) y la clave del certificado digital. La boleta queda firmada localmente; el envío al SII es opcional.</p>
+        <p class="muted">Ingresa el id de la orden pagada (lo muestra el POS al cobrar) y la clave del certificado digital. La boleta queda firmada localmente.</p>
         <div class="bol-emit-form">
           <div class="field">
             <label for="bol-order">Orden POS</label>
@@ -72,7 +71,7 @@ export function renderBoletas(host: HTMLElement, serverUrl: string): void {
 
       <div class="panel bol-libro">
         <h3 class="section-title rb-display">Libro de ventas mensual</h3>
-        <p class="muted">XML <code>LibroCompraVenta</code> con las boletas aceptadas del mes. Sin firma para revisión contable; con la clave del certificado se descarga firmado (EnvioLibro) listo para el portal SII.</p>
+        <p class="muted">XML <code>LibroCompraVenta</code> con las boletas del mes aceptadas por el SII; como todavía no se envían, sale vacío. Con la clave del certificado se descarga firmado (EnvioLibro).</p>
         <div class="bol-emit-form">
           <div class="field">
             <label for="bol-libro-period">Período</label>
@@ -151,7 +150,7 @@ export function renderBoletas(host: HTMLElement, serverUrl: string): void {
           <thead>
             <tr><th class="num">Folio</th><th>Fecha</th><th>Receptor</th><th class="num">Total</th><th>Estado</th><th>SII</th><th>Acciones</th></tr>
           </thead>
-          <tbody>${rows.map((d) => dteRowHtml(d, { prefix: "bol", sendPlan: "Pro" })).join("")}</tbody>
+          <tbody>${rows.map((d) => dteRowHtml(d, { prefix: "bol" })).join("")}</tbody>
         </table>
       `;
       rows.forEach((d) => wireRow(d));
@@ -171,35 +170,6 @@ export function renderBoletas(host: HTMLElement, serverUrl: string): void {
       } catch (err) {
         toast(asMessage(err));
       } finally {
-        btn.disabled = false;
-      }
-    });
-
-    listEl.querySelector<HTMLButtonElement>(`#bol-send-${k}`)?.addEventListener("click", async (ev) => {
-      const btn = ev.currentTarget as HTMLButtonElement;
-      btn.disabled = true;
-      try {
-        await sendDte(serverUrl, d.id);
-        toast(`Boleta ${num(d.folio)} enviada al SII`);
-        await loadList();
-      } catch (err) {
-        const { code, message } = parseSaleError(err);
-        toast(code === "FEATURE_REQUIRES_UPGRADE"
-          ? `Plan Pro requerido para envío automático. ${message}`
-          : message);
-        btn.disabled = false;
-      }
-    });
-
-    listEl.querySelector<HTMLButtonElement>(`#bol-poll-${k}`)?.addEventListener("click", async (ev) => {
-      const btn = ev.currentTarget as HTMLButtonElement;
-      btn.disabled = true;
-      try {
-        const res = await pollDte(serverUrl, d.id);
-        toast(`SII: ${res.sii_estado.replace(/_/g, " ")}`);
-        await loadList();
-      } catch (err) {
-        toast(asMessage(err));
         btn.disabled = false;
       }
     });

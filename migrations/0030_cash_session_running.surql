@@ -1,5 +1,5 @@
 -- pharma-server 0030: cash_register_session.cash_sales_running maintained
--- aggregate (BUG-perf-005 fix)
+-- aggregate
 -- ---------------------------------------------------------------------------
 -- The cierre/arqueo close computation summed the cash side of the shift with a
 -- live aggregate over `order`:
@@ -14,7 +14,7 @@
 -- predicate is `payment_method IN [..]`, not `=`), then fetches every matching
 -- order doc to read `cash_amount`. Cost is O(orders in the shift): measured
 -- cierre_caja_agg p50 ~30ms / p99 121.9ms @50k-catalog + a busy day's orders
--- (bob's pos_hotpath bench) — violating the <50ms POS p99 budget, and the only
+-- (pos_hotpath bench) — violating the <50ms POS p99 budget, and the only
 -- POS read op two orders of magnitude over the others. A covering index does
 -- NOT help: SurrealDB's "Iterate Index" still fetches the record for the
 -- projection (verified empirically — identical timing with/without).

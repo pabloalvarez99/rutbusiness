@@ -1,33 +1,10 @@
----
-title: RutBusiness — Documentación de producto
-status: Activo
-owners: pabloalvarez99
-last_review: 2026-12-22
----
-
 # Documentación de producto
 
-Contratos de dominio, modelos de datos, paridad con sistemas externos. **Audiencia**: clientes,
-partners técnicos, integradores. Todo lo que aquí vive debería poderse compartir externamente
-con mínima edición.
-
-## Contenido
-
-| Documento | Propósito |
+| Documento | Tema |
 |---|---|
-| [`feria-day-1-operator.md`](./feria-day-1-operator.md) | Qué ve el feriante el primer día. Revisado contra el código el 2026-12-22. |
-| [`feria-backup-zero-knowledge.md`](./feria-backup-zero-knowledge.md) | Respaldo cifrado con la llave del usuario. |
-| [`feria-lab-runbook.md`](./feria-lab-runbook.md) | Cómo probar el primer día en un nodo local. |
-| `parity-prisma-models.md` | Mapeo modelos Prisma (Mi Tienda legado Next.js) ↔ tablas SurrealDB pharma-server. Garantiza paridad de dominio. |
-
-## Convenciones
-
-- **Versionado de contratos**: cualquier cambio breaking en payloads `/api/v1/*` requiere bump a `/api/v2/*`. No editar respuestas v1 después de release.
-- **Nombres en inglés** para columnas, IDs, enums internos. **Mensajes user-facing en español**.
-- **Multi-tenant obligatorio**: toda tabla de dominio tiene `tenant: record<tenant>` + índice compuesto liderado por tenant.
-
-## Próximos documentos planeados
-
-- `feature-keys-catalog.md` — catálogo canónico de claves `module.feature` (entitlements freemium).
-- `api-stability-matrix.md` — qué endpoints están estables, beta, deprecados.
-- `data-export-formats.md` — esquemas CSV/JSON de export (compromiso "sin lock-in").
+| [`feria-day-1-operator.md`](./feria-day-1-operator.md) | Qué ve un feriante el primer día. |
+| [`feria-day-1-LEEME.md`](./feria-day-1-LEEME.md) | Banco de frases para medir el asistente. |
+| [`feria-backup-formato.md`](./feria-backup-formato.md) | Formato del respaldo cifrado. |
+| [`feria-backup-zero-knowledge.md`](./feria-backup-zero-knowledge.md) | Diseño del respaldo cifrado con la llave del usuario. |
+| [`license-activation.md`](./license-activation.md) | Instalar y revisar una licencia. |
+| [`variants-design.md`](./variants-design.md) | Productos con variantes. |

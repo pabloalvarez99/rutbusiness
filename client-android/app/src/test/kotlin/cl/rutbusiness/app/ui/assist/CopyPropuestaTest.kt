@@ -128,7 +128,7 @@ class CopyPropuestaTest {
 
     /**
      * Palabras de log/desarrollador o de ERP que nunca le tocan la pantalla a
-     * la dueña. Incluye las prohibidas del brief de la ola ("acción",
+     * la dueña. Incluye ("acción",
      * "payload", "intent", "parsear", "ejecutar") más las de `CopyEscanerTest`.
      */
     private fun assertSinJergaTecnica(frase: String) {

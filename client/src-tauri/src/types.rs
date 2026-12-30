@@ -203,7 +203,7 @@ pub struct CashSession {
     pub id: String,
     pub user: String,
     pub register_name: String,
-    /// Caja física y sucursal de la sesión (V2, migración 0041). Ausentes en
+    /// Caja física y sucursal de la sesión (migración 0041). Ausentes en
     /// sesiones abiertas antes de la migración y en cajas sueltas.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub register: Option<String>,
@@ -260,7 +260,7 @@ pub struct Customer {
 }
 
 /// Mirrors `customers/model.rs::CustomerDetailDto` (lifetime aggregates).
-/// `total_spent` is a STRING (Decimal). Lives on `feat/customers-loyalty-history`.
+/// `total_spent` is a STRING (Decimal).
 #[derive(Serialize, Deserialize)]
 pub struct CustomerDetail {
     pub id: String,
@@ -277,7 +277,7 @@ pub struct CustomerDetail {
 }
 
 /// Mirrors `customers/model.rs::CustomerOrderDto` (one purchase-history row).
-/// `total` is a STRING (Decimal). Lives on `feat/customers-loyalty-history`.
+/// `total` is a STRING (Decimal).
 #[derive(Serialize, Deserialize)]
 pub struct CustomerOrder {
     pub id: String,
@@ -295,7 +295,7 @@ pub struct CustomerOrder {
 pub struct PurchaseOrder {
     pub id: String,
     pub supplier: String,
-    /// Local que recibe la mercadería (V2.1). Ausente = casa matriz.
+    /// Local que recibe la mercadería. Ausente = casa matriz.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub branch: Option<String>,
     pub status: String,
@@ -476,7 +476,7 @@ pub struct Prescription {
     pub created_at: String,
 }
 
-// --- catalog detail / batches / near-expiry (Inventario lane) --------------
+// --- catalog detail / batches / near-expiry ---------------------------------
 
 /// Mirrors `crates/api/src/v1/catalog.rs::ImportSummary` — outcome of a bulk CSV
 /// product import. `created`/`updated`/`failed` are row counts; `errors` carries
@@ -517,7 +517,7 @@ pub struct ProductDetail {
     pub prescription_type: String,
     pub presentation: Option<String>,
     pub discount_percent: Option<i64>,
-    /// Per-rubro flexible bag (P0.2). Serde ignores if the server omits it.
+    /// Per-rubro flexible bag. Serde ignores if the server omits it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub attrs: Option<serde_json::Value>,
     /// Multi-SKU child → parent product id (migración 0034). Absent on planos.
@@ -683,7 +683,7 @@ pub struct CustomerAccount {
     pub entries: Vec<LedgerEntry>,
 }
 
-// --- libro de compras / IVA (compliance V3) ---------------------------------
+// --- libro de compras / IVA (compliance) ---------------------------------
 
 /// Mirrors `domain/compliance/model.rs::PurchaseBookRow`. Money as STRING.
 #[derive(Serialize, Deserialize)]

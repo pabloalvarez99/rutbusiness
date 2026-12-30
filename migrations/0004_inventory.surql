@@ -1,4 +1,4 @@
--- pharma-server 0004: inventory (Fase 3 erp-parity)
+-- pharma-server 0004: inventory
 -- Tables: stock_movement, product_batch, falta (all tenant-scoped).
 -- Multi-tenant: every table carries `tenant: record<tenant>` + composite
 -- indexes leading with tenant. Append-only — never edit once applied.

@@ -90,7 +90,7 @@ async fn seeds_minimarket_pack() {
     assert_ledger_consistent(&db, &tenant).await;
 }
 
-/// Tienda/retail (P1): bienes no perecibles con stock físico + barcode +
+/// Tienda/retail: bienes no perecibles con stock físico + barcode +
 /// proveedores. Sin campos clínicos (el pack no los siembra).
 #[tokio::test]
 async fn seeds_tienda_pack() {

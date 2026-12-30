@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // pull-catalog-sql.mjs — Patrón A (Pull) de ADR-0012 (seam Mi Tienda).
 // Renombrado desde pull-catalog.mjs: ese nombre ahora es el cliente del seam
-// Free Web (`/api/v1/public/{slug}/catalog`, ADR-0020).
+// Free Web (`/api/v1/public/{slug}/catalog`, ADR-0012).
 //
 // Corre en el ENTORNO DEL WEB (no en pharma-server). Pull del endpoint público
 // /api/v1/public/catalog del pharma-server, transforma cada item al shape de la
@@ -137,8 +137,7 @@ export function sqlInt(value) {
 }
 
 // Transform pharma-server catalog item -> SQL upsert row for the web's
-// `products` table. Shape assumed by the web side (documented in
-// docs/strategy/web-interop.md §Patrón A step 4):
+// `products` table. Shape assumed by the web side:
 //   products(sku TEXT PK, name TEXT, price_clp INT, category TEXT,
 //            image_url TEXT, stock_status TEXT, source_tenant TEXT,
 //            updated_at TIMESTAMPTZ DEFAULT now())

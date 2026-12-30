@@ -180,7 +180,7 @@ class OfflineEscalaTest {
     /**
      * Ni un monto en toda la pantalla.
      *
-     * Es la regla de plata del encargo puesta a prueba: la cola muestra ventas
+     * Es la regla de plata puesta a prueba: la cola muestra ventas
      * que el sistema todavía no confirmó, así que cualquier total que
      * apareciera acá lo habría calculado el teléfono. Se buscan las marcas de
      * plata que usa esta app -el símbolo y el separador de miles chileno- y no

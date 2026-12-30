@@ -15,7 +15,7 @@ import org.junit.Test
  * es lo que avisa que el otro lado quedó distinto.
  *
  * Corre en la JVM sin impresora y sin teléfono, que es exactamente lo que hace
- * verificable la parte de este encargo que no depende de tener el hardware.
+ * verificable la parte de la impresión que no depende de tener el hardware.
  */
 class EscPosTest {
 

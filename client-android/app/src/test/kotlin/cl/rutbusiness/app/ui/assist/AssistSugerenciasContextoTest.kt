@@ -7,7 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Sugerencias contextuales (ola 30, paso 2): ningún estado devuelve un set
+ * Sugerencias contextuales: ningún estado devuelve un set
  * vacío, y cada frase es tocable y completa — no un verbo suelto, no una
  * categoría.
  */

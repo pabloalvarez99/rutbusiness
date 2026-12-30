@@ -108,8 +108,8 @@ pub fn emisor_test() -> EmisorConfig {
         razon_social: "FARMACIA TEST SPA".to_string(),
         giro: "FARMACIA".to_string(),
         direccion: "CALLE 123".to_string(),
-        comuna: "COQUIMBO".to_string(),
-        ciudad: Some("COQUIMBO".to_string()),
+        comuna: "PROVIDENCIA".to_string(),
+        ciudad: Some("SANTIAGO".to_string()),
         acteco: Some(477310),
     }
 }

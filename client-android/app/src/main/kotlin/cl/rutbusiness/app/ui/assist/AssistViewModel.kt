@@ -24,7 +24,7 @@ sealed interface Mensaje {
     /**
      * [noEntendido] es true cuando el server contestó `intent: "desconocido"`:
      * la pregunta no calzó con nada. Ese es el momento más importante de todo
-     * el producto (encargo ola 30, paso 4) — es cuando la dueña decide si la
+     * el producto: es cuando la dueña decide si la
      * app le sirve o no — así que la pantalla lo marca para ofrecer algo
      * tocable en vez de dejarla frente a un texto sin salida.
      */
@@ -180,7 +180,7 @@ class AssistViewModel(
             )
         }
 
-    /** Qué ofrecer justo debajo de un "no te entendí" (paso 4 del encargo). */
+    /** Qué ofrecer justo debajo de un "no te entendí". */
     fun sugerenciasCuandoNoEntiende(): List<String> {
         val p = pack ?: return emptyList()
         return AssistSugerenciasContexto.cuandoNoEntiende(

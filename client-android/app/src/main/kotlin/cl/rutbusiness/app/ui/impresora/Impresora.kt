@@ -11,18 +11,18 @@ internal fun copyQueHacerSinBluetooth(feria: Boolean): String =
     if (feria) {
         "No se puede imprimir desde este teléfono. La venta igual quedó anotada."
     } else {
-        "No se puede imprimir desde acá. La venta igual quedó registrada y la " +
-            "boleta se puede imprimir después desde el computador del negocio."
+        "No se puede imprimir desde acá. La venta igual quedó registrada y " +
+            "el comprobante se puede imprimir después desde el computador del negocio."
     }
 
 /**
  * Título cuando no se pudo traer lo que hay que imprimir.
  *
- * Feria habla del papel del puesto; farmacia conserva «boleta». Nunca sistema,
+ * Feria habla del papel del puesto; farmacia dice «comprobante». Nunca sistema,
  * driver ni MAC.
  */
 internal fun copyTituloSinDatosDeLaBoleta(feria: Boolean): String =
-    if (feria) "No pudimos traer el papel del puesto" else "No pudimos traer la boleta"
+    if (feria) "No pudimos traer el papel del puesto" else "No pudimos traer el comprobante"
 
 /**
  * Instrucción cuando faltan los datos del papel. La venta ya está cobrada.
@@ -35,7 +35,7 @@ internal fun copyQueHacerSinDatosDeLaBoleta(feria: Boolean): String =
     }
 
 /**
- * Instrucción cuando el rollo se cortó a medias: papel del puesto o boleta.
+ * Instrucción cuando el rollo se cortó a medias: papel del puesto o comprobante.
  * Reimprimir no cobra de nuevo.
  */
 internal fun copyQueHacerSeCortoAMitad(feria: Boolean): String =
@@ -43,7 +43,7 @@ internal fun copyQueHacerSeCortoAMitad(feria: Boolean): String =
         "Puede que el ticket del puesto haya salido a medias. Revisa el rollo y toca " +
             "«Reintentar»: reimprimir no vuelve a cobrar."
     } else {
-        "Puede que la boleta haya salido a medias. Revisa el papel y toca " +
+        "Puede que el comprobante haya salido a medias. Revisa el papel y toca " +
             "«Reintentar»: reimprimir no vuelve a cobrar."
     }
 
@@ -183,7 +183,7 @@ sealed class FallaDeImpresion(
     /**
      * No se pudo traer lo imprimible del server.
      *
-     * @param feria pack feria: papel del puesto; retail formal: boleta. Default
+     * @param feria pack feria: papel del puesto; retail formal: comprobante. Default
      *   `false` en call sites de red; la UI puede reescribir título y qué-hacer
      *   con [copyTituloSinDatosDeLaBoleta] / [copyQueHacerSinDatosDeLaBoleta].
      */

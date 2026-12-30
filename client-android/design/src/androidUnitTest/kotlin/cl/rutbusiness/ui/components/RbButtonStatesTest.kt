@@ -31,7 +31,7 @@ import org.robolectric.annotation.GraphicsMode
  * to carry), while looking different from both the ordinary and the disabled
  * button - which here means it is measurably wider because a spinner and its
  * gap sit before the label. Colour alone was already ruled out as a state
- * signal by the brief; this is that rule applied to the state this wave adds.
+ * signal; this is that rule applied to the loading state.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

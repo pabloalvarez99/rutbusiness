@@ -1,4 +1,4 @@
-//! Subtask 9.1.g — libro de ventas mensual.
+//! Libro de ventas mensual.
 
 mod common;
 

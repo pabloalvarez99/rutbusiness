@@ -1,4 +1,4 @@
-//! Compliance CL (V3): **libro de compras** + **resumen IVA (F29)**.
+//! Compliance CL: **libro de compras** + **resumen IVA (F29)**.
 //!
 //! El ERP ya emitía el libro de VENTAS (DTE/SII); faltaba el otro lado: qué
 //! compró el negocio y cuánto IVA crédito puede usar. El libro se arma con las

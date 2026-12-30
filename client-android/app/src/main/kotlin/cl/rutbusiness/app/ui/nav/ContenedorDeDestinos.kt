@@ -397,10 +397,8 @@ internal fun ContenedorDeDestinos(
                                     is Resultado.Ok -> {
                                         if (listado.valor.isEmpty()) {
                                             val msg =
-                                                "No hay respaldos en este nodo. " +
-                                                    "En lab: RUTBUSINESS_USER_BACKUP_MEMORY=1 " +
-                                                    "y Preparar con red. " +
-                                                    "En prod: falta el bucket."
+                                                "No hay respaldos en este servidor. " +
+                                                    "Prepara uno con conexión."
                                             estadoRespaldo = EstadoRespaldoUi(
                                                 mensaje = msg,
                                                 bytes = 0,

@@ -1,38 +1,23 @@
-//! Aggregate-maintenance audit + regression guards (milton, 2026-06-14).
+//! Aggregate-maintenance regression guards.
 //!
 //! # Background — the "view-update gotcha"
 //!
-//! Memory `surrealdb-view-update-gotcha` and PR #194 recorded that SurrealDB
-//! pre-computed table views (`DEFINE TABLE x AS SELECT ... GROUP BY ...`)
-//! **mis-maintained UPDATE/DELETE**: flipping a field that changes group
-//! membership (e.g. `active = true -> false`) dropped the row from the grouped
-//! `count()` and diverged `math::sum`, while CREATE worked. That motivated
-//! `0029_product_stats_view.surql` (#194) to use a `DEFINE EVENT` delta
-//! aggregate instead.
-//!
-//! # Audit result on `origin/feature/erp-parity` @ e4c002f
-//!
-//! 1. Swept every `migrations/*.surql`: **ZERO** pre-computed views exist. All
-//!    aggregates are computed at query time (`catalog::stats` `GROUP ALL`) or
-//!    materialised atomically in a Rust transaction (`product.stock =
-//!    SUM(stock_movement.delta)`). Nothing to convert.
-//! 2. The gotcha was re-tested against the workspace's **current SurrealDB
-//!    2.6.5** (both `surrealkv` file and `kv-mem`), with `GROUP ALL` and
-//!    `GROUP BY`, `count()` and `math::sum`. It **no longer reproduces** —
-//!    pre-computed views now track ground truth across CREATE / UPDATE
-//!    (both flip directions + value change) / DELETE. SurrealDB fixed view
-//!    maintenance between the version #194 measured and 2.6.5.
+//! Some SurrealDB versions **mis-maintained pre-computed table views**
+//! (`DEFINE TABLE x AS SELECT ... GROUP BY ...`) on UPDATE/DELETE: flipping a
+//! field that changes group membership (e.g. `active = true -> false`) dropped
+//! the row from the grouped `count()` and diverged `math::sum`, while CREATE
+//! worked. That is why `0029_product_stats_view.surql` uses a `DEFINE EVENT`
+//! delta aggregate instead. With SurrealDB 2.6.5 it no longer reproduces.
 //!
 //! # What these tests pin
 //!
-//! * `define_event_aggregate_stays_exact_across_crud` — the pattern #194 ships
-//!   (a delta event) is unconditionally correct and O(1). This is the reference
-//!   for any future maintained aggregate.
+//! * `define_event_aggregate_stays_exact_across_crud` — the delta-event pattern
+//!   is correct and O(1). This is the reference for any future maintained
+//!   aggregate.
 //! * `precomputed_view_tracks_crud_on_current_surrealdb` — a **regression
 //!   guard**: asserts views maintain UPDATE/DELETE correctly on the pinned
 //!   SurrealDB. If a future bump reintroduces the old drift this test fails,
-//!   flagging that new aggregates must use the event pattern (and that #194's
-//!   choice was load-bearing again).
+//!   flagging that new aggregates must use the event pattern.
 
 use pharma_core::config::DbConfig;
 use serde::Deserialize;

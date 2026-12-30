@@ -1,4 +1,4 @@
-//! Sales persistence (Fase 4). Atomic POS sale, refunds, settings, idempotency.
+//! Sales persistence. Atomic POS sale, refunds, settings, idempotency.
 //!
 //! The POS sale is one multi-statement SurrealQL `BEGIN; …; COMMIT;` that
 //! creates the `order` (with a client-generated record id), its
@@ -132,7 +132,7 @@ struct OrderItemRow {
 
 impl From<OrderItemRow> for OrderItemDto {
     fn from(r: OrderItemRow) -> Self {
-        // Multi-lot breakdown (BACKLOG #3): parse the JSON-string column written
+        // Multi-lot breakdown: parse the JSON-string column written
         // by `apply_sale`. Silently None on legacy rows or malformed payloads —
         // the primary `batch` field is the legacy fallback for those.
         let batches = r
@@ -204,7 +204,7 @@ pub async fn load_products_for_sale(
     let mut r = db
         .query(
             // Fetch directly by record-id (`FROM $ids`) = O(cart). `FROM product
-            // WHERE id IN $ids` scans the whole product table per sale (BUG-perf-002).
+            // WHERE id IN $ids` scans the whole product table per sale.
             "SELECT id, stock, name, physical_stock FROM $ids \
              WHERE tenant = $t AND active = true",
         )
@@ -435,7 +435,7 @@ pub async fn apply_sale(db: &Db, tenant: &Thing, w: &SaleWrite<'_>) -> DomainRes
         let line_sub = item.unit_price * Decimal::from(item.quantity);
         // Primary batch = earliest-expiry lot consumed (first FEFO allocation),
         // kept for backward compat. Full breakdown goes to `batches_json`
-        // (BACKLOG #3, migration 0013) so refund/audit flows can attribute
+        // (migration 0013) so refund/audit flows can attribute
         // every consumed lot, not just the head.
         let plan = fefo_plans.get(i).and_then(|p| p.as_ref());
         let batch_val: surrealdb::sql::Value = match plan {
@@ -652,7 +652,7 @@ pub struct RefundEffects {
 /// `restock_plans[i]` aligns with `req.items[i]`: `Some(allocs)` restores the
 /// returned units to those specific `product_batch` lots (so the
 /// `product.stock == Σ product_batch.stock` invariant holds for batch-tracked
-/// SKUs — BUG-007); `None` = no batch attribution (line not restocked, or the
+/// SKUs); `None` = no batch attribution (line not restocked, or the
 /// originating product is not batch-tracked) → `product.stock` bump only,
 /// legacy behavior. The batch increments are grouped at the tail so the
 /// per-item result indices stay fixed.
@@ -1127,7 +1127,7 @@ struct IdempotencyRow {
 
 /// Build the canonical body fingerprint persisted with an `Idempotency-Key`
 /// row. Same struct shape → same bytes (serde_json emits fields in source
-/// order for structs); a different request body → different bytes → BUG-002
+/// order for structs); a different request body → different bytes →
 /// reuse-conflict on cache lookup. Bodies are small (POS carts ~1-2KB), so
 /// storing the canonical bytes verbatim avoids pulling a SHA dep AND removes
 /// digest-collision risk.
@@ -1186,7 +1186,7 @@ pub async fn purge_expired_idempotency(db: &Db) -> DomainResult<u64> {
 ///   migration 0017 → NULL fingerprint, treat as legacy match) →
 ///   [`IdempotencyHit::Replay`].
 /// * Row present AND `body_fingerprint` differs from `body_fp` →
-///   [`IdempotencyHit::Conflict`] (BUG-002: key reused with a different body).
+///   [`IdempotencyHit::Conflict`] (key reused with a different body).
 pub async fn lookup_idempotency(
     db: &Db,
     tenant: &Thing,
@@ -1222,7 +1222,7 @@ pub async fn lookup_idempotency(
     })
 }
 
-// --- web pickup orders (Free Web PR3, ADR-0020) ------------------------------
+// --- web pickup orders (ADR-0012) ------------------------------
 
 /// Product projection for the web-order availability + reservation check.
 #[derive(Debug, Deserialize)]

@@ -215,7 +215,7 @@ mod tests {
     ///
     /// **Este número no es de AWS**: es el resultado de correr la cadena
     /// completa, verificado contra una implementación independiente (Python
-    /// `hmac`/`hashlib`) el 2026-08-10. Los dos eslabones de arriba sí están
+    /// `hmac`/`hashlib`). Los dos eslabones de arriba sí están
     /// pineados contra vectores oficiales, así que lo que queda por cubrir acá
     /// es una sola llamada a HMAC — y esto la fija contra regresiones.
     ///

@@ -1,7 +1,7 @@
 //! Error-path coverage for the `agent` crate. Asserts that malformed inputs
 //! flow through the public API as typed [`AgentError`] variants instead of
 //! panicking — guards against regressions of the `unwrap/expect` hot-path
-//! audit (branch `feat/quality-agent-unwrap-fix`).
+//! audit.
 
 use agent::{AgentCard, AgentError, AgentKind, Envelope, Identity};
 

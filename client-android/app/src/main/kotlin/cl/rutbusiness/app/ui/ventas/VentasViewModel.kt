@@ -48,7 +48,7 @@ enum class PasoDeVentas {
  *
  * El rango del día se arma en UTC con el mismo criterio que usa el resumen —
  * ver [DiaUtc] — para que "hoy" acá sea el mismo "hoy" que ya usa el resto de
- * la app. [DiaUtc] no se toca: es de la ola 28 y su propio test lo fija.
+ * la app. Su propio test lo fija.
  */
 class VentasViewModel(
     private val sesion: SessionRepository,
@@ -122,7 +122,7 @@ class VentasViewModel(
 
             when (val r = VentasApi(api).ventas(desde, hasta, LIMITE_VENTAS_DEL_DIA)) {
                 is Resultado.Ok -> {
-                    // Del más nuevo al más viejo, tal como se pide en el encargo.
+                    // Del más nuevo al más viejo.
                     // El server no promete un orden; se ordena por fecha acá sin
                     // tocar ningún monto.
                     ventas = r.valor.sortedByDescending { it.creadaEn }

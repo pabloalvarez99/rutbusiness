@@ -1,4 +1,4 @@
-//! Inventory HTTP handlers (Fase 3). Reads require a valid bearer token;
+//! Inventory HTTP handlers. Reads require a valid bearer token;
 //! mutations additionally require role `admin`/`owner` (RequireRole layer).
 //!
 //! Mirrors the `catalog` orchestration shape: thin wrappers over

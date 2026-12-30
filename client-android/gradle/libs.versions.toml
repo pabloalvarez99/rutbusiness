@@ -1,7 +1,7 @@
 # PISO DE HARDWARE — versiones
 #
-# `minSdk = 23` (CLAUDE.md, regla 1; decisión del founder 2026-08-07). Antes era
-# 21, y eso obligaba a congelar todo AndroidX: la librería dejó de soportar API
+# `minSdk = 23`. Con
+# 21 obligaba a congelar todo AndroidX: la librería dejó de soportar API
 # 21-22 a mitad de 2025, así que todo lo publicado después declara `minSdk 23` y
 # el manifest merger cortaba el build. Verificado leyendo el AndroidManifest de
 # cada AAR, no adivinado:

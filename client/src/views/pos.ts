@@ -2,7 +2,7 @@
 //   search products (/products) → click / Enter to add to cart → qty steppers →
 //   running total → optional customer (loyalty) → payment method → cash received
 //   + vuelto → "Cobrar" posts /pos/sale with a fresh Idempotency-Key (minted in
-//   Rust). On success: boleta modal (printable) + toast with loyalty awarded.
+//   Rust). On success: receipt modal (printable) + toast with loyalty awarded.
 //   INSUFFICIENT_STOCK surfaces as an inline Spanish error.
 //
 // Money discipline: each cart line keeps the product's ORIGINAL price string
@@ -20,7 +20,6 @@ import {
   customerSearch,
   getReceipt,
   emitBoleta,
-  sendDte,
   dteXml,
   printReceiptPreferThermal,
   CUSTOMERS_MODULE_MISSING,
@@ -34,8 +33,9 @@ import {
   sucursalParaVenta,
 } from "../api";
 import { clp, toNumber, num, parseCash, effectiveTender, vuelto, quickCashAmounts } from "../format";
+import { SII_UNAVAILABLE } from "./sii";
 import { tableSkeleton, asMessage, escapeHtml } from "./view-blocks";
-import { receiptText } from "./receipt-text";
+import { paymentMethodLabel, receiptText } from "./receipt-text";
 import { loadFeatures, activeVocab, loadBusinessName } from "../vertical";
 import "./rutbrand.css";
 import {
@@ -83,15 +83,6 @@ const METHODS: { id: PaymentMethod; label: string }[] = [
   // deja el cargo en su cuenta (ledger inmutable, migración 0039).
   { id: "pos_fiado", label: "Fiar" },
 ];
-
-const METHOD_LABEL: Record<string, string> = {
-  pos_cash: "Efectivo",
-  pos_debit: "Débito",
-  pos_credit: "Crédito",
-  pos_mixed: "Mixto",
-  pos_fiado: "Fiado",
-  pos_transferencia: "Transferencia",
-};
 
 const SALE_IN_FLIGHT = "Espera un momento: la venta anterior todavía se está registrando.";
 
@@ -1031,7 +1022,7 @@ export function renderPos(host: HTMLElement, serverUrl: string): void {
       toast(`Venta registrada · ${num(count)} ${unit} · ${clp(total)}${pts > 0 ? ` · +${num(pts)} pts` : ""}`);
       if (trackStock) flashLowStock(result.lowStockAlerts);
 
-      // Reset the customer for the next sale, then fetch + show the boleta.
+      // Reset the customer for the next sale, then fetch + show the receipt.
       const orderId = result.orderId;
       selectedCustomer = null;
       renderCustomer();
@@ -1091,7 +1082,7 @@ export function renderPos(host: HTMLElement, serverUrl: string): void {
     }, 5200);
   }
 
-  // ---- boleta / receipt modal ----
+  // ---- receipt modal ----
   function showReceipt(r: Receipt): void {
     const when = (() => {
       const d = new Date(r.datetime);
@@ -1113,7 +1104,7 @@ export function renderPos(host: HTMLElement, serverUrl: string): void {
         ? `<div class="rcpt-line"><span>Descuento</span><strong class="rb-num">− ${clp(r.discount)}</strong></div>`
         : "";
     // Cash sale: Recibido + Vuelto. Mixed sale: the two tenders + Vuelto (the
-    // server computes `change` for pos_mixed now too — F-paul-pay-001).
+    // server computes `change` for pos_mixed now too).
     const cashBlock =
       r.payment_method === "pos_cash" && r.cash_amount
         ? `<div class="rcpt-line"><span>Recibido</span><strong class="rb-num">${clp(r.cash_amount)}</strong></div>
@@ -1137,7 +1128,7 @@ export function renderPos(host: HTMLElement, serverUrl: string): void {
         <div class="modal receipt-modal" id="receipt-print">
           <div class="rcpt-head">
             <div class="rcpt-tenant">${escapeHtml(headName)}</div>
-            <div class="rcpt-meta muted">Boleta <span class="rb-num">${escapeHtml(r.folio_or_number)}</span> · ${escapeHtml(when)}</div>
+            <div class="rcpt-meta muted">Comprobante de venta <span class="rb-num">${escapeHtml(r.folio_or_number)}</span> · ${escapeHtml(when)}</div>
             ${r.cashier ? `<div class="rcpt-meta muted">Cajero: ${escapeHtml(r.cashier)}</div>` : ""}
           </div>
           <table class="data-table rcpt-table">
@@ -1148,16 +1139,16 @@ export function renderPos(host: HTMLElement, serverUrl: string): void {
             <div class="rcpt-line"><span>Subtotal</span><strong class="rb-num">${clp(r.subtotal)}</strong></div>
             ${discountRow}
             <div class="rcpt-line total"><span>Total</span><strong class="rb-num">${clp(r.total)}</strong></div>
-            <div class="rcpt-line"><span>Pago</span><strong>${escapeHtml(METHOD_LABEL[r.payment_method] ?? r.payment_method)}</strong></div>
+            <div class="rcpt-line"><span>Pago</span><strong>${escapeHtml(paymentMethodLabel(r.payment_method))}</strong></div>
             ${cashBlock}
             ${loyaltyBlock}
           </div>
           <div class="rcpt-foot muted">${escapeHtml(foot)}</div>
-          <!-- Boleta electrónica SII — optional, collapsed: the everyday cash
+          <!-- Boleta electrónica — optional, collapsed: the everyday cash
                sale stays a one-key flow (print/copy/close). Emission needs the
                cert passphrase, so it never blocks the hot path. -->
           <details class="rcpt-sii" id="rcpt-sii">
-            <summary>Boleta electrónica SII</summary>
+            <summary>Boleta electrónica</summary>
             <div class="rcpt-sii-body">
               <input type="password" id="rcpt-sii-pass" class="rb-input" placeholder="Clave del certificado" autocomplete="off" />
               <input type="text" id="rcpt-sii-rut" class="rb-input" placeholder="RUT receptor (opcional)" autocomplete="off" />
@@ -1165,8 +1156,8 @@ export function renderPos(host: HTMLElement, serverUrl: string): void {
               <div class="rcpt-sii-status" id="rcpt-sii-status" hidden></div>
               <div class="rcpt-sii-actions" id="rcpt-sii-after" hidden>
                 <button type="button" class="btn-ghost" id="rcpt-sii-xml">Descargar XML</button>
-                <button type="button" class="btn-ghost" id="rcpt-sii-send">Enviar al SII</button>
               </div>
+              <p class="muted">${SII_UNAVAILABLE}</p>
             </div>
           </details>
           <div class="modal-actions rcpt-actions">
@@ -1178,7 +1169,7 @@ export function renderPos(host: HTMLElement, serverUrl: string): void {
       </div>
     `;
 
-    // Escape dismisses the boleta and returns to the scan box, so a mouseless
+    // Escape dismisses the receipt and returns to the scan box, so a mouseless
     // cashier isn't trapped on the ticket. (Enter is left for the focused
     // Imprimir/Cerrar buttons — binding it here would swallow keyboard print.)
     const detachKeys = bindModalKeys(() => close());
@@ -1210,7 +1201,7 @@ export function renderPos(host: HTMLElement, serverUrl: string): void {
     bindSiiEmit(r);
   }
 
-  // Copy a pasteable boleta to the clipboard (WhatsApp/email share). Falls back
+  // Copy a pasteable receipt to the clipboard (WhatsApp/email share). Falls back
   // to a hidden textarea + execCommand where the async Clipboard API is blocked
   // (insecure origin / older webview) so it works in the Tauri shell too.
   async function copyReceipt(r: Receipt, btn: HTMLButtonElement): Promise<void> {
@@ -1249,9 +1240,7 @@ export function renderPos(host: HTMLElement, serverUrl: string): void {
     return ok;
   }
 
-  // Inline boleta-39 emission from the ticket. Free signs the XML locally (valid
-  // offline boleta); the SII *upload* is tier-gated, so "Enviar al SII" on Free
-  // returns FEATURE_REQUIRES_UPGRADE — surfaced as a calm note, never a crash.
+  // Inline boleta-39 emission from the ticket: signs the XML locally.
   function bindSiiEmit(r: Receipt): void {
     const passEl = host.querySelector<HTMLInputElement>("#rcpt-sii-pass")!;
     const rutEl = host.querySelector<HTMLInputElement>("#rcpt-sii-rut")!;
@@ -1259,7 +1248,6 @@ export function renderPos(host: HTMLElement, serverUrl: string): void {
     const statusEl = host.querySelector<HTMLElement>("#rcpt-sii-status")!;
     const afterEl = host.querySelector<HTMLElement>("#rcpt-sii-after")!;
     const xmlBtn = host.querySelector<HTMLButtonElement>("#rcpt-sii-xml")!;
-    const sendBtn = host.querySelector<HTMLButtonElement>("#rcpt-sii-send")!;
     let dte: Dte | null = null;
 
     const setStatus = (msg: string, kind: "ok" | "err" | "info"): void => {
@@ -1296,24 +1284,6 @@ export function renderPos(host: HTMLElement, serverUrl: string): void {
       }
     });
 
-    sendBtn.addEventListener("click", async () => {
-      if (!dte) return;
-      sendBtn.disabled = true;
-      try {
-        const sent = await sendDte(serverUrl, dte.id);
-        dte = sent;
-        setStatus(`Boleta enviada al SII (${sent.estado}).`, "ok");
-      } catch (err) {
-        const { code, message } = parseSaleError(err);
-        setStatus(
-          code === "FEATURE_REQUIRES_UPGRADE"
-            ? `Envío automático al SII es plan Pro. El XML local ya es válido. ${message}`
-            : message,
-          "info",
-        );
-        sendBtn.disabled = false;
-      }
-    });
   }
 
   function downloadXml(xml: string, filename: string): void {

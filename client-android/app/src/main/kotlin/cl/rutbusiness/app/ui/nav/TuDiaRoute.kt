@@ -29,20 +29,17 @@ import cl.rutbusiness.core.session.SessionRepository
  * partiéndola, o sea que la pestaña se queda sin nombre justo para la
  * persona que subió la letra porque ve poco.
  *
- * **Una sola pila, no dos `enum` anidados.** Hasta la ola 27 esto era un
- * `enum RutinaDelDia` con su `when`, y `MenuDelPuestoScreen.kt` tenía adentro
- * un segundo `enum SeccionDelMenu` con el suyo — dos dueños de la
- * navegación, sin back stack, cada uno manejando su propio botón físico de
- * atrás. La consecuencia: `CajaRoute` era alcanzable desde los dos (el
- * resumen y el menú) con semánticas de "volver" distintas según por dónde se
- * entraba. Con [rememberPilaDeNavegacion] hay una sola pila para todo el
- * árbol — ver [Pantalla] para el detalle y para dónde entran las pantallas
- * de las olas 29 a 33 — así que da lo mismo qué empujó [Pantalla.Caja]:
+ * **Una sola pila, no dos `enum` anidados.** Dos `enum` serían dos dueños de
+ * la navegación, sin back stack, cada uno manejando su propio botón físico de
+ * atrás, y `CajaRoute` se alcanzaría desde los dos con semánticas de "volver"
+ * distintas. Con [rememberPilaDeNavegacion] hay una sola pila para todo el
+ * árbol — ver [Pantalla] para el detalle — así que
+ * da lo mismo qué empujó [Pantalla.Caja]:
  * volver siempre saca la última pantalla empujada, y ninguna pantalla
  * necesita saber quién la abrió.
  *
- * Sigue sin `navigation-compose` (prohibido: sin dependencias de Gradle
- * nuevas) y sin `ViewModelStore` por entrada: los `ViewModel` de Caja, Fiado
+ * Sigue sin `navigation-compose` (no se suman dependencias
+ * de Gradle) y sin `ViewModelStore` por entrada: los `ViewModel` de Caja, Fiado
  * e Impresora cuelgan del `Activity`, igual que en [ContenedorDeDestinos].
  */
 @Composable

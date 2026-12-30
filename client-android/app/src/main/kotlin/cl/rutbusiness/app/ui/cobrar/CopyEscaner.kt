@@ -70,7 +70,7 @@ internal fun copyEtiquetaCodigoLeido(): String = "Código leído"
 internal fun copyEtiquetaNombreNuevo(): String = "Nombre"
 
 internal fun copyPlaceholderNombreNuevo(feria: Boolean): String =
-    if (feria) "Como quieres que se vea en el papel" else "Como quieres verlo en la boleta"
+    if (feria) "Como quieres que se vea en el papel" else "Como quieres verlo en el comprobante"
 
 internal fun copyEtiquetaPrecioNuevo(): String = "Precio"
 internal fun copyPlaceholderPrecioNuevo(): String = "Sólo números"

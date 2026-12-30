@@ -1,4 +1,4 @@
-//! Public read-only catalog endpoint (Fase 12 sync online opt-in).
+//! Public read-only catalog endpoint (opt-in).
 //!
 //! `GET /api/v1/public/catalog?tenant=<slug>&q=<term>&limit=<N>&offset=<N>`
 //!
@@ -136,7 +136,7 @@ async fn list_public_catalog(
         _ => return ApiError::not_found().into_response(),
     };
 
-    // Optional scoped API-key gate (ADR-0014 L1). Fail-closed: when required,
+    // Optional scoped API-key gate (ADR-0012). Fail-closed: when required,
     // a request without a valid `catalog:read` key for this tenant is rejected.
     if state.public_catalog.require_api_key {
         if let Some(deny) =

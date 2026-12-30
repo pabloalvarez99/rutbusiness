@@ -1,6 +1,6 @@
 -- pharma-server 0024: product.publish_to_web gate for ERP→web stock push (ADR-0013).
 --
--- Patrón B (stock webhook) fires only for SKUs the operator marked publishable.
+-- The stock webhook fires only for SKUs the operator marked publishable.
 -- Default `false` = opt-in per SKU: no surprise exposure of internal products to
 -- the public storefront (ADR-0005 invariant). `product` is already tenant-scoped
 -- (migration 0003), so this is a column add, not a new table — no new index.

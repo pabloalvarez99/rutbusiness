@@ -5,7 +5,7 @@
 #
 # Not a unit test: it validates the NUMBERS in vivo end-to-end —
 #   1. Purchase-order lifecycle: create(draft) → send → receive (the
-#      draft→sent transition is BUG-bob-002; receiving a draft must 409).
+#      draft→sent transition is required; receiving a draft must 409).
 #   2. WAC (weighted-average cost) recomputed byte-for-byte vs hand math:
 #      10u@$100 then 5u@$160 → cost_price = $120. Partial + over-receipt.
 #   3. Stock reconciles: product.stock == Σ product_batch.stock ==
@@ -124,7 +124,7 @@ ST=$(gp GET "/api/v1/purchase-orders/${PO_A}" | J -r '.status')
 
 gp POST "/api/v1/purchase-orders/${PO_A}/receive" \
   "{\"lines\":[{\"po_line_id\":\"${LINE_A}\",\"qty_received\":10}]}" >/dev/null
-[[ "$(code)" == "409" ]] && ok "recibir draft → 409 (BUG-bob-002: hay que emitir primero)" \
+[[ "$(code)" == "409" ]] && ok "recibir draft → 409 (hay que emitir primero)" \
   || fail "recibir draft HTTP $(code) (esperaba 409)"
 
 SENT=$(gp POST "/api/v1/purchase-orders/${PO_A}/send")

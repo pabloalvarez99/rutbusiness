@@ -1,5 +1,5 @@
 -- pharma-server 0017: add `channel` field to `order` for web/POS provenance
--- (ADR-0012 pattern 2 — web→ERP push HMAC, `POST /api/v1/public/orders/web`).
+-- (ADR-0012 — web→ERP push HMAC, `POST /api/v1/public/orders/web`).
 --
 -- Why: `crates/api/src/v1/public_orders.rs` writes orders with
 -- `channel='web'` so downstream reports / reconciliation can distinguish

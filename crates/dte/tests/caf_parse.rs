@@ -1,4 +1,4 @@
-//! Subtask 9.1.c — parser CAF XML.
+//! Parser CAF XML.
 
 mod common;
 

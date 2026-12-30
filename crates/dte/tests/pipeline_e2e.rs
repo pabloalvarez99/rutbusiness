@@ -1,4 +1,4 @@
-//! Subtask 9.1.l — pipeline end-to-end de una boleta electrónica (39).
+//! Pipeline end-to-end de una boleta electrónica (39).
 //!
 //! Ejercita el flujo completo de armado de un DTE tal como lo correría el
 //! servidor en producción, sin tocar red SII:
@@ -16,7 +16,7 @@
 //! `sii_upload.rs` (wiremock); aquí se prueba sólo el armado offline, que es
 //! el flujo del **tier Free** (genera local + el operador sube manual al
 //! portal SII). El gating Pro/Business (`integrations.sii_dte_auto`) vive en
-//! `crates/license::gate` y se documenta en `docs/dte/onboarding-cliente.md`.
+//! `crates/license::gate`.
 
 mod common;
 

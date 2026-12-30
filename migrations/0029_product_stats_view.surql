@@ -1,8 +1,8 @@
--- pharma-server 0029: product_stats maintained aggregate (BUG-perf-001 fix)
+-- pharma-server 0029: product_stats maintained aggregate
 -- ---------------------------------------------------------------------------
 -- Per-tenant catalog aggregate (one row per tenant), maintained INCREMENTALLY
 -- by a `DEFINE EVENT` on the `product` table. Replaces the O(n) full-scan
--- `GROUP ALL` in catalog::repo::stats — measured 2.7s p99 @50k SKUs (bob's
+-- `GROUP ALL` in catalog::repo::stats — measured 2.7s p99 @50k SKUs (
 -- pos_hotpath bench), violating the <50ms POS budget. The stats read is now an
 -- O(1) lookup of the maintained row.
 --

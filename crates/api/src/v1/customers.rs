@@ -1,6 +1,6 @@
-//! Customers + loyalty HTTP handlers (Fase 7 subset · erp-parity).
+//! Customers + loyalty HTTP handlers.
 //! Reads require a valid bearer token; mutations require role `admin`/`owner`.
-//! Loyalty endpoints are read-only here — sales (Fase 4) writes the ledger.
+//! Loyalty endpoints are read-only here — sales writes the ledger.
 
 use std::sync::Arc;
 
@@ -178,7 +178,7 @@ pub async fn delete_customer(
     Ok(Json(serde_json::json!({ "deleted": true })))
 }
 
-// --- loyalty (read-only; sales Fase 4 writes the ledger) -------------------
+// --- loyalty (read-only; sales writes the ledger) --------------------------
 
 /// Lista del ledger de loyalty (sólo lectura).
 #[utoipa::path(get, path = "/api/v1/loyalty", tag = "Customers",

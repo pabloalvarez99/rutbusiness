@@ -1,4 +1,4 @@
-//! Cert digital encrypt-at-rest (subtask 9.1.i).
+//! Cert digital encrypt-at-rest.
 //!
 //! El cert digital SII es un PFX/PKCS#12 (RSA priv key + cadena X.509). El
 //! tenant lo sube vía CLI/API y la farmacia es dueña tanto del PFX como de la
@@ -71,7 +71,7 @@ pub struct KdfParams {
 
 impl Default for KdfParams {
     /// Defaults razonables para encrypt-at-rest server-side: 64 MiB / 3 iter /
-    /// 1 lane. Argon2 OWASP guidance 2023 para uso interactivo no-PWN.
+    /// 1 lane. Sigue la guía OWASP de Argon2 para uso interactivo.
     /// Tuneable a futuro sin romper artefactos: el blob trae sus propios m/t/p.
     fn default() -> Self {
         Self {

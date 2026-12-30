@@ -161,7 +161,7 @@ pub async fn open_session(
             "el usuario ya tiene una caja abierta".into(),
         ));
     }
-    // Sucursal de la caja (V2, migración 0041). La caja física manda: si el
+    // Sucursal de la caja (migración 0041). La caja física manda: si el
     // cajero elige un `register`, la sesión hereda la sucursal DONDE ESA CAJA
     // ESTÁ, y el nombre de la caja se toma del record (no del texto libre) para
     // que el arqueo diga lo mismo que la configuración. Sin `register`, se
@@ -479,8 +479,8 @@ pub async fn list_movements(
 /// O(1) field load of the maintained `cash_sales_running` aggregate (migration
 /// 0030, corregida por 0046). Replaces the previous live scan over `order`,
 /// which the planner served as a range scan over the whole shift window +
-/// per-row doc fetch — O(orders in the shift), the cierre p99 budget violation
-/// (BUG-perf-005). The field is kept exact by the `cash_sales_running_maint`
+/// per-row doc fetch — O(orders in the shift), the cierre p99 budget violation.
+/// The field is kept exact by the `cash_sales_running_maint`
 /// event on every order CREATE/UPDATE/DELETE.
 ///
 /// Ojo al leer el historial: hasta 0046 el evento sumaba `cash_amount` crudo,

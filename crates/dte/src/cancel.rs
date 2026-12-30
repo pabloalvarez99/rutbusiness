@@ -1,4 +1,4 @@
-//! Transiciones de estado para DTE — cancel/resend (subtask 9.1.f).
+//! Transiciones de estado para DTE — cancel/resend.
 //!
 //! Operaciones admin sobre `Dte` in-memory. Persistencia (UPDATE en
 //! SurrealDB) corre a cargo del caller (`crates/api` o CLI). Estas funciones

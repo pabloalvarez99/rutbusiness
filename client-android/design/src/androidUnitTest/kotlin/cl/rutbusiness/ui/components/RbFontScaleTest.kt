@@ -44,7 +44,7 @@ import org.robolectric.annotation.GraphicsMode
 /**
  * The acceptance criterion, executed.
  *
- * The brief says the design system is not finished until it survives a **200%
+ * The design system is not finished until it survives a **200%
  * system font scale** without the layout breaking, text clipping, or a control
  * becoming unreachable. This renders the whole catalogue at 1.0x and at 2.0x
  * and asserts exactly those three things.

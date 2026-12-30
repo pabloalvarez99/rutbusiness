@@ -97,7 +97,7 @@ fun impresoraViewModel(): ImpresoraViewModel? {
  * va a soltar el papel, se toca un botón grueso, y si falla se habla de luz /
  * rollo / cerca — no de sockets ni MACs. **La venta ya se cobró** antes de que
  * esto se dibuje: ningún camino bloquea la pantalla ni sugiere que la plata
- * corre peligro. En cada falla hay "Seguir sin boleta", y el CTA de cobrar la
+ * corre peligro. En cada falla hay "Seguir sin comprobante", y el CTA de cobrar la
  * siguiente vive **afuera** de esta tarjeta.
  *
  * @param ordenId la venta a imprimir. `null` mientras el comprobante no llegó:

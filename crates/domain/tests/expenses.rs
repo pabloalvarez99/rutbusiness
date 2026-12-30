@@ -932,8 +932,7 @@ async fn new_branch(db: &Db, tenant: &Thing, name: &str) -> String {
     .id
 }
 
-/// La alerta de vencimiento de un local NO lista los lotes de otro: es el
-/// criterio de aceptación de la lane (un lote que vence en B no manda a nadie
+/// La alerta de vencimiento de un local NO lista los lotes de otro: (un lote que vence en B no manda a nadie
 /// a revisar la góndola de A).
 #[tokio::test]
 async fn near_expiry_por_sucursal_no_cruza_locales() {
@@ -1015,7 +1014,7 @@ async fn near_expiry_rechaza_sucursal_invalida() {
     assert!(err.is_err(), "un id que no es branch se rechaza");
 }
 
-// --- ingresos por método de pago (V4 pagos, migración 0043) -----------------
+// --- ingresos por método de pago (migración 0043) -----------------
 
 /// El reporte tiene que contar TODA la plata del período y atribuirla bien:
 /// efectivo, tarjeta, transferencia y fiado por separado, con la venta mixta

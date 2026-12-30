@@ -45,14 +45,14 @@ pub struct BranchStockFilters {
 // --- reporte de stock por sucursal -----------------------------------------
 
 /// Fila del reporte "stock por sucursal": un producto con su desglose por local
-/// y el total, que por invariante V2 es `product.stock`.
+/// y el total, que por invariante es `product.stock`.
 #[derive(Debug, Clone, Serialize, ToSchema)]
 pub struct BranchStockReportRow {
     pub product: String,
     pub product_name: String,
     /// Desglose por sucursal (incluye la casa matriz como `branch = null`).
     pub by_branch: Vec<BranchStockSlice>,
-    /// Suma del desglose. Igual a `product.stock` (invariante V2).
+    /// Suma del desglose. Igual a `product.stock` (invariante).
     pub total: i64,
 }
 

@@ -1,4 +1,4 @@
-//! Parse nativo PFX/PKCS#12 (subtask 9.1.b.3): `KeyMaterial::from_pkcs12` y
+//! Parse nativo PFX/PKCS#12: `KeyMaterial::from_pkcs12` y
 //! la detección PFX-vs-PEM de `from_keystore_bytes`, incluyendo el roundtrip
 //! completo con el encrypt-at-rest de `cert::` (misma passphrase para el PFX
 //! y para el blob — UX de una sola clave para el operador).

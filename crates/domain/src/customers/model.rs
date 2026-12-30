@@ -65,7 +65,7 @@ pub struct LoyaltyTxDto {
     pub created_at: DateTime<Utc>,
 }
 
-/// Tenant-wide loyalty aggregate. Sales (Fase 4) drives the numbers; until
+/// Tenant-wide loyalty aggregate. Sales drives the numbers; until
 /// then totals are 0 and `top_customers` is empty.
 #[derive(Debug, Clone, Default, Serialize, ToSchema)]
 pub struct LoyaltyStats {
@@ -74,7 +74,7 @@ pub struct LoyaltyStats {
     pub points_earned_30d: i64,
     pub points_redeemed_30d: i64,
     pub top_customers: Vec<LoyaltyTopCustomer>,
-    /// `true` while sales-side accumulation is not wired (Fase 4).
+    /// `true` while sales-side accumulation is not wired.
     pub pending_sales_integration: bool,
 }
 

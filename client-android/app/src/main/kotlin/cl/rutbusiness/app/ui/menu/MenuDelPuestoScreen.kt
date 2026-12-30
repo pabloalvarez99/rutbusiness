@@ -44,8 +44,8 @@ import kotlinx.coroutines.launch
  * "Tu puesto" / "Más opciones" — la puerta a lo que ya funciona pero no tenía
  * ningún camino desde la interfaz.
  *
- * La auditoría de la ola encontró código probado y funcionando sin ninguna
- * forma de llegar: la impresora (sólo aparecía después de cerrar una venta,
+ * Reúne funciones que de otro modo no tienen forma
+ * de llegar: la impresora (sólo aparecía después de cerrar una venta,
  * nunca antes), la caja en feria (el resumen la esconde a propósito, ver
  * `ordenDeBloquesHoy` en `CopyResumen.kt`), las ventas que faltan subir
  * (`FranjaDeConexion` sólo se dibuja cuando hay algo pendiente o falla la
@@ -62,10 +62,10 @@ import kotlinx.coroutines.launch
  * el fiado, así que no hace falta un cuarto destino en la barra de abajo —
  * que además está tope en tres (`BarraDeNavegacion.kt`).
  *
- * Ya no maneja su propia sub-navegación. Hasta la ola 27 tenía adentro un
- * segundo `enum SeccionDelMenu` con su propio `when` — un segundo dueño de
- * la navegación, aparte de `RutinaDelDia` en `TuDiaRoute.kt`, y la
- * consecuencia era que `CajaRoute` se alcanzaba desde los dos con
+ * Ya no maneja su propia sub-navegación. Un
+ * segundo `enum SeccionDelMenu` con su propio `when` sería un segundo dueño de
+ * la navegación, aparte de `RutinaDelDia` en `TuDiaRoute.kt`, y
+ * haría que `CajaRoute` se alcanzara desde los dos con
  * semánticas de "volver" distintas. Impresora y cambiar de rubro ahora son
  * ramas más de la misma pila que maneja `TuDiaRoute` (`Pantalla.Impresora`,
  * `Pantalla.Rubro`); acá sólo queda la portada.
@@ -75,8 +75,8 @@ import kotlinx.coroutines.launch
  * @param onAbrirCaja empuja `Pantalla.Caja` en la pila de `TuDiaRoute`.
  * @param onAbrirImpresora empuja `Pantalla.Impresora`.
  * @param onAbrirRubro empuja `Pantalla.Rubro`.
- * @param onAbrirHistorialVentas empuja `Pantalla.HistorialVentas` (ola 29).
- * @param onAbrirGastos empuja `Pantalla.Gastos` (ola 30).
+ * @param onAbrirHistorialVentas empuja `Pantalla.HistorialVentas`.
+ * @param onAbrirGastos empuja `Pantalla.Gastos`.
  */
 @Composable
 fun MenuDelPuestoRoute(
@@ -107,14 +107,14 @@ fun MenuDelPuestoRoute(
  * preparar un respaldo. El orden de declaración es el orden en que se
  * dibujan los grupos: [Diario] siempre arriba.
  *
- * Dónde cae cada pantalla nueva de las olas 29 a 33 — detalle completo del
+ * Dónde cae cada pantalla — detalle completo del
  * empuje a la pila en el KDoc de `Pantalla` — por ritmo de uso:
- * - Historial de ventas (ola 29): [Diario].
- * - Devoluciones (ola 29): [Diario] — pasa en el puesto, no una vez al mes.
- * - Márgenes (ola 31): [Mensual] — se revisa, no se anota en el momento.
- * - Gastos (ola 30, adelantada de la 32): [Diario] — se anota cada vez que sale plata.
- * - Respaldo (ola 33): [Mensual].
- * - Fiado por persona (ola 30) no entra acá: cuelga de [Pantalla.Fiado], no
+ * - Historial de ventas: [Diario].
+ * - Devoluciones: [Diario] — pasa en el puesto, no una vez al mes.
+ * - Márgenes: [Mensual] — se revisa, no se anota en el momento.
+ * - Gastos: [Diario] — se anota cada vez que sale plata.
+ * - Respaldo: [Mensual].
+ * - Fiado por persona no entra acá: cuelga de [Pantalla.Fiado], no
  *   de este menú (ver KDoc de `Pantalla`).
  */
 private enum class GrupoDeMenu { Diario, Mensual }
@@ -136,7 +136,7 @@ private data class EntradaDeMenu(
 /**
  * La portada: la lista de puertas, agrupada por [GrupoDeMenu] en vez de una
  * sola lista plana — con cuatro entradas no se nota, con las diez o doce que
- * llegan en las olas 29 a 33 es la diferencia entre un menú y una guía
+ * vienen después es la diferencia entre un menú y una guía
  * telefónica.
  *
  * Gatea por pack (ADR-0022): la impresora sólo se ofrece cuando el rubro la
@@ -424,7 +424,7 @@ private val OPCIONES_DE_RUBRO = listOf(
     OpcionDeRubro(
         rubro = "farmacia",
         titulo = "Farmacia",
-        tagline = "Recetas, lotes, códigos de barra y boleta.",
+        tagline = "Recetas, lotes, códigos de barra y comprobante.",
     ),
     OpcionDeRubro(
         rubro = "tienda",

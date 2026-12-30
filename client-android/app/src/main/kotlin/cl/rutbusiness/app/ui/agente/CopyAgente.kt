@@ -8,9 +8,8 @@ package cl.rutbusiness.app.ui.agente
  * el texto, allá quién puede llegar. Puro JVM, sin Compose.
  *
  * **Ojo con la duplicación.** [AssistSugerencias][cl.rutbusiness.app.ui.assist.AssistSugerencias]
- * (`ui/assist`, otro dueño) trae sus propios chips de bienvenida con las
+ * (`ui/assist`) trae sus propios chips de bienvenida con las
  * mismas dos frases escritas de nuevo, en vez de importar estas constantes.
- * No se unifica acá porque tocar ese archivo es de otra ola; en cambio,
  * [CopyAgenteTest] cruza ambas listas para que una frase que cambie de un
  * lado y no del otro no pase en silencio.
  */

@@ -1,5 +1,5 @@
 //! Firma XML-DSig del `<Documento>` del DTE con el cert digital de la empresa
-//! — subtask **9.1.b.2** (enveloped signature, RSA-SHA1).
+//! (enveloped signature, RSA-SHA1).
 //!
 //! ## Qué firma esto (vs el TED de `timbre.rs`)
 //!
@@ -44,7 +44,7 @@
 //! </Signature>
 //! ```
 //!
-//! ## Canonicalización (subtask 9.1.b.4 — implementada)
+//! ## Canonicalización
 //!
 //! El digest cubre la **forma Canonical XML 1.0** (`crate::c14n`) del subtree
 //! `<Documento>...</Documento>`, y la `SignatureValue` cubre la C14N 1.0 del
@@ -55,19 +55,19 @@
 //! bytes que el SII. Ver `c14n.rs` para el alcance (subconjunto sin DTD, que es
 //! lo que emite nuestro serializador) y los vectores W3C usados como fixtures.
 //! El round-trip vivo contra `maullin.sii.cl` sigue gated por credenciales SII
-//! reales (subtask 9.1.l).
+//! reales.
 //!
 //! ## Material de clave (PFX → `KeyMaterial`)
 //!
 //! El cert digital SII es un PFX/PKCS#12. El parse nativo del PKCS#12 cifrado
 //! (PBES1 SHA1-3DES + MAC HMAC-SHA1 que usa E-CertChile y emisores CL) es
-//! subtask **9.1.b.3**: es cripto legacy que NO debe shippearse sin un PFX real
+//! aparte: es cripto legacy que NO debe shippearse sin un PFX real
 //! del SII como fixture de validación (un parser sutilmente incorrecto = el
 //! cliente no puede firmar = multa SII). Hasta entonces, este módulo acepta el
 //! material de clave ya decodificado vía [`KeyMaterial::from_pem`] (clave
 //! PKCS#8/PKCS#1 + cert X.509, ambos PEM) — el formato que produce
 //! `openssl pkcs12 -in cert.pfx -nodes -out cert.pem` en el onboarding del
-//! cliente. La capa que decifra el PFX at-rest (`cert::decrypt_pfx`, subtask
+//! cliente. La capa que decifra el PFX at-rest (`cert::decrypt_pfx`,
 //! 9.1.i, ya implementada) se enchufa a `KeyMaterial` cuando aterrice 9.1.b.3,
 //! sin tocar la firma.
 
@@ -137,7 +137,7 @@ impl KeyMaterial {
         Self { priv_key, cert_der }
     }
 
-    /// Parse nativo de un PFX/PKCS#12 (subtask 9.1.b.3): extrae la clave RSA
+    /// Parse nativo de un PFX/PKCS#12: extrae la clave RSA
     /// y el certificado de entidad directamente del DER, sin `openssl` externo.
     /// Soporta los esquemas legacy de los emisores de certs SII (PBE-SHA1 con
     /// 3DES/RC2, lo que produce OpenSSL `-legacy`) y PBES2 AES (OpenSSL 3

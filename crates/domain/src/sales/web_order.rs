@@ -1,4 +1,4 @@
-//! Web-channel order ingest (ADR-0012 pattern 2). The on-prem ERP receives
+//! Web-channel order ingest (ADR-0012). The on-prem ERP receives
 //! HMAC-signed orders from the external Mi Tienda website and writes them
 //! verbatim with `channel='web'`. Stock is *not* decremented — the order is
 //! a reservation. The POS flow (`channel=NONE`) is what actually consumes
@@ -23,7 +23,7 @@
 //!
 //! * No stock decrement. The order has status `reserved`. When the customer
 //!   picks up, a counter cashier rings the POS sale referencing this order's
-//!   id (BACKLOG: web→POS handoff flow).
+//!   id (web→POS handoff).
 //! * No loyalty award (deferred until pickup completes the sale).
 //! * No FEFO planning (no stock change).
 

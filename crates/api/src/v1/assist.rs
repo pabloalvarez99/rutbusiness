@@ -8,9 +8,7 @@
 //! provider is wired.
 //!
 //! Postura de licencia: ninguna. El agente contesta todo lo que sabe de los
-//! datos del propio negocio, margen incluido. La pregunta de margen estuvo
-//! detrás de `reports.margins_daily` hasta el 2026-08-17 y devolvía una
-//! invitación a pagar.
+//! datos del propio negocio, margen incluido.
 
 use std::sync::Arc;
 
@@ -125,11 +123,9 @@ async fn ask(
 
     let intent = assist::parse(question);
 
-    // El margen se contesta siempre. Hasta el 2026-08-17 estuvo detrás del gate
-    // de `reports.margins_daily` y el agente respondía una invitación a pagar
-    // cuando le preguntaban cuánto había ganado. Preguntarle a tu propio
+    // El margen se contesta siempre, sin gate de licencia. Preguntarle a tu propio
     // negocio si te quedó plata es el uso central del producto, no un extra:
-    // cobrarlo era lo que convertía al agente en un vendedor.
+    // cobrarlo convertiría al agente en un vendedor.
     let query = AssistQuery {
         question,
         intent,

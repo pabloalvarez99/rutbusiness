@@ -26,7 +26,7 @@ import javax.crypto.spec.GCMParameterSpec
  *
  * Un solo camino: `KeyGenParameterSpec` existe desde API 23, que es el `minSdk`
  * de la app. La rama de API 21-22 —llave AES envuelta con un par RSA del
- * Keystore viejo— se borró junto con el cambio a `minSdk 23` (2026-08-07); era
+ * Keystore viejo— se borró junto con el cambio a `minSdk 23`; era
  * código que nunca llegó a ejecutarse en un aparato real.
  */
 internal class TokenStoreAndroid(context: Context) : TokenStore {

@@ -33,13 +33,13 @@ export interface ConfigSection {
   icon: string;
   /** Searchable fields living in this section. */
   fields: readonly ConfigField[];
-  /** Honest "próximamente / hoy por CLI" mount — backend lands in a later wave. */
+  /** Honest "próximamente / hoy por CLI" mount — no backend yet. */
   placeholder?: boolean;
 }
 
 // The catalog. Order = nav order. `negocio` is the landing section. Placeholder
-// sections are still listed (and searchable) so the hub reads as complete and
-// the owner sees the roadmap — never a dead-end (ADR-0005: no dark patterns).
+// sections are still listed (and searchable) so the hub reads as completeand
+// never a dead-end (ADR-0005: no dark patterns).
 export const CONFIG_SECTIONS: readonly ConfigSection[] = [
   {
     id: "negocio",
@@ -59,10 +59,9 @@ export const CONFIG_SECTIONS: readonly ConfigSection[] = [
   {
     id: "sii",
     label: "Facturación SII",
-    blurb: "Boleta y factura electrónica: ambiente, folios y certificados.",
+    blurb: "Boleta y factura electrónica: folios y certificado.",
     icon: "receipt",
     fields: [
-      { label: "Ambiente SII", keywords: ["sandbox", "certificación", "producción"] },
       { label: "Folios CAF", keywords: ["caf", "folios disponibles", "rango"] },
       { label: "Certificado digital", keywords: ["cert", "firma electrónica", "pfx"] },
     ],

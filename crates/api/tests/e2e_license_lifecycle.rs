@@ -1,4 +1,4 @@
-//! E2E del ciclo de vida de la license firmada (cierra Fase 10e del BACKLOG).
+//! E2E del ciclo de vida de la license firmada.
 //!
 //! A diferencia de `license_gate.rs` (que arma un `License` en memoria), estos
 //! tests ejercen el **camino de producción completo**: una license Ed25519
@@ -171,10 +171,8 @@ async fn revoked_license_degrades_to_free_end_to_end() {
     );
 
     // Lo que no quita, y por eso no es un kill-switch: el piso Free. Los
-    // reportes sobre los datos del propio negocio están incluidos en Free desde
-    // el 2026-08-17, así que margins-daily sigue contestando. Antes de eso este
-    // caso probaba lo contrario (402), que era la forma más dura de decir que
-    // revocar una licencia le apagaba a la dueña la pregunta de si ganó plata.
+    // reportes sobre los datos del propio negocio están incluidos en Free, así
+    // que margins-daily sigue contestando.
     let (status, _) = get_margins(api::build_router(state_with_license(loaded))).await;
     assert_ne!(
         status,
@@ -220,7 +218,7 @@ async fn tampered_license_on_disk_falls_back_to_free() {
         !license::entitled(&loaded, "integrations.sii_dte_auto"),
         "una firma alterada no puede habilitar features pagas"
     );
-    // ...y tampoco quita el piso Free, que desde el 2026-08-17 incluye los
+    // ...y tampoco quita el piso Free, que incluye los
     // reportes sobre los datos del propio negocio.
     let (status, _) = get_margins(api::build_router(state_with_license(loaded))).await;
     assert_ne!(status, StatusCode::PAYMENT_REQUIRED);

@@ -1,12 +1,9 @@
-//! BUG-001 regression suite — role-gated WRITE routes (post-fix).
+//! Role-gated write routes.
 //!
-//! `crate::middleware::role::layer` originally composed its `Stack` with the
-//! `Extension<AllowedRoles>` as the INNER layer, so `role_gate` ran BEFORE the
-//! extension was injected and EVERY gated write 500'd with "Missing request
-//! extension: AllowedRoles". Fix (landed via step 02 `fix/role-allowed-roles-
-//! extension`): swap arg order so `Extension` is OUTER. Tests below pin the
-//! post-fix contract: admin POST → 200, no-token POST → 401, role-mismatch
-//! → 403. If any flip to 500, the layer order regressed.
+//! `crate::middleware::role::layer` must keep `Extension<AllowedRoles>` as the
+//! outer layer: otherwise `role_gate` runs before the extension is injected and
+//! every gated write answers 500. These tests pin the contract: admin POST → 200,
+//! no token → 401, wrong role → 403.
 
 mod e2e_common;
 
@@ -22,7 +19,7 @@ fn product_body() -> serde_json::Value {
     })
 }
 
-/// Admin POST to role-gated write succeeds (was 500 under BUG-001).
+/// Admin POST to role-gated write succeeds.
 #[tokio::test]
 async fn role_gated_write_with_admin_succeeds() {
     let tdb = spawn_db().await;
@@ -46,7 +43,7 @@ async fn role_gated_write_with_admin_succeeds() {
     assert_eq!(body["name"], "Probe SKU");
 }
 
-/// No-token POST to role-gated write → 401 (was 500 under BUG-001 because the
+/// No-token POST to role-gated write → 401 (a missing extension would 500 because the
 /// missing-extension panic fired before the gate's token check). With the
 /// Stack arg order fixed, the gate reaches the token check and rejects.
 #[tokio::test]
@@ -65,6 +62,6 @@ async fn role_gated_write_without_token_returns_401() {
     assert_eq!(
         st,
         StatusCode::UNAUTHORIZED,
-        "missing token must surface as 401, not 500 (BUG-001 regression check)"
+        "missing token must surface as 401, not 500"
     );
 }

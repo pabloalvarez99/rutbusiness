@@ -1,5 +1,5 @@
-//! Free Web admin — storefront API keys CRUD (PR2) + web order transitions
-//! (PR3), ADR-0020. Keys: JWT + role admin/owner. Transitions: cashier+
+//! Free Web admin — storefront API keys CRUD + web order transitions
+//! (ADR-0012). Keys: JWT + role admin/owner. Transitions: cashier+
 //! (counter staff moves pickups through the flow).
 //!
 //! ```text
@@ -12,7 +12,7 @@
 //!
 //! The plaintext key and HMAC secret exist only in the create/rotate response
 //! body — the DB stores `key_hash` = SHA-256(key) plus the secret, and neither
-//! is ever logged (Law 1/2 of the Free Web plan). SHA-256 (not argon2) is
+//! is ever logged. SHA-256 (not argon2) is
 //! correct here: keys carry 256 bits of entropy and are verified per-request.
 
 use std::sync::Arc;

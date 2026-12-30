@@ -14,10 +14,8 @@ import kotlinx.serialization.Serializable
  * La casa única de los reportes de venta: qué se vende más, cómo entra la
  * plata, márgenes y rotación de stock.
  *
- * Nace antes que las pantallas que la van a usar, para que la ola 29 (top
- * productos), la 30 (cómo te pagan), la 31 (márgenes) y la que siga con
- * rotación no reinventen cada una su propio cliente a mano en su propio
- * paquete de UI, como pasó con [cl.rutbusiness.app.ui.resumen.ResumenApi]. Un
+ * Es común para que las pantallas de reportes no reinventen cada una su
+ * propio cliente en su paquete de UI. Un
  * solo lugar que sabe que la plata viaja como texto es un lugar donde esa
  * regla no se puede olvidar por pantalla nueva.
  *
@@ -91,7 +89,7 @@ class ReportsApi(private val api: ApiFactory) {
     /**
      * Márgenes por día: `GET /api/v1/reports/margins-daily`.
      *
-     * Ya no está detrás de licencia (dejó de estarlo el 2026-08-17): todos
+     * Ya no está detrás de licencia: todos
      * los reportes sobre los datos del propio negocio son Free.
      *
      * [MargenDiarioDto.itemsWithoutCost] mayor a cero significa que el margen

@@ -36,8 +36,8 @@ use domain::DomainResult;
 use crate::deterministic::Deterministic;
 use crate::provider::{Answer, AssistProvider, AssistQuery};
 
-/// Model id for the Claude backend. Anthropic's most capable model
-/// (`shared/models.md`); the owner pays for their own tokens (BYO-key).
+/// Model id for the Claude backend. Anthropic's most capable model;
+/// the owner pays for their own tokens (BYO-key).
 pub const DEFAULT_MODEL: &str = "claude-opus-4-8";
 /// Anthropic Messages API endpoint.
 pub const ANTHROPIC_URL: &str = "https://api.anthropic.com/v1/messages";

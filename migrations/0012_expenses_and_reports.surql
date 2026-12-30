@@ -1,4 +1,4 @@
--- pharma-server 0012: gastos + base for sales-by-day reports (Fase 6).
+-- pharma-server 0012: gastos + base for sales-by-day reports.
 --
 -- `expense` is a tenant-scoped operating expense (rent, utilities, supplier
 -- invoices, taxes, salaries). When `payment_method='cash'` and a

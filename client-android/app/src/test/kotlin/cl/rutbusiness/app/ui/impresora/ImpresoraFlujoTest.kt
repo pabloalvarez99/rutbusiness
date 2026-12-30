@@ -26,8 +26,8 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Los caminos de falla de la impresora, que son el trabajo de verdad de este
- * encargo.
+ * Los caminos de falla de la impresora, que son el trabajo de verdad de la
+ * impresión.
  *
  * Una impresora térmica falla seguido y por motivos aburridos: se quedó sin
  * papel, la desenchufaron, se la llevaron a la otra punta del local, Android
@@ -188,7 +188,7 @@ class ImpresoraFlujoTest {
      * por arreglar la impresora, y la frase que dice que la plata está a salvo.
      */
     private fun laVentaSobrevive() {
-        seVe("Seguir sin boleta")
+        seVe("Seguir sin comprobante")
         seVe("La venta ya está cobrada y guardada")
     }
 
@@ -200,7 +200,7 @@ class ImpresoraFlujoTest {
         val vm = armar(enlace = enlace)
         mostrar(vm)
 
-        tocar("Imprimir boleta")
+        tocar("Imprimir comprobante")
 
         seVe("Falta darle permiso al Bluetooth")
         seVe("Toca «Dar permiso» y acepta")
@@ -229,7 +229,7 @@ class ImpresoraFlujoTest {
         )
         mostrar(vm)
 
-        tocar("Imprimir boleta")
+        tocar("Imprimir comprobante")
 
         seVe("«Epson TM-T20» no contesta")
         // Apagada y fuera de alcance se ven idénticas desde el teléfono: se
@@ -254,7 +254,7 @@ class ImpresoraFlujoTest {
         )
         mostrar(vm)
 
-        tocar("Imprimir boleta")
+        tocar("Imprimir comprobante")
         tocar("Reintentar")
 
         assertEquals(2, enlace.impresiones)
@@ -272,7 +272,7 @@ class ImpresoraFlujoTest {
         val vm = armar(enlace = EnlaceFalso(encendido = false))
         mostrar(vm)
 
-        tocar("Imprimir boleta")
+        tocar("Imprimir comprobante")
 
         seVe("El Bluetooth está apagado")
         seVe("deslizando desde arriba")
@@ -289,7 +289,7 @@ class ImpresoraFlujoTest {
         )
         mostrar(vm)
 
-        tocar("Imprimir boleta")
+        tocar("Imprimir comprobante")
 
         seVe("«Epson TM-T20» se quedó sin papel")
         seVe("Cambia el rollo")
@@ -301,7 +301,7 @@ class ImpresoraFlujoTest {
         val vm = armar(enlace = EnlaceFalso(lista = Intento.Fallo(FallaDeImpresion.NingunaEmparejada())))
         mostrar(vm)
 
-        tocar("Imprimir boleta")
+        tocar("Imprimir comprobante")
 
         seVe("Todavía no hay ninguna impresora")
         seVe("Ajustes › Bluetooth")
@@ -314,7 +314,7 @@ class ImpresoraFlujoTest {
         val vm = armar(enlace = EnlaceFalso(tieneRadio = false, lista = null))
         mostrar(vm)
 
-        tocar("Imprimir boleta")
+        tocar("Imprimir comprobante")
 
         seVe("Este teléfono no tiene Bluetooth")
         seVe("La venta igual quedó registrada")
@@ -322,7 +322,7 @@ class ImpresoraFlujoTest {
             "no puede ofrecer reintentar algo que no existe",
             compose.onAllNodes(hasText("Reintentar", substring = true)).fetchSemanticsNodes().isEmpty(),
         )
-        seVe("Seguir sin boleta")
+        seVe("Seguir sin comprobante")
     }
 
     // --- la venta nunca se pierde ------------------------------------------
@@ -342,10 +342,10 @@ class ImpresoraFlujoTest {
         )
         mostrar(vm)
 
-        tocar("Imprimir boleta")
-        tocar("Seguir sin boleta")
+        tocar("Imprimir comprobante")
+        tocar("Seguir sin comprobante")
 
-        seVe("Seguiste sin boleta. La venta quedó guardada igual.")
+        seVe("Seguiste sin comprobante. La venta quedó guardada igual.")
         // Y sigue habiendo una forma de imprimirla más tarde.
         seVe("Probar de imprimir")
 
@@ -367,7 +367,7 @@ class ImpresoraFlujoTest {
         seVe("La primera vez te vamos a preguntar cuál es tu impresora")
         assertNull("todavía no hay nada guardado", prefs.guardada)
 
-        tocar("Imprimir boleta")
+        tocar("Imprimir comprobante")
         seVe("¿Cuál es tu impresora?")
         // Se muestran todas las emparejadas, no sólo las que Android clasifica
         // como impresora: más de un clon barato se declara sin categoría.
@@ -393,7 +393,7 @@ class ImpresoraFlujoTest {
         val vm = armar(enlace = enlace)
         mostrar(vm)
 
-        tocar("Imprimir boleta")
+        tocar("Imprimir comprobante")
         tocar("Epson TM-T20")
         tocar("80 mm")
 
@@ -416,9 +416,9 @@ class ImpresoraFlujoTest {
         mostrar(vm)
 
         seVe("Sale por «Epson TM-T20», rollo de 58 mm.")
-        tocar("Imprimir boleta")
+        tocar("Imprimir comprobante")
 
-        seVe("Boleta impresa.")
+        seVe("Comprobante impreso.")
         assertEquals(1, enlace.impresiones)
     }
 
@@ -444,11 +444,11 @@ class ImpresoraFlujoTest {
     }
 
     @Test
-    fun `sin ninguna boleta previa no promete reimprimir`() {
+    fun `sin ningún comprobante previa no promete reimprimir`() {
         val vm = armar()
         mostrarReimpresion(vm)
 
-        seVe("Todavía no imprimiste ninguna boleta desde este teléfono")
+        seVe("Todavía no imprimiste ningún comprobante desde este teléfono")
     }
 
     // --- no se puede traer la boleta ----------------------------------------
@@ -463,9 +463,9 @@ class ImpresoraFlujoTest {
         )
         mostrar(vm)
 
-        tocar("Imprimir boleta")
+        tocar("Imprimir comprobante")
 
-        seVe("No pudimos traer la boleta")
+        seVe("No pudimos traer el comprobante")
         seVe("La venta está cobrada y guardada")
         laVentaSobrevive()
     }
@@ -478,7 +478,7 @@ class ImpresoraFlujoTest {
 
         seVe("Todavía no tenemos el detalle de esta venta")
         assertTrue(
-            compose.onAllNodes(hasText("Imprimir boleta")).fetchSemanticsNodes().isEmpty(),
+            compose.onAllNodes(hasText("Imprimir comprobante")).fetchSemanticsNodes().isEmpty(),
         )
     }
 }

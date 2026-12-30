@@ -12,7 +12,7 @@ import kotlin.test.assertTrue
  * y la respuesta es 404 para alguien que copió bien su tarjeta.
  *
  * Los vectores de acá se calcularon con una tercera implementación
- * independiente (Python `hashlib`/`hmac`, 2026-08-10) y están fijados igual en
+ * independiente (Python `hashlib`/`hmac`) y están fijados igual en
  * `crates/domain/src/user_backup.rs`. Que los tres coincidan es el punto.
  */
 class PruebaDeRetiroTest {
@@ -107,7 +107,7 @@ class PruebaDeRetiroTest {
     }
 
     /**
-     * Regresión de la pérdida de entropía del PBKDF2 (2026-08-10).
+     * Regresión de la pérdida de entropía del PBKDF2.
      *
      * La implementación anterior en Android hacía `password.decodeToString()`
      * para poder usar `PBEKeySpec`, que exige `CharArray`. La semilla son 11
@@ -142,7 +142,7 @@ class PruebaDeRetiroTest {
 
     /**
      * PBKDF2 contra el vector de RFC 6070 (el de SHA-1 no sirve; éste es el
-     * vector de SHA-256 publicado y verificado con `hashlib` el 2026-08-10).
+     * vector de SHA-256 publicado y verificado con `hashlib`).
      *
      * Con `PBEKeySpec` este test también pasaba —"password" y "salt" son ASCII—
      * y por eso el bug pudo vivir tanto: los vectores estándar usan texto, y el

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// pull-catalog.mjs — cliente del seam Free Web (ADR-0020).
+// pull-catalog.mjs — cliente del seam Free Web (ADR-0012).
 //
 // Consume el catálogo público integrado del pharma-server:
 //   GET /api/v1/public/{slug}/store
@@ -7,7 +7,7 @@
 //
 // Sin API key: las rutas de lectura son públicas cuando el tenant publicó su
 // web (`web.published = "true"`). Si no está publicada, TODO responde 404
-// uniforme (404-oscuridad, ADR-0005/0020) — este script lo reporta como tal.
+// uniforme (404-oscuridad, ADR-0005/0012) — este script lo reporta como tal.
 //
 // Sin dependencias externas. Sólo `node:*`. Node >= 20.
 //

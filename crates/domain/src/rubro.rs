@@ -1,5 +1,5 @@
 //! Per-rubro declarative pack — the server-side single source of truth for the
-//! multi-rubro pivot ("RutBusiness = ERP global para microempresas en Chile").
+//! multi-rubro ERP.
 //!
 //! Before this module the rubro rules lived ONLY in the client
 //! (`client/src/vertical.ts`): the server stored `business.vertical` but never
@@ -14,7 +14,7 @@
 //!
 //! Adding a rubro = adding one entry to [`PACKS`]. No endpoint changes.
 //!
-//! Discipline (docs/strategy/rubro-catalog.md §6.2): packs LIST what's on; the
+//! Packs LIST what's on; the
 //! signature features (agenda, comandas, variantes) are built per-rubro only
 //! after a real client validates the rubro — `coming_soon` documents direction,
 //! never a dead-end (the base ERP works for every rubro today).
@@ -23,8 +23,8 @@ use serde::Serialize;
 
 /// Optional modules a rubro turns on. Mirrors the client's `RubroFeatures`.
 ///
-/// Surface flags (`agent_home`, `barcode`, `printer`, `dte`, `informal_ok`) were
-/// added 2026-08-08 for the feria pivot (ADR-0022): same ERP core, different
+/// Surface flags (`agent_home`, `barcode`, `printer`, `dte`, `informal_ok`) serve
+/// feria (ADR-0022): same ERP core, different
 /// first-day UX. Older clients that only read the original four flags stay
 /// compatible if they ignore unknown JSON keys; typed clients must map all.
 #[derive(Debug, Clone, Copy, Serialize)]
@@ -100,9 +100,8 @@ const GENERIC_VOCAB: RubroVocab = RubroVocab {
     catalog: "Inventario",
 };
 
-/// The catalog. Order = onboarding grid order (beachhead first).
-/// 2026-08-08: `feria` is first — street / feria vendors are the primary focus
-/// (ADR-0022). Farmacia remains a full vertical pack, not the product north star.
+/// The catalog. Order = onboarding grid order.
+/// `feria` is first: street / feria vendors are the primary focus (ADR-0022).
 static PACKS: &[RubroPack] = &[
     RubroPack {
         rubro: "feria",
@@ -421,7 +420,7 @@ mod tests {
         }
     }
 
-    /// Tienda/retail (P1 beachhead Chile): stock físico, sin clínica ni lotes UI.
+    /// Tienda/retail: stock físico, sin clínica ni lotes UI.
     #[test]
     fn tienda_is_retail_not_pharmacy() {
         let p = pack_for("tienda");
@@ -490,11 +489,11 @@ mod tests {
                 );
             }
         }
-        // Tienda siempre tiene pack demo (P1 beachhead histórico).
+        // Tienda siempre tiene pack demo.
         assert_eq!(pack_for("tienda").seed_vertical, Some("tienda"));
     }
 
-    /// Feria = beachhead 2026-08-08 (ADR-0022): agent-first, no barcode/printer/DTE.
+    /// Feria (ADR-0022): agent-first, no barcode/printer/DTE.
     #[test]
     fn feria_is_agent_first_and_informal() {
         let p = pack_for("feria");

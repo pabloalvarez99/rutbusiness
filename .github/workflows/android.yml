@@ -1,6 +1,7 @@
 name: android
 
-# APK Android por ABI (nunca universal: piso de hardware, CLAUDE.md regla 2).
+# APK Android por ABI. Nunca universal: los equipos modestos no deben cargar
+# librerías de otras arquitecturas.
 #
 # Con los secretos RB_KEYSTORE_* firma el release y lo sube como artefacto.
 # Sin ellos, y siempre en un PR, usa un keystore de desarrollo que muere con la
@@ -44,12 +45,13 @@ jobs:
         shell: bash
         working-directory: client-android
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # versionCode = cantidad de commits; con depth=1 daría siempre 1.
           fetch-depth: 0
+          persist-credentials: false
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: 21
@@ -110,7 +112,7 @@ jobs:
 
       - name: subir release firmado
         if: steps.firma.outputs.tipo == 'publicacion'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: rutbusiness-apk-release
           path: client-android/app/build/outputs/apk/release/*.apk
@@ -118,7 +120,7 @@ jobs:
 
       - name: subir debug
         if: steps.firma.outputs.tipo == 'desarrollo'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: rutbusiness-apk-debug
           path: client-android/app/build/outputs/apk/debug/*.apk

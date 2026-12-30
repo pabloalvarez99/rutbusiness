@@ -1,12 +1,11 @@
-//! Regression guard for BUG-perf-007 (order_item report path).
+//! Regression guard for the order_item report path.
 //!
 //! The sales/expense report aggregates (`top_products`, `margins_daily`,
 //! `stock_rotation`, customer purchase counts) resolve line items with
 //! `SELECT ... FROM order_item WHERE tenant = $t AND order IN $ids`, where
 //! `$ids` is the set of orders inside the report's date window.
 //!
-//! BUG-perf-007 asked whether that `order IN $ids` is a full table scan (the
-//! record-id `id IN $ids` antipattern of BUG-perf-002). It is NOT: `order` is a
+//! `order IN $ids` is not a full table scan: `order` is a
 //! secondary field covered by the compound index `order_item_tenant_order`
 //! (migrations/0007_sales.surql), and SurrealDB's planner expands `order IN
 //! $ids` into a UNION of index lookups (`operation: 'Iterate Index'`), so the
@@ -97,13 +96,13 @@ async fn order_item_report_query_uses_index_not_scan() {
     .await;
     assert!(
         report.contains("Iterate Index"),
-        "order IN $ids report query must use the order_item_tenant_order index \
-         (BUG-perf-007 guard); plan was:\n{report}"
+        "order IN $ids report query must use the order_item_tenant_order index; \
+                 plan was:\n{report}"
     );
     assert!(
         !report.contains("Iterate Table"),
-        "order IN $ids report query regressed to a table scan \
-         (BUG-perf-007 / BUG-perf-002 class); plan was:\n{report}"
+        "order IN $ids report query regressed to a table scan; \
+                 plan was:\n{report}"
     );
 
     // The customer purchase-count aggregate (customers::repo) shares the index.
@@ -118,7 +117,7 @@ async fn order_item_report_query_uses_index_not_scan() {
     .await;
     assert!(
         counts.contains("Iterate Index"),
-        "customer purchase-count query must use the index (BUG-perf-007 guard); \
+        "customer purchase-count query must use the index; \
          plan was:\n{counts}"
     );
     assert!(

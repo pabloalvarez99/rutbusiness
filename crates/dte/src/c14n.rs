@@ -1,5 +1,5 @@
 //! Canonical XML 1.0 (W3C REC `xml-c14n` 20010315, **inclusive**, sin
-//! comentarios) — subtask **9.1.b.4**.
+//! comentarios).
 //!
 //! ## Por qué
 //!
@@ -8,7 +8,7 @@
 //! `<SignedInfo>`. Un validador detached (como el del SII) recanonicaliza el
 //! `<SignedInfo>` y el `<Documento>` con C14N 1.0 **antes** de verificar el
 //! digest y la firma. Si nosotros firmamos bytes que no son la forma canónica,
-//! el SII recanonicaliza a bytes distintos y la firma no valida. La subtask
+//! el SII recanonicaliza a bytes distintos y la firma no valida. La canonicalización
 //! 9.1.b.2 firmó bytes "determinísticos pero no canónicos"; este módulo los
 //! reemplaza por la forma canónica spec-correcta, manteniendo estable la API
 //! pública de `sign.rs`.

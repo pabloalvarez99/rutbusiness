@@ -1,5 +1,5 @@
 /// <reference types="vite/client" />
-// Web transport shim (SP3, ADR-0015 P2): drop-in replacement of
+// Web transport shim (ADR-0015): drop-in replacement of
 // `@tauri-apps/api/core` for the browser build. Vite aliases the import here in
 // `--mode web`; the 18 views and `src/api/*` stay byte-identical. Each command
 // maps 1:1 to the HTTP call its Rust counterpart performs, with the same

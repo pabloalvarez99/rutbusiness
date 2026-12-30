@@ -1,8 +1,3 @@
----
-title: 08 · Boletas: qué puedes hacer hoy
-audience: dueños y administradores
----
-
 # Boletas: qué puedes hacer hoy
 
 RutBusiness todavía no envía boletas al SII, con ningún plan. No le entregues a
@@ -15,11 +10,6 @@ que dar boleta, más abajo te mostramos cómo hacerla gratis con el SII.
 > en cualquier cosa, mira la [página del SII para
 > ferias](https://www.sii.cl/destacados/ferias_libres/index_ferias.html). Mientras
 > tanto puedes seguir anotando tus ventas en RutBusiness.
-
-> **Si todavía ves los botones** «Enviar SII», «Enviar al SII» o «Consultar», no los
-> uses: no funcionan. Tampoco pagues un plan por ellos. Si la pantalla te pide
-> folios, un CAF o un certificado, no los compres ni los pidas para RutBusiness:
-> aquí todavía no te sirven.
 
 ## Qué puedes hacer con un documento firmado aquí
 

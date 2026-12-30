@@ -7,7 +7,7 @@ import { invoke } from "@tauri-apps/api/core";
 export interface PurchaseOrder {
   id: string;
   supplier: string;
-  /** Local al que entra la mercadería (V2.1). `null` = casa matriz. Los lotes
+  /** Local al que entra la mercadería. `null` = casa matriz. Los lotes
    *  creados al recibir nacen en esta sucursal. */
   branch?: string | null;
   status: string; // "draft" | "sent" | "received" | "partial" | "cancelled"
@@ -46,7 +46,7 @@ export interface PurchaseOrderItem {
 export interface PurchaseOrderDetail {
   id: string;
   supplier: string;
-  /** Local al que entra la mercadería (V2.1). `null` = casa matriz. */
+  /** Local al que entra la mercadería. `null` = casa matriz. */
   branch?: string | null;
   status: string;
   currency: string;

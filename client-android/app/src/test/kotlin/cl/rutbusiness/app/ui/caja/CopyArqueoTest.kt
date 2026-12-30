@@ -10,7 +10,7 @@ import org.junit.Test
  * Puro JVM: si alguien le agrega jerga contable o tono de reto a la línea de
  * tranquilidad de antes de cerrar, este test lo atrapa. No repite el gate de
  * `CopyCajaTest` sobre `copyArqueoCaja` / `copyConfirmarCierre`: esas frases
- * son de otro dueño (`CopyCaja.kt`), este archivo cubre sólo lo nuevo.
+ * viven en `CopyCaja.kt`, este archivo cubre sólo lo nuevo.
  */
 class CopyArqueoTest {
 

@@ -321,7 +321,7 @@ export function visibleModulesForRubro(rubro: Rubro): ModuleId[] {
 // --- Live ERP preview per rubro (the "mostrar, no contar" of rubro select) ---
 //
 // The onboarding rubro selector shows a live preview of the EXACT ERP a rubro
-// gives you (docs/strategy/rubro-select-experience.md). This is the pure model
+// gives you. This is the pure model
 // behind that panel: it derives — from the SAME gate the nav uses
 // (`visibleModulesForRubro`) plus `featuresForRubro` — the high-level category
 // summary, the rubro-native bullets, and which sections get hidden. Kept pure +
@@ -368,12 +368,12 @@ export function rubroPreview(rubro: Rubro): RubroPreview {
   const categories: PreviewCategory[] = [
     { label: "Ventas y caja", on: visible.has("pos") },
     { label: "Inventario y compras", on: f.physicalStock },
-    { label: "Boletas y facturas (SII)", on: visible.has("boletas") },
+    { label: "Boletas y facturas", on: visible.has("boletas") },
     { label: "Reportes", on: visible.has("reports") },
   ];
 
   // Native bullets + roadmap come from the catalog card so the copy lives in one
-  // place (docs/strategy/rubro-select-experience.md §3): each card's `valueLines`
+  // place: each card's `valueLines`
   // describe ONLY what the rubro turns on (kept honest vs `featuresForRubro`),
   // and `comingSoon` is documented direction shown as "Próximamente" — never a
   // dead-end (the rubro is a working ERP today regardless).

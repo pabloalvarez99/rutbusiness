@@ -1,4 +1,4 @@
-// LANE B — user-journey tests for the INVENTORY VIEW presentation logic
+// User-journey tests for the INVENTORY VIEW presentation logic
 // (inventory.ts delegates its near-expiry ordering/highlight, the min-stock
 // reorder signal, and the Rotación-ABC ranking to these pure helpers — see the
 // wiring in inventory.ts renderVencimientos / productRow / renderRotacion). A
@@ -16,7 +16,7 @@ import {
 } from "./stock-helpers";
 
 // --------------------------------------------------------------------------
-// Journey 9 (LANE B) — La vista de "Próximos a vencer" ORDENA por urgencia y
+// Journey 9 — La vista de "Próximos a vencer" ORDENA por urgencia y
 //   resalta: el operador ve primero lo caducado, luego lo que vence antes.
 //   El feed del server no garantiza orden → la vista lo impone (FEFO).
 // --------------------------------------------------------------------------
@@ -59,7 +59,7 @@ describe("journey · vista vencimientos — orden FEFO + resaltado por urgencia"
 });
 
 // --------------------------------------------------------------------------
-// Journey 10 (LANE B) — Multi-rubro: el resaltado de vencimiento sirve a
+// Journey 10 — Multi-rubro: el resaltado de vencimiento sirve a
 //   perecibles de minimarket igual que a fármacos. Un producto sin lote
 //   simplemente no aparece en el feed (no rompe la vista).
 // --------------------------------------------------------------------------
@@ -81,7 +81,7 @@ describe("journey · vista vencimientos — multi-rubro (minimarket perecibles)"
 });
 
 // --------------------------------------------------------------------------
-// Journey 11 (LANE B) — Alerta de stock mínimo: el SKU bajo el umbral muestra
+// Journey 11 — Alerta de stock mínimo: el SKU bajo el umbral muestra
 //   una recompra sugerida (cuánto comprar para volver al objetivo). El SKU sano
 //   no genera ruido.
 // --------------------------------------------------------------------------
@@ -101,7 +101,7 @@ describe("journey · alerta mínimo → recompra sugerida", () => {
 });
 
 // --------------------------------------------------------------------------
-// Journey 12 (LANE B) — La worklist de recompra prioriza por urgencia y NO
+// Journey 12 — La worklist de recompra prioriza por urgencia y NO
 //   ensucia con productos sanos. Multi-rubro: mezcla fármacos y abarrotes.
 // --------------------------------------------------------------------------
 describe("journey · worklist de recompra — agotados primero, sanos fuera", () => {
@@ -131,7 +131,7 @@ describe("journey · worklist de recompra — agotados primero, sanos fuera", ()
 });
 
 // --------------------------------------------------------------------------
-// Journey 13 (LANE B) — Vista "Rotación": ranking ABC sobre unidades vendidas.
+// Journey 13 — Vista "Rotación": ranking ABC sobre unidades vendidas.
 //   Lo que más se mueve (A) arriba, con su participación en %; cola = C.
 // --------------------------------------------------------------------------
 describe("journey · vista rotación — ranking ABC sobre unidades vendidas", () => {
@@ -157,7 +157,7 @@ describe("journey · vista rotación — ranking ABC sobre unidades vendidas", (
 });
 
 // --------------------------------------------------------------------------
-// Journey 14 (LANE B) — Rotación multi-rubro / sin ventas: abarrotes rankean
+// Journey 14 — Rotación multi-rubro / sin ventas: abarrotes rankean
 //   igual; un producto nunca vendido cae a C con 0% (no rompe la vista).
 // --------------------------------------------------------------------------
 describe("journey · vista rotación — multi-rubro y stock muerto", () => {

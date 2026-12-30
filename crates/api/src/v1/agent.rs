@@ -1,4 +1,4 @@
-//! Agent federation transport (Fase 11 step 2).
+//! Agent federation transport.
 //!
 //! Node-to-node messaging — NOT tenant-scoped and NOT JWT-authenticated:
 //! authenticity comes from the Ed25519 signature on the [`agent::Envelope`].
@@ -6,14 +6,14 @@
 //! verifies the signature, records the interaction (local-only trust graph),
 //! dispatches by `topic`, and replies with its own signed envelope.
 //!
-//! Topics implemented this step:
+//! Topics implemented:
 //! * `ping` → `pong` (liveness + identity proof).
 //! * `catalog.lookup` → `catalog.match` — peer sends `{barcodes:[...]}`,
 //!   node answers which it recognizes from the GLOBAL `barcode_catalog`
 //!   (shared Chile vocabulary; no tenant data leaks).
 //!
 //! Reputation is appended to `agent_interaction` (node-level, never
-//! centralized — see docs/strategy/ecosystem-roadmap.md).
+//! centralized).
 
 use axum::{extract::State, http::StatusCode, response::IntoResponse, routing::get, Json, Router};
 use serde_json::json;
@@ -261,7 +261,6 @@ async fn catalog_lookup(
 /// Resolve a tenant by slug and enforce the federation opt-in: the tenant
 /// MUST have `admin_setting` key `federation_enabled` == "true". This is the
 /// gate that keeps tenant pricing/stock private unless the operator opts in
-/// (locked decision — see docs/strategy/ecosystem-roadmap.md).
 async fn resolve_federation_tenant(
     state: &AppState,
     slug: &str,

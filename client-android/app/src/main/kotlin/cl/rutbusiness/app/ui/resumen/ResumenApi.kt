@@ -15,7 +15,7 @@ import kotlinx.serialization.Serializable
  * De dónde sale el resumen del día.
  *
  * Todo lo que se muestra ya está calculado en el server. Esta clase pide y
- * transporta; no suma, no promedia, no proyecta. La regla de plata del encargo
+ * transporta; no suma, no promedia, no proyecta. La regla de plata
  * no admite matices: la moneda y los decimales son por tenant, y un total
  * armado en el teléfono es un número distinto del que se cobró.
  *

@@ -31,7 +31,7 @@ Antes de anotar una venta, la app te muestra lo que entendió. Revisa el nombre 
 - **Deshacer una venta.** En Hoy, toca «Más» y después «Lo que vendiste». Elige la venta, toca «Me equivoqué» y «Sí, deshacer». La plata la devuelves tú. La venta queda como «Deshecha», pero el total de Hoy todavía la suma.
 - **Anotar un gasto.** En Hoy, toca «Más», «Lo que gastaste» y «Anotar algo que gastaste». Escribe cuánto y en qué.
 - **Cerrar el día.** En Hoy, toca «Más», «Contar la plata del puesto» y «Cerrar el día». Cuenta la plata, escribe el total, toca otra vez «Cerrar el día» y después «Sí, cerrar». El cierre no se puede deshacer.
-- **Escribir la plata.** Va sin punto ni coma: 4000. Si en Vender, en un pago, en un gasto o al cerrar el día escribes 4.000, hoy se anota como $4. Antes de tocar «Sí, cerrar», mira que el monto esté bien.
+- **Escribir la plata.** En pesos, sin centavos. Antes de tocar «Sí, cerrar», mira que el monto esté bien.
 
 ## Lo que hoy no se puede
 
@@ -45,4 +45,4 @@ Antes de anotar una venta, la app te muestra lo que entendió. Revisa el nombre 
 
 El escáner, lo que se está por acabar y lo que está por vencer. Después de cobrar igual aparece «La impresora». Si no tienes una, toca «Cobrar otra venta».
 
-Si anotar una venta demora más que con lápiz, la falla es de la app, no tuya. Para el equipo: [ADR 0022](../adr/0022-feria-agent-first-identity-backup.md) y [ADR 0023](../adr/0023-respaldo-real-bucket-r2.md).
+Si anotar una venta demora más que con lápiz, la falla es de la app, no tuya. Las decisiones detrás de este flujo están en ADR-0022 y ADR-0023 ([`docs/adr`](../adr/README.md)).

@@ -4,8 +4,7 @@
 //! and ring up sales. T1's JWT must see ONLY T1 data across every read surface,
 //! and must never be able to act on a T2 record. Reads and POS writes go over
 //! HTTP (tenant from JWT). Domain layer still rejects cross-tenant products as
-//! NotFound; HTTP surfaces that as 404 (never 201). Historical BUG-001 (role
-//! gate `AllowedRoles` Stack order → 500 on gated writes) is fixed.
+//! NotFound; HTTP surfaces that as 404 (never 201).
 //!
 //! Asserted:
 //! * `GET /inventory` / `GET /products` return only the caller's tenant rows
@@ -274,7 +273,7 @@ async fn pos_sale_http_same_tenant_returns_201() {
     assert!(resp["order"]["id"].as_str().is_some(), "{resp}");
 }
 
-/// BUG-006 (medium, FIXED): `POST /api/v1/admin/license/reload` now binds a
+/// `POST /api/v1/admin/license/reload` now binds a
 /// *signature-verified* license to the reloading operator's tenant. A license
 /// whose `tenant_id` does not match the caller's tenant is rejected (403) and
 /// the active license is left untouched — a foreign tenant's entitlements are

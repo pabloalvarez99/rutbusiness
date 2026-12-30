@@ -426,7 +426,7 @@ object RbIcons {
     }
 
     /**
-     * Historial — ola 29, "lo que vendiste". A clock face with a
+     * Historial — "lo que vendiste". A clock face with a
      * counter-clockwise sweep hand, the standard "past/history" reading. Only
      * one style: a history glyph does not gain a meaningful filled reading
      * (same call as [buscar]).
@@ -439,7 +439,7 @@ object RbIcons {
     }
 
     /**
-     * Deshacer — ola 29, "me equivoqué". A curved arrow sweeping back to the
+     * Deshacer — "me equivoqué". A curved arrow sweeping back to the
      * left, the standard "undo" reading. Only one style, same reasoning as
      * [historial].
      */

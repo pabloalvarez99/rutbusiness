@@ -1,4 +1,4 @@
--- pharma-server 0025: store-and-forward relay queue (BACKLOG #7).
+-- pharma-server 0025: store-and-forward relay queue.
 -- SCHEMAFULL. An `agent_relay` row is a signed `Envelope` (crates/agent
 -- envelope.rs) queued for delivery to a federated peer DID that is currently
 -- unreachable. A drain pass re-verifies the stored envelope and attempts

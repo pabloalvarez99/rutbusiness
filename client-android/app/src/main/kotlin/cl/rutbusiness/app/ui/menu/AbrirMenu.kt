@@ -15,10 +15,8 @@ import androidx.compose.runtime.staticCompositionLocalOf
  *
  * Este local reusa el mismo estado `viendoCola` que ya maneja
  * `ContenedorDeDestinos` — no duplica nada de la lógica de cifrado ni de
- * subida, sólo ofrece una segunda puerta hacia la misma pantalla. Falta una
- * línea en `ContenedorDeDestinos` para proveerlo (agregarla no es parte de
- * este cambio: ese archivo está fuera del alcance de esta ola). Hasta
- * entonces el menú simplemente esconde esta entrada, como corresponde cuando
+ * subida, sólo ofrece una segunda puerta hacia la misma pantalla. Mientras
+ * `ContenedorDeDestinos` no lo provea, el menú simplemente esconde esta entrada, como corresponde cuando
  * [LocalAbrirVentasPendientes] no está provisto.
  */
 val LocalAbrirVentasPendientes = staticCompositionLocalOf<(() -> Unit)?> { null }

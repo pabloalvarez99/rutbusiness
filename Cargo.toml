@@ -121,7 +121,7 @@ wiremock = "0.6"
 tar = "0.4"
 flate2 = "1.0"
 
-# agent identity / signed envelopes (Fase 11 ecosystem)
+# agent identity / signed envelopes
 ed25519-dalek = { version = "2", features = ["rand_core"] }
 rand = "0.8"
 bs58 = "0.5"

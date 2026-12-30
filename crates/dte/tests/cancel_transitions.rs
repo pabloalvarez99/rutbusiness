@@ -1,4 +1,4 @@
-//! Subtask 9.1.f — transiciones cancel/resend.
+//! Transiciones cancel/resend.
 
 mod common;
 

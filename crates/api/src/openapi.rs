@@ -7,13 +7,13 @@
 //! * `/docs` — Swagger UI (HTML).
 //! * `/docs/openapi.json` — raw spec.
 //!
-//! Schema strategy (Fase 11/erp-parity):
+//! Schema strategy:
 //! * The `ErrorEnvelope` envelope is registered with full `ToSchema`.
-//! * Domain DTOs live in `crates/domain` which API mustn't touch this slice;
+//! * Domain DTOs live in `crates/domain` which carry no
+//!   `ToSchema` derives;
 //!   their request/response bodies are surfaced as opaque `object` (via
-//!   `body = serde_json::Value`) until a later PR brings `ToSchema` derives
-//!   into the domain crate. Endpoint paths, methods, tags, security and
-//!   error codes are all documented today — schemas come in the next slice.
+//!   `body = serde_json::Value`). Endpoint paths, methods, tags, security and
+//!   error codes are all documented.
 
 use axum::Router;
 use utoipa::{
@@ -56,7 +56,7 @@ impl Modify for SecurityAddon {
                     HttpBuilder::new()
                         .scheme(HttpAuthScheme::Bearer)
                         .description(Some(
-                            "Clave de storefront `rb_live_…` (Free Web PR2). \
+                            "Clave de storefront `rb_live_…`. \
                              Las rutas de escritura exigen además la firma HMAC \
                              `X-Rb-Signature` + `X-Rb-Timestamp`.",
                         ))
@@ -79,7 +79,7 @@ impl Modify for SecurityAddon {
               inglés SCREAMING_SNAKE (campo `code`).\n\
             * Idempotencia: `POST /api/v1/pos/sale` honra `Idempotency-Key`.\n\
             * Tier license: endpoints marcados con 402 `FEATURE_REQUIRES_UPGRADE` \
-              requieren plan superior — ver `docs/strategy/freemium-master-plan.md`.",
+              requieren plan superior.",
         contact(name = "pharma-server", url = "https://github.com/pabloalvarez99/rutbusiness"),
         license(name = "MIT", identifier = "MIT"),
     ),
@@ -105,10 +105,10 @@ impl Modify for SecurityAddon {
         (name = "Backup", description = "Backup on-demand del data dir (SurrealKv + agent.key)."),
         (name = "ConfigCenter", description = "Sucursales + cajas: CRUD admin para multi-sucursal / multi-caja."),
         (name = "License", description = "Hot-reload + status de licencia activa. Admin only."),
-        (name = "PublicWeb", description = "Storefront público del tier Free (ADR-0020). \
+        (name = "PublicWeb", description = "Storefront público del tier Free (ADR-0012). \
             Sin JWT; 404 uniforme salvo que el tenant haya publicado (`web.published`). \
             Nunca expone costos ni stock numérico."),
-        (name = "AdminWeb", description = "Claves de storefront (Free Web PR2): CRUD admin. \
+        (name = "AdminWeb", description = "Claves de storefront: CRUD admin. \
             El plaintext y el secreto HMAC se muestran una sola vez al crear/rotar; \
             la DB guarda solo SHA-256."),
     ),
@@ -216,29 +216,29 @@ impl Modify for SecurityAddon {
         crate::v1::purchasing::create_po_payment,
         crate::v1::purchasing::cancel_purchase_order,
         crate::v1::purchasing::import_prices,
-        // Public web storefront (Free Web PR1, ADR-0020)
+        // Public web storefront (ADR-0012)
         crate::v1::public_web::get_store,
         crate::v1::public_web::list_catalog,
         crate::v1::public_web::get_product,
-        // Public web pickup orders (Free Web PR3)
+        // Public web pickup orders
         crate::v1::public_web::create_web_order,
-        // Admin storefront keys (Free Web PR2)
+        // Admin storefront keys
         crate::v1::admin_web::create_key,
         crate::v1::admin_web::list_keys,
         crate::v1::admin_web::rotate_key,
         crate::v1::admin_web::revoke_key,
-        // Admin web order transitions (Free Web PR3)
+        // Admin web order transitions
         crate::v1::admin_web::transition_order,
-        // Agent federation (PR #64)
+        // Agent federation
         crate::v1::agent::did,
         crate::v1::agent::inbox,
-        // Agent orders (PR #64)
+        // Agent orders
         crate::v1::agent_orders::list,
         crate::v1::agent_orders::get_one,
         crate::v1::agent_orders::accept,
         crate::v1::agent_orders::reject,
         crate::v1::agent_orders::fulfill,
-        // Backup (PR #64)
+        // Backup
         crate::v1::backup::create_backup,
         // Config center: sucursales + cajas (mig 0032)
         crate::v1::branches::list_branches,
@@ -252,11 +252,11 @@ impl Modify for SecurityAddon {
         crate::v1::branches::update_register,
         crate::v1::branches::delete_register,
         crate::v1::backup::list_backups,
-        // License admin (PR #64)
+        // License admin
         crate::v1::license::reload_license,
         crate::v1::license::license_status,
         crate::v1::license::crl_status,
-        // DTE boleta SII (Fase 9.1 wiring)
+        // DTE boleta SII
         crate::v1::dte::emit_boleta,
         crate::v1::dte::list_dtes,
         crate::v1::dte::caf_status,

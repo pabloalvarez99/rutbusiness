@@ -27,7 +27,7 @@ class CopyBoletaTest {
 
     @Test
     fun `retail imprimir conserva el literal de siempre`() {
-        assertEquals("Imprimir boleta", copyBotonImprimir(feria = false))
+        assertEquals("Imprimir comprobante", copyBotonImprimir(feria = false))
     }
 
     @Test
@@ -37,7 +37,7 @@ class CopyBoletaTest {
 
     @Test
     fun `retail confirmacion conserva la frase canonica de siempre`() {
-        assertEquals("Boleta impresa.", copyConfirmacionImpresion(feria = false))
+        assertEquals("Comprobante impreso.", copyConfirmacionImpresion(feria = false))
     }
 
     @Test
@@ -47,7 +47,7 @@ class CopyBoletaTest {
 
     @Test
     fun `retail seguir sin boleta conserva el literal de siempre`() {
-        assertEquals("Seguir sin boleta", copyBotonSeguirSinBoleta(feria = false))
+        assertEquals("Seguir sin comprobante", copyBotonSeguirSinBoleta(feria = false))
     }
 
     @Test
@@ -60,7 +60,7 @@ class CopyBoletaTest {
     @Test
     fun `retail estado sin boleta conserva el literal de siempre`() {
         assertEquals(
-            "Seguiste sin boleta. La venta quedó guardada igual.",
+            "Seguiste sin comprobante. La venta quedó guardada igual.",
             copyEstadoSinBoleta(feria = false),
         )
     }
@@ -76,7 +76,7 @@ class CopyBoletaTest {
     @Test
     fun `retail reimpresion disponible conserva el literal de siempre`() {
         assertEquals(
-            "Sale la misma boleta de la última venta. Reimprimir no vuelve a cobrar.",
+            "Sale el mismo comprobante de la última venta. Reimprimir no vuelve a cobrar.",
             copyReimpresionDisponible(feria = false),
         )
     }
@@ -93,7 +93,7 @@ class CopyBoletaTest {
         // ImpresoraFlujoTest busca este prefijo como substring en pantalla.
         assertTrue(
             copySinReimpresionDisponible(feria = false)
-                .startsWith("Todavía no imprimiste ninguna boleta desde este teléfono."),
+                .startsWith("Todavía no imprimiste ningún comprobante desde este teléfono."),
         )
     }
 

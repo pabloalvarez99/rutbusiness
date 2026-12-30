@@ -1,15 +1,7 @@
----
-title: Manual del operador — RutBusiness
-audience: cajeros, encargados de stock, dueños y administradores de cualquier rubro
-status: vigente
-idioma: español (Chile)
-last_review: 2026-06-16
----
-
 # Manual del operador — RutBusiness
 
-Bienvenida y bienvenido. **RutBusiness** es el sistema operativo de tu negocio:
-ventas, inventario y caja, todo local y sin internet. Sirve para
+**RutBusiness** lleva las ventas, el inventario y la caja de tu negocio en un
+computador del local, sin depender de internet. Sirve para
 cualquier rubro — farmacia, minimarket, restaurant, tienda, servicios. Este
 manual está pensado para que cualquier persona que trabaja en el negocio pueda
 **usar el sistema desde el día uno**, sin saber de computadores ni de
@@ -18,10 +10,10 @@ exactamente lo que vas a ver en la pantalla.
 
 > **Multi-rubro**: algunas secciones marcadas **(solo rubro farmacia)** —
 > Recetas y el Libro de controlados (Ley 20.000) — sólo aparecen si elegiste el
-> rubro *Farmacia* al crear tu cuenta. Si tu negocio es otro rubro, saltátelas:
+> rubro *Farmacia* al crear tu cuenta. Si tu negocio es otro rubro, sáltatelas:
 > todo lo demás (POS, inventario, caja, reportes) funciona igual.
 
-Si encontrás un botón o una palabra que no entendés, buscá esa palabra en el
+Si encuentras un botón o una palabra que no entiendes, busca esa palabra en el
 índice de abajo. Cada sección es corta y va al grano.
 
 ## Para quién es este manual
@@ -35,7 +27,7 @@ Si encontrás un botón o una palabra que no entendés, buscá esa palabra en el
   de caja y verifica que el sistema esté funcionando.
 
 **No** es un manual para programadores ni para el técnico que instala el
-servidor. Para eso existe el manual técnico (`docs/ops/`).
+servidor. Para eso están las [guías de operación](../ops/).
 
 ## Índice
 
@@ -53,7 +45,7 @@ servidor. Para eso existe el manual técnico (`docs/ops/`).
 6. [Cierre de caja al final del día](./05-fin-de-dia.md)
    — cómo cerrar la jornada y qué hacer con la plata.
 7. [Problemas comunes y cómo resolverlos](./06-problemas-comunes.md)
-   — qué hacer si algo no funciona como esperás.
+   — qué hacer si algo no funciona como esperas.
 8. [Respaldo de la información](./07-respaldo.md)
    — para el administrador: cómo verificar que el respaldo nocturno corrió.
 9. [Boletas: qué puedes hacer hoy](./08-boletas-sii.md)
@@ -73,27 +65,13 @@ servidor. Para eso existe el manual técnico (`docs/ops/`).
 14. [Cargar tu catálogo desde un Excel/CSV](./13-importar-datos.md)
    — para el administrador: subir tus productos en masa desde una planilla, con
    vista previa antes de guardar, y cargar datos de ejemplo para probar.
-15. [Checklist del primer día (piloto)](./14-piloto-primer-dia.md)
-   — para el dueño que arranca solo: del MSI a tu primera venta sin técnico y
-   sin línea de comandos, con una casilla de verificación en cada paso.
-
-## Cómo imprimir todo el manual
-
-Si necesitás una copia en papel para tenerla en el mostrador, abrí cada archivo
-de la lista de arriba en tu navegador o editor de Markdown, y usá la opción
-**Imprimir** del menú **Archivo**. Recomendado: imprimir las páginas 3, 4 y 7
-plastificadas, son las que más se consultan en el día a día.
-
-Si tu computador tiene **Pandoc** o **glow** instalados, tu técnico puede armar
-un PDF único de todo el manual con un solo comando (no es tarea del operador,
-se la pedís a él/ella).
 
 ## Una nota antes de empezar
 
 El sistema **funciona sin internet**. Eso quiere decir que aunque se corte la
-luz del módem o el WiFi se caiga, vos podés seguir cobrando, registrando ventas
+luz del módem o el WiFi se caiga, tú puedes seguir cobrando, registrando ventas
 y consultando el stock con normalidad. Toda la información vive en el computador
 del local, no en una nube lejana. Si el computador se apaga, la información
 sigue ahí cuando se prende otra vez.
 
-Cualquier duda que no resuelva este manual, escribíle a soporte.
+Si este manual no resuelve tu duda, pregunta a quien instaló el sistema.

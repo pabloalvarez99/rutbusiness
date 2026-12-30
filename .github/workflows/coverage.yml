@@ -1,37 +1,43 @@
 name: coverage
 
 on:
-  # Manual only — GitHub Actions billing is locked on this repo, so no auto-triggers.
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   CARGO_TERM_COLOR: always
 
 jobs:
   llvm-cov:
-    name: cargo llvm-cov (windows)
-    runs-on: windows-latest
-    # Coverage is informational only — baseline ~1.5% per audit. Do not gate PRs.
-    continue-on-error: true
+    name: line coverage (linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: install rust toolchain
-        uses: dtolnay/rust-toolchain@stable
+        run: rustup toolchain install
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      - name: add llvm-tools
+        run: rustup component add llvm-tools-preview
+
+      - uses: taiki-e/install-action@fe39cc19c8f6b1bc171c48a13a5da942d7cdecbd # v2.91.13
         with:
-          components: llvm-tools-preview
+          tool: cargo-llvm-cov
 
-      - name: cache cargo
-        uses: Swatinem/rust-cache@v2
+      - run: cargo llvm-cov --workspace --lcov --output-path lcov.info
 
-      - name: install cargo-llvm-cov
-        run: cargo install cargo-llvm-cov --locked
-
-      - name: cargo llvm-cov
-        run: cargo llvm-cov --workspace --lcov --output-path lcov.info
-
-      - name: upload lcov.info
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: lcov-info
           path: lcov.info

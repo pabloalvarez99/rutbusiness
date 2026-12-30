@@ -13,7 +13,7 @@ import cl.rutbusiness.core.session.SessionRepository
  * El `ViewModel` se pide con `viewModel()` para que la conversación sobreviva
  * lo que pase con la pantalla: girar el teléfono, que el sistema recomponga,
  * ir y volver. Perder lo conversado porque alguien rotó el aparato sería
- * exactamente lo que dice el encargo que no puede pasar.
+ * exactamente lo que no puede pasar.
  */
 @Composable
 fun AssistRoute(

@@ -1,7 +1,7 @@
--- pharma-server 0027: durable stock-sync outbox (Fase 12, ADR-0013 Patrón B,
+-- pharma-server 0027: durable stock-sync outbox (ADR-0013,
 -- offline-first complement).
 --
--- ADR-0013's in-memory webhook (crates/api/src/stock_webhook.rs, PR #162) is
+-- ADR-0013's in-memory webhook (crates/api/src/stock_webhook.rs) is
 -- best-effort: on a prolonged web/peer outage it exhausts its 3 retries and
 -- DROPS the event, relying on the nightly pull-catalog reconcile to repair the
 -- drift. That preserves the POS hot path but loses near-real-time accuracy for
@@ -15,7 +15,7 @@
 -- prunable) so it does NOT reintroduce the unbounded-memory-growth the ADR
 -- rejected for the in-memory pusher.
 --
--- Multi-tenant obligatorio (CLAUDE.md regla #4): every row carries
+-- Multi-tenant obligatorio: every row carries
 -- `tenant: record<tenant>` and every query is tenant-scoped. Idempotency is a
 -- UNIQUE index on (tenant, msg_id) — the envelope's msg_id is the dedupe key,
 -- so a re-enqueue of the same movement is a no-op and a re-drain never

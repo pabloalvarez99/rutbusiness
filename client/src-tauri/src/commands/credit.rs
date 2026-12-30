@@ -1,4 +1,4 @@
-//! Cuenta corriente / fiado commands (V1).
+//! Cuenta corriente / fiado commands.
 //!
 //! El CARGO lo genera el POS al vender con `pos_fiado` (no hay comando aparte).
 //! Acá: leer el estado de cuenta y registrar abonos. Ambos cashier+ server-side.

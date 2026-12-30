@@ -1,4 +1,4 @@
-//! Catalog HTTP handlers (Fase 2). Reads require a valid bearer token;
+//! Catalog HTTP handlers. Reads require a valid bearer token;
 //! mutations additionally require role `admin`/`owner` (RequireRole layer).
 
 use std::sync::Arc;
@@ -476,8 +476,7 @@ pub async fn bulk_price(
     Ok(Json(serde_json::json!({ "repriced": n })))
 }
 
-/// Reprice from `supplier_price_list`. That table arrives in Fase 5
-/// (purchasing); endpoint shape is reserved now, returns 501.
+/// Reprice from `supplier_price_list`. That table is not implemented; endpoint shape is reserved now, returns 501.
 #[utoipa::path(post, path = "/api/v1/products/update-prices", tag = "Catalog",
     responses(
         (status = 501, description = "No implementado todavía", body = crate::error::ErrorEnvelope),
@@ -487,7 +486,7 @@ pub async fn bulk_price(
     security(("bearer_jwt" = [])))]
 pub async fn update_prices() -> ApiError {
     ApiError::not_implemented().with_details(serde_json::json!({
-        "reason": "supplier_price_list llega en Fase 5 (compras)"
+        "reason": "supplier_price_list todavía no está implementado"
     }))
 }
 

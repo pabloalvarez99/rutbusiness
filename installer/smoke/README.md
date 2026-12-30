@@ -1,92 +1,42 @@
-# installer/smoke — clean-VM MSI smoke test (zero-cost)
+# Prueba del MSI en una máquina limpia
 
-Verify the pharma-server MSI installs, runs the service, serves `/health/ready` 200, and
-uninstalls cleanly — on a **clean** Windows VM. This is the regla #9 prerequisite #2
-("smoke install VM verde") before automatic deploy to the public mirror.
+Comprueba que el MSI instala, el servicio corre, `/health/ready` responde 200 y la
+desinstalación lo quita. Usa una máquina virtual Hyper-V que vuelve a un estado
+limpio en cada corrida.
 
-**Plan**: zero-cost-launch-plan.md §3.
-
-## Why this matters
-
-A dev machine is dirty (Rust toolchain, leftover services, `./data/surreal`). It can't
-prove the MSI works for a real pharmacy on fresh Windows. A reverted VM snapshot gives a
-clean room every run.
-
-## Cost: $0
-
-| Component | Source | Cost |
+| Archivo | Dónde corre | Qué hace |
 |---|---|---|
-| Hypervisor | Hyper-V (ships with Win11 Pro) | $0 |
-| Guest OS | Windows 11 Dev VM ISO, https://aka.ms/windev (90-day, re-image free) | $0 |
-| Orchestration | the scripts here | $0 |
+| `setup-vm.ps1` | anfitrión | crea la VM y guarda el snapshot `baseline` |
+| `run-smoke.ps1` | anfitrión | vuelve a `baseline`, copia el MSI y corre la prueba |
+| `smoke-install.ps1` | VM | instala, revisa y desinstala |
 
-## Files
-
-| File | Runs on | Purpose |
-|---|---|---|
-| `setup-vm.ps1` | HOST | One-time: create VM from ISO, snapshot clean `baseline` |
-| `run-smoke.ps1` | HOST | Per release: revert to baseline, copy MSI in, run smoke, report |
-| `smoke-install.ps1` | GUEST (VM) | The actual test: install → service Running → health 200 → uninstall → gone |
-
-## One-time setup
+## Preparar, una vez
 
 ```powershell
-# 0. Enable Hyper-V (reboot after). Verify CPU virtualization is on in BIOS.
-Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V -All
-
-# 1. Download the free Win11 Dev ISO from https://aka.ms/windev
-
-# 2. Create the VM (elevated).
-pwsh installer/smoke/setup-vm.ps1 -VmName PharmaSmoke -IsoPath C:\iso\Win11Dev.iso
-
-# 3. Boot + connect, complete OOBE (offline account fine).
+Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V -All   # y reiniciar
+pwsh installer/smoke/setup-vm.ps1 -VmName PharmaSmoke -IsoPath C:\iso\windows.iso
 Start-VM -Name PharmaSmoke
 vmconnect.exe localhost PharmaSmoke
+```
 
-# 4. INSIDE the VM: enable remoting so the host can drive it.
-Enable-PSRemoting -Force
+Dentro de la VM, completa la instalación de Windows, ejecuta
+`Enable-PSRemoting -Force`, actualiza y apaga. Luego:
 
-# 5. Run Windows Update + reboot inside the VM (so baseline is patched), shut down.
-
-# 6. Snapshot the clean baseline.
+```powershell
 pwsh installer/smoke/setup-vm.ps1 -VmName PharmaSmoke -SnapshotOnly
 ```
 
-## Per-release smoke
+## Por versión
 
 ```powershell
-# Build + sign the MSI first (installer/sign/sign-msi.ps1), then:
-pwsh installer/smoke/run-smoke.ps1 -VmName PharmaSmoke -MsiPath target\wix\pharma-server-0.1.25-x86_64.msi
-# Prompts for VM admin credentials. Exit 0 = green.
+pwsh installer/smoke/run-smoke.ps1 -VmName PharmaSmoke -MsiPath target\wix\pharma-server-<version>-x86_64.msi
 ```
 
-`run-smoke.ps1` reverts to baseline before and after, so every run is clean and the VM is
-left pristine.
+Pide las credenciales de administrador de la VM. Sale con 0 si todo pasó: la
+instalación termina bien, el servicio `PharmaServer` queda corriendo en menos de
+60 segundos, `/health/ready` responde 200 y, tras desinstalar, el servicio ya no
+existe. El log de instalación queda en `%TEMP%\pharma-smoke-install.log` dentro de
+la VM.
 
-## What the smoke verifies
-
-1. `msiexec /i ... /qn` exits 0 (verbose log at `%TEMP%\pharma-smoke-install.log` in VM).
-2. Windows service `PharmaServer` reaches **Running** within 60s.
-3. `GET http://localhost:8080/health/ready` returns **200** (means migrations ran + DB
-   reachable — see `crates/api/src/health.rs`).
-4. `msiexec /x ... /qn` exits 0.
-5. Service `PharmaServer` no longer exists.
-
-Any failure → non-zero exit → fail the release (do not deploy).
-
-## Gotchas
-
-- The MSI build itself needs `-ext WixFirewallExtension` (CLAUDE.md regla #6 / memory
-  gotcha). This smoke tests an already-built MSI — it does not build it.
-- VM needs WinRM enabled inside (`Enable-PSRemoting -Force`) for `run-smoke.ps1` to drive
-  it via `New-PSSession -VMName`.
-- If using an internal-only VM switch, host→guest PowerShell Direct (`-VMName`) still works
-  (it doesn't need network); the health check runs *inside* the VM against localhost, so
-  no host→guest networking is required.
-- Win11 Dev VM expires after 90 days — re-download + re-baseline. Cheap, just time.
-
-## CI (later, when MRR justifies)
-
-A self-hosted Windows runner with nested virtualization can run `run-smoke.ps1` on every
-release PR. Until then, run it manually before each `release-publisher.yml` dispatch. See
-zero-cost-launch-plan.md §3.3.
+Para una prueba rápida sin Hyper-V está [`../sandbox/smoke.wsb`](../sandbox/smoke.wsb)
+(Windows Sandbox); hay que ajustar sus rutas a tu copia del repo.

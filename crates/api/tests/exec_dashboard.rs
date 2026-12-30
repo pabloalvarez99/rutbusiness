@@ -280,11 +280,10 @@ async fn seeded_products_inventory_counts_correct() {
 
 /// Free ve exactamente el mismo margen que Pro.
 ///
-/// Hasta el 2026-08-17 este campo llegaba en `null` para un negocio Free y este
-/// test fijaba ese `null`. Los reportes sobre los datos del propio negocio
-/// pasaron a estar incluidos en Free, así que las cifras que se afirman acá son
-/// las mismas de `pro_tier_margen_hoy_populated`: si algún día vuelven a
-/// diferir, es que se volvió a cobrar el margen.
+/// Los reportes sobre los datos del propio negocio están incluidos en Free, así
+/// que las cifras que se afirman acá son las mismas de
+/// `pro_tier_margen_hoy_populated`: si algún día difieren, es que se volvió a
+/// cobrar el margen.
 #[tokio::test]
 async fn free_tier_margen_hoy_is_populated() {
     let h = spawn(License::free_default(Uuid::nil())).await;

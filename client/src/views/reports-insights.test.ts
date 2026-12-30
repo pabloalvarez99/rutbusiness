@@ -23,7 +23,6 @@ import {
   computePeakDay,
   salesDeltaInsight,
   marginDeltaInsight,
-  marginGatedInsight,
   expiredInsight,
   nearExpiryInsight,
   stalledInsight,
@@ -228,12 +227,6 @@ describe("tarjetas de exposición — copy accionable y omisión", () => {
     expect(c.tone).toBe("good");
     expect(c.title).toContain("Coca-Cola 1.5L");
   });
-
-  it("marginGatedInsight: tono pro (upsell), sin dead-end", () => {
-    const c = marginGatedInsight();
-    expect(c.tone).toBe("pro");
-    expect(c.action.length).toBeGreaterThan(0);
-  });
 });
 
 // --------------------------------------------------------------------------
@@ -256,15 +249,15 @@ describe("buildInsights — orquestación + ranking de urgencia", () => {
     { rank: 1, product_id: "p2", product_name: "Ibupro", qty_sold: 30, revenue: "60000", revenue_pct: "50.0", abc_class: "A" },
   ];
 
-  it("Free (márgenes gated): vencido primero, upsell incluido, orden por urgencia", () => {
+  it("sin márgenes: vencido primero, orden por urgencia", () => {
     const cards = buildInsights({
-      sales, margins: null, marginsGated: true, nearExpiry, rotation, top, prices, today: TODAY,
+      sales, margins: null, nearExpiry, rotation, top, prices, today: TODAY,
     });
     const ids = cards.map((c) => c.id);
     expect(ids[0]).toBe("expired"); // dinero perdido primero
     expect(ids).toContain("near-expiry");
     expect(ids).toContain("sales-delta");
-    expect(ids).toContain("margin-gated"); // Free ve upsell
+    expect(ids).not.toContain("margin-delta");
     expect(ids).toContain("stalled");
     expect(ids).toContain("top-seller");
     // ranking: vencido < por-vencer < ventas < margen < parado < estrella
@@ -272,21 +265,20 @@ describe("buildInsights — orquestación + ranking de urgencia", () => {
     expect(ids.indexOf("near-expiry")).toBeLessThan(ids.indexOf("sales-delta"));
   });
 
-  it("Pro (márgenes con dato): aparece margin-delta, no el upsell", () => {
+  it("con márgenes: aparece margin-delta", () => {
     const margins: DailyMarginRow[] = [
       { date: YESTERDAY, revenue: "80000", cost: "44000", margin: "36000", margin_pct: "45.0", items_without_cost: 0 },
       { date: TODAY, revenue: "73600", cost: "47000", margin: "26600", margin_pct: "36.1", items_without_cost: 0 },
     ];
     const ids = buildInsights({
-      sales, margins, marginsGated: false, nearExpiry, rotation, top, prices, today: TODAY,
+      sales, margins, nearExpiry, rotation, top, prices, today: TODAY,
     }).map((c) => c.id);
     expect(ids).toContain("margin-delta");
-    expect(ids).not.toContain("margin-gated");
   });
 
   it("minimarket sin datos → strip vacío (el view muestra placeholder calmo)", () => {
     const cards = buildInsights({
-      sales: [], margins: null, marginsGated: false, nearExpiry: [], rotation: [], top: [], prices: new Map(), today: TODAY,
+      sales: [], margins: null, nearExpiry: [], rotation: [], top: [], prices: new Map(), today: TODAY,
     });
     expect(cards).toEqual([]);
   });
@@ -444,9 +436,9 @@ describe("buildInsights — integra reposición/tendencia/día pico", () => {
     { date: "2026-06-15", revenue: "100000", cost: "70000", margin: "30000", margin_pct: "30.0", items_without_cost: 0 },
   ];
 
-  it("Pro: incluye reorder, margin-trend y peak-day, manteniendo el orden", () => {
+  it("con márgenes: incluye reorder, margin-trend y peak-day, manteniendo el orden", () => {
     const cards = buildInsights({
-      sales, margins, marginsGated: false, nearExpiry: [], rotation, top: [], prices, today: "2026-06-20",
+      sales, margins, nearExpiry: [], rotation, top: [], prices, today: "2026-06-20",
     });
     const ids = cards.map((c) => c.id);
     expect(ids).toContain("reorder");
@@ -457,12 +449,12 @@ describe("buildInsights — integra reposición/tendencia/día pico", () => {
     expect(ids.indexOf("margin-delta")).toBeLessThan(ids.indexOf("margin-trend"));
   });
 
-  it("Free (margins gated): NO aparece la tendencia mensual (dato Pro)", () => {
+  it("sin márgenes: no aparece la tendencia mensual", () => {
     const ids = buildInsights({
-      sales, margins: null, marginsGated: true, nearExpiry: [], rotation, top: [], prices, today: "2026-06-20",
+      sales, margins: null, nearExpiry: [], rotation, top: [], prices, today: "2026-06-20",
     }).map((c) => c.id);
     expect(ids).not.toContain("margin-trend");
-    expect(ids).toContain("reorder"); // reposición es core (Free)
-    expect(ids).toContain("peak-day"); // día pico es core (Free)
+    expect(ids).toContain("reorder"); // la reposición no depende de márgenes
+    expect(ids).toContain("peak-day"); // el día pico tampoco
   });
 });

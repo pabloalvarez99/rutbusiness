@@ -372,8 +372,7 @@ async fn apply_barcode_patch(
     Ok(())
 }
 
-/// Manual adjustment from `POST /products/{id}/stock`. Fase 3 retrofit:
-/// emits a `stock_movement` (`reason = "manual_adjust"`, `admin = JWT sub`)
+/// Manual adjustment from `POST /products/{id}/stock`. Emits a `stock_movement` (`reason = "manual_adjust"`, `admin = JWT sub`)
 /// via [`crate::inventory::service::add_movement`] in the same SurrealQL tx
 /// that updates `product.stock`. `admin` is the JWT `sub` (record id) when
 /// available; `None` is accepted for callers without a user context.
@@ -690,7 +689,7 @@ pub async fn enrich_product_dto(
     Ok(p)
 }
 
-// --- public storefront (Free Web PR1, ADR-0020) ----------------------------
+// --- public storefront (ADR-0012) ----------------------------
 // Unauthenticated read path. Every entry point resolves the tenant through
 // `resolve_published_tenant` — `web.published != "true"` means uniform
 // NotFound (404 darkness: probes cannot tell "unknown slug" from "not

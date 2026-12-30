@@ -65,7 +65,7 @@ export interface PosSaleResult {
 /** POST /api/v1/pos/sale (Bearer + fresh Idempotency-Key minted in Rust).
  *  `customer` is an optional record id — when present the server links the sale
  *  and awards loyalty points. `branch` es la sucursal activa: el stock se
- *  descuenta de ESE local (V2); ausente = el server usa la sucursal de la caja
+ *  descuenta de ESE local; ausente = el server usa la sucursal de la caja
  *  abierta y, si no hay, la casa matriz. Rejects with a `"CODE|message"` string
  *  — use {@link parseSaleError}. */
 export async function posSale(
@@ -169,8 +169,8 @@ export interface RefundResult {
  *  (`venta` | `cancelacion` | `garantia` | `error`); defaults to `venta` (a
  *  normal return against a sale). It is NOT the total/parcial scope — that is a
  *  presentational distinction, never persisted on this field. Sending an invalid
- *  tipo (e.g. `total`/`parcial`) made the server reject every return with a 500
- *  (BUG-paul-001). Rejects with a Spanish string (e.g. over-refund / 403). */
+ *  tipo (e.g. `total`/`parcial`) made the server reject every return with a 500.
+ * Rejects with a Spanish string (e.g. over-refund / 403). */
 export async function createRefund(
   serverUrl: string,
   motivo: string,

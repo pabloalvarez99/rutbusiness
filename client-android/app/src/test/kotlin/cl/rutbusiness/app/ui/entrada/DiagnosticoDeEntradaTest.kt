@@ -11,7 +11,7 @@ import org.junit.Test
 /**
  * Las cuatro fallas de conexión, una por una.
  *
- * El encargo del founder es literal: cuatro problemas distintos con cuatro
+ * Son cuatro problemas distintos con cuatro
  * soluciones distintas, porque "error de conexión" a secas no le sirve a nadie.
  * Esta prueba es lo que impide que en un refactor dos de esos cuatro terminen
  * compartiendo mensaje otra vez.
@@ -76,7 +76,7 @@ class DiagnosticoDeEntradaTest {
         assertEquals("Ese correo o esa clave no calzan", falla.titulo)
         assertFalse(falla.titulo.contains("sistema", ignoreCase = true))
         // La dueña ya sabe que la dirección está bien: mandarla a revisar el
-        // wifi acá sería el error que este encargo vino a arreglar.
+        // wifi acá sería el error que se quiere evitar.
         assertFalse(falla.queHacer.contains("wifi"))
         assertTrue(falla.queHacer.contains("nombre corto"))
         assertTrue(falla.queHacer.contains("correo"))
@@ -152,7 +152,7 @@ class DiagnosticoDeEntradaTest {
     /**
      * Cero jerga.
      *
-     * La lista es la del encargo más lo que se coló en la versión anterior de
+     * La lista es la base más lo que se coló en la versión anterior de
      * esta pantalla. "Servidor" está adentro a propósito: la palabra se enseña
      * una vez en el primer uso y no se repite en un mensaje de error.
      */

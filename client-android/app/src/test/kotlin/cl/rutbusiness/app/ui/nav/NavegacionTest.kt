@@ -287,7 +287,7 @@ class NavegacionTest {
     }
 
     /**
-     * Decisión de producto para el caso completo del encargo: el catálogo se
+     * Decisión de producto para el caso completo: el catálogo se
      * cierra, no se pausa. Se abre **desde** Vender para cargar algo que
      * falta -"esto no lo tengo cargado", ver `LocalAbrirCatalogo`- y se
      * vuelve a cobrar; no es un lugar donde uno se queda. Tocar otra pestaña

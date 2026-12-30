@@ -6,7 +6,7 @@
 //!
 //! Replaces the historical `unwrap`/`expect` calls in `canonical`, `card`,
 //! `envelope`, and `identity` that could blow up the federation hot path on
-//! malformed wire input (Fase 11 audit, branch `feat/quality-agent-unwrap-fix`).
+//! malformed wire input.
 
 use thiserror::Error;
 

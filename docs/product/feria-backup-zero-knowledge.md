@@ -1,15 +1,12 @@
 # Copia cifrada del teléfono (feria)
 
-Puesto al día el 2026-12-22, leyendo el código de `main`.
-
 **Estado en una línea:** cifrar, subir, bajar y abrir la copia está escrito; el
 depósito donde se guarda viene apagado, así que hoy ningún servidor con la
 configuración de fábrica guarda copias.
 
-Decisiones: [ADR-0022](../adr/0022-feria-agent-first-identity-backup.md) (la llave
-la tiene la persona), [ADR-0023](../adr/0023-respaldo-real-bucket-r2.md) (cuotas y
-rescate) y [ADR-0024](../adr/0024-nube-solo-con-numero.md) (dónde se guarda). Qué lleva la
-copia por dentro:
+Decisiones, en [`docs/adr`](../adr/README.md): ADR-0022 (la llave la tiene la persona),
+ADR-0023 (cuotas y rescate) y ADR-0024 (dónde se guarda). Qué lleva la copia por
+dentro:
 [formato de la copia](./feria-backup-formato.md).
 
 ## Qué vuelve y con qué
@@ -110,9 +107,7 @@ Los sobres medidos pesan mucho menos: 108 KB con la cola llena de 200 ventas.
 ## Flujo restore
 
 **Con la cuenta.** La persona entra en el otro teléfono y la app lee del servidor
-los fiados, los productos y los totales de venta. No necesita la tarjeta. La lista
-de ventas una por una no está en la app de `main`; existe solo en la rama
-`feat/nube-feria`.
+los fiados, los productos y los totales de venta. No necesita la tarjeta.
 
 **Con la tarjeta, sin sesión.** Desde la pantalla de rescate escribe el nombre del
 negocio y las 12 palabras o los 5 bloques. El teléfono calcula una prueba y la
@@ -176,7 +171,7 @@ identificador de cliente configurado.
 - `RECOVERY_BLOCK_COUNT` en `crates/domain/src/user_backup.rs` todavía dice 8. Lo
   usan solo sus pruebas; el valor correcto es 5.
 - La app todavía nombra, en un mensaje de «Traer de la nube», una variable de
-  laboratorio que ningún código lee (`ContenedorDeDestinos.kt`).
+  entorno que ningún código lee (`ContenedorDeDestinos.kt`).
 - Argon2id sigue como objetivo. Hoy la llave se saca con PBKDF2.
 
 ## Dónde está el código
@@ -201,7 +196,7 @@ datos completos del servidor y la maneja quien lo administra.
 
 ## No hacer
 
-- Guardar la tarjeta en el servidor, en registros o en notas del equipo.
+- Guardar la tarjeta en el servidor o en registros.
 - Ofrecer «recuperar la clave».
 - Subir la copia sin cifrar para cifrarla en el servidor.
 - Decir que la copia quedó guardada cuando el servidor contestó `accepted: false`.

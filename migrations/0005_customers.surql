@@ -1,5 +1,5 @@
--- pharma-server 0005: customers + loyalty + prescriptions + pharmacist shifts
--- (Fase 7 subset · erp-parity). Multi-tenant, SCHEMAFULL, append-only.
+-- pharma-server 0005: customers + loyalty + prescriptions + pharmacist shifts.
+-- Multi-tenant, SCHEMAFULL, append-only.
 --
 -- Notes:
 -- * `customer.rut` uniqueness per tenant is enforced at application layer
@@ -8,8 +8,8 @@
 -- * `prescription` is INMUTABLE at application level (Ley 20.000): only CREATE
 --   and SELECT are exposed by the API; the schema permits UPDATE so that
 --   future controlled corrections require an explicit migration + audit hook.
--- * `loyalty_transaction` is append-only at application level. Writes land in
---   Fase 4 (sales) — Fase-7 subset only reads.
+-- * `loyalty_transaction` is append-only at application level.
+--   Sales write it; the customers API only reads.
 
 -- ---------------------------------------------------------------------------
 -- customer
@@ -28,7 +28,7 @@ DEFINE INDEX customer_tenant_rut  ON customer FIELDS tenant, rut;
 DEFINE INDEX customer_tenant_name ON customer FIELDS tenant, name;
 
 -- ---------------------------------------------------------------------------
--- loyalty_transaction (append-only at app layer; sales Fase 4 will write)
+-- loyalty_transaction (append-only at app layer; written by sales)
 -- ---------------------------------------------------------------------------
 DEFINE TABLE loyalty_transaction SCHEMAFULL;
 DEFINE FIELD tenant     ON loyalty_transaction TYPE record<tenant>;

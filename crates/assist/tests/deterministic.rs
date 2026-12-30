@@ -461,7 +461,7 @@ async fn por_vencer_semana_uses_seven_day_window() {
 
 #[tokio::test]
 async fn contract_shape_is_stable() {
-    // ye builds the UI against {intent, text, data?}. Lock that shape.
+    // The UI is built against {intent, text, data?}. Lock that shape.
     let (db, tenant, user) = setup().await;
     seed_sales(&db, &tenant, &user).await;
     let a = ask(&db, &tenant, "ventas hoy").await;

@@ -25,7 +25,7 @@ pub struct AgentCard {
     pub did: String,
     pub name: String,
     pub kind: AgentKind,
-    /// ISO-3166 region hint (e.g. "CL-CO" for Coquimbo).
+    /// ISO-3166 region hint (e.g. "CL-RM" for the Santiago region).
     pub region: String,
     /// Reachable base URL for direct HTTP push (may be LAN-only or empty if
     /// the node is relay-only).
@@ -99,7 +99,7 @@ mod tests {
         let id = Identity::generate();
         let card = AgentCard::new(
             &id,
-            "Farmacia Coquimbo",
+            "Farmacia Providencia",
             AgentKind::Pharmacy,
             "CL-CO",
             "http://192.168.1.10:8080",

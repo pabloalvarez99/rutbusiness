@@ -1,4 +1,4 @@
-//! Cuenta corriente / fiado (V1) — el retail chico chileno fía al cliente
+//! Cuenta corriente / fiado — el retail chico chileno fía al cliente
 //! habitual. Ledger APPEND-ONLY inmutable (`customer_ledger`, migración 0039):
 //! cada `cargo` (venta fiada) y cada `abono` (pago) es una fila; el saldo se
 //! calcula sumando, nunca se muta un total.

@@ -4,7 +4,7 @@ La señal se corta justo después de cobrar. El teléfono no sabe si la venta qu
 
 La tabla del cliente está también en datos, en [`repeticion-casos.json`](./repeticion-casos.json). Hoy lo lee la prueba del servidor; las de Android, web y escritorio tienen que leer el mismo.
 
-**Esto es el acuerdo, no lo que hay hoy.** Al 23-12-2026 ningún servidor lo cumple completo: `GET /` todavía no trae `idempotent_operations`, y solo la venta lee la clave, por 24 horas. Con ese servidor, reenviar una venta puede anotarla dos veces si los dos envíos llegan juntos, si el primero se cortó a la mitad o si pasaron más de 24 horas. Lo que falta está en `crates/api/tests/integration_repeticion.rs`, marcado con `#[ignore]` y su motivo.
+**Esto es el acuerdo, no lo que hay hoy.** Ningún servidor lo cumple completo todavía: `GET /` todavía no trae `idempotent_operations`, y solo la venta lee la clave, por 24 horas. Con ese servidor, reenviar una venta puede anotarla dos veces si los dos envíos llegan juntos, si el primero se cortó a la mitad o si pasaron más de 24 horas. Lo que falta está en `crates/api/tests/integration_repeticion.rs`, marcado con `#[ignore]` y su motivo.
 
 ## Qué cubre
 
@@ -64,7 +64,7 @@ Con cola, el cliente no cambia el pedido de una clave, salvo la persona al conte
 ## Qué garantiza el servidor
 
 - Con clave, busca lo ya grabado antes de revisar stock, caja o deuda.
-- Buscar y grabar van dentro de un candado por negocio. La base sola no alcanza: medido el 23-12-2026 con la máquina cargada, aceptó dos altas a la vez con la misma clave única en 2 de 200 rondas (`crates/db/tests/transacciones.rs`).
+- Buscar y grabar van dentro de un candado por negocio. La base sola no alcanza: medido con la máquina cargada, aceptó dos altas a la vez con la misma clave única en 2 de 200 rondas (`crates/db/tests/transacciones.rs`).
 - El formato de un pedido solo se amplía. En la respuesta de la venta, `order.id`, `order.status`, `order.payment_method` y `order.total` no cambian de nombre ni de tipo.
 - Un pedido que siempre va a fallar contesta con un código de rechazo, nunca con 5xx. Uno que no se puede leer contesta `INVALID_INPUT`.
 - `INSUFFICIENT_STOCK` y `NOT_FOUND` de una línea de venta dicen qué producto fue en `details.products` (`id` y, si es del negocio, `name`).

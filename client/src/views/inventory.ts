@@ -1216,7 +1216,7 @@ async function openProductDetail(
         // Noon-UTC anchor: a midnight anchor renders one day early in CL's TZ
         // (es-CL `toLocaleDateString`) — a real expiry-date slip. `date` is
         // validated non-empty just above, so the helper never returns undefined.
-        // El lote nace donde está parado el operador (V2.1): si el negocio
+        // El lote nace donde está parado el operador: si el negocio
         // tiene un solo local, `sucursalActiva()` es casa matriz y el server lo
         // deja en el mismo bucket de siempre.
         await createBatch(serverUrl, id, code, toRfc3339Noon(date)!, {
@@ -1258,7 +1258,7 @@ function loteRow(b: Batch, local: string | null): string {
   `;
 }
 
-// --- sucursales (V2.1) ------------------------------------------------------
+// --- sucursales ------------------------------------------------------
 
 /** Sucursales del negocio, o `[]` si el server es viejo / la llamada falla.
  *  Nunca revienta la vista: sin locales el inventario se ve igual que antes. */
@@ -1320,7 +1320,7 @@ function renderVencimientos(
         // El empty-state nombra el local: decir "no hay nada" cuando sí hay en
         // el otro local sería mentirle al operador.
         const donde = local === "" ? "" : ` en ${nombreLocal(local === CASA_MATRIZ ? null : local, nombres)}`;
-        tableHost.innerHTML = `<p class="empty">Sin lotes próximos a vencer en ${days} días${donde}. 👍</p>`;
+        tableHost.innerHTML = `<p class="empty">Sin lotes próximos a vencer en ${days} días${donde}.</p>`;
         return;
       }
       // FEFO surface order: the operator must see the most urgent lote first
@@ -1452,7 +1452,7 @@ function renderReposicion(
       const products = await listProducts(serverUrl, undefined, REORDER_SCAN);
       const work = reorderList(products);
       if (work.length === 0) {
-        tableHost.innerHTML = `<p class="empty">Todo el catálogo está sobre el mínimo. Nada por reponer. 👍</p>`;
+        tableHost.innerHTML = `<p class="empty">Todo el catálogo está sobre el mínimo. Nada por reponer.</p>`;
         return;
       }
       const { rows, total, truncated } = capRows(work);
@@ -1623,6 +1623,10 @@ function invStyles(): string {
   return `<style id="inv-styles">
     .view-inventory .inv-head-actions { display: flex; align-items: center; gap: 12px; }
     .view-inventory .inv-new-btn { white-space: nowrap; }
+    @media screen and (max-width: 920px) {
+      .view-inventory .inv-head-actions { flex-wrap: wrap; width: 100%; }
+      .view-inventory #inv-search-wrap { flex: 1 0 100%; }
+    }
     .view-inventory .inv-export-wrap { position: relative; }
     .view-inventory .inv-export-btn { white-space: nowrap; }
     .view-inventory .inv-export-menu {
@@ -1653,7 +1657,7 @@ function invStyles(): string {
       appearance: none; background: var(--bg-2); border: 1px solid var(--line); color: var(--muted-strong);
       border-radius: var(--radius-pill); padding: 6px 14px; font: inherit; font-size: 0.85rem; cursor: pointer;
     }
-    .view-inventory .inv-chip[aria-pressed="true"] { background: var(--accent-2); border-color: var(--accent); color: var(--text); }
+    .view-inventory .inv-chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
     .view-inventory select {
       width: 100%; background: var(--bg-2); border: 1px solid var(--line); color: var(--text);
       border-radius: var(--radius-field); padding: 10px 12px; font: inherit;

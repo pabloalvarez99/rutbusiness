@@ -414,7 +414,7 @@ class CobrarViewModel(
 
                 is Resultado.Falla -> {
                     // Si lo que falló fue la red y hay catálogo guardado, se
-                    // muestra ése en vez de una pantalla de error: el encargo
+                    // muestra ése en vez de una pantalla de error: el objetivo
                     // es que la dueña pueda seguir mirando lo que ya cargó.
                     val local = filtrarLocal(texto)
                     if (r.error is AppError.ServidorNoResponde && local.isNotEmpty()) {
@@ -770,7 +770,7 @@ class CobrarViewModel(
         val nombre = nombreNuevo.trim()
         val precio = precioNuevo.trim()
         errorAlCrear = when {
-            nombre.isEmpty() -> "Ponle un nombre: es lo que va a salir en la boleta."
+            nombre.isEmpty() -> "Ponle un nombre: es lo que va a salir en el comprobante."
             precio.isEmpty() -> "Falta el precio."
             else -> null
         }
@@ -954,8 +954,8 @@ class CobrarViewModel(
 
             when (val venta = repo.vender(solicitud, clave)) {
                 is Resultado.Falla -> {
-                    // La red se cortó justo al confirmar: el caso que este
-                    // encargo existe para arreglar. La venta **no** se pierde
+                    // La red se cortó justo al confirmar: el caso que esto
+                    // existe para arreglar. La venta **no** se pierde
                     // ni queda esperando que alguien toque "Reintentar" — entra
                     // a la cola con la misma clave de idempotencia y sale sola.
                     // Si el server llegó a grabarla antes de que se cortara, el

@@ -17,7 +17,7 @@
 
     The client is distributed via the SAME mirror as the server
     (pabloalvarez99/rutbusiness-releases) under tag `client-v<ver>`, signed with
-    the pilot self-signed cert (ADR-0008). See installer/client/README.md.
+    the pilot self-signed cert. See installer/client/README.md.
 
     `client/src-tauri` is EXCLUDED from the cargo workspace (own [workspace]), so
     workspace CI never builds it — this script +

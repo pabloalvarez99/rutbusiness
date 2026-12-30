@@ -1,5 +1,5 @@
 -- pharma-server 0040: datos de la FACTURA del proveedor sobre la orden de compra
--- (V3 — libro de compras + resumen IVA/F29).
+-- (libro de compras + resumen IVA/F29).
 --
 -- El ERP ya tenía libro de VENTAS (DTE) pero no de COMPRAS: el dueño no podía
 -- sacar su IVA crédito. Al recepcionar mercadería el operador tiene la factura

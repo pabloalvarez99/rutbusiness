@@ -1,6 +1,6 @@
 //! Criterion harness for the POS hot path — `POST /api/v1/pos/sale`.
 //!
-//! Background: per `CLAUDE.md` § "Performance budget" the POS endpoints must
+//! Background: the POS endpoints must
 //! stay <50ms p99 on the minimum target hardware (i3 + SSD + 8GB). This bench
 //! exercises the full HTTP stack the same way our integration tests do —
 //! `tower::ServiceExt::oneshot` against `api::build_router` — so we measure

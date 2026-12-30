@@ -1,7 +1,6 @@
 //! XML serializer for SII DTE schema (xsd 1.0).
 //!
-//! Boleta 39 (subtask 9.1.a) + factura 33, notas 56/61 y guía 52
-//! (subtask 9.1.f).
+//! Boleta 39 + factura 33, notas 56/61 y guía 52.
 
 pub mod boleta;
 pub mod factura;

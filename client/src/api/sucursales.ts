@@ -1,7 +1,7 @@
 // Sucursales + stock por sucursal + transferencias
 // (client/src-tauri/src/commands/sucursales.rs).
 //
-// Multi-sucursal OPERATIVO (V2): el stock deja de ser un número global y pasa a
+// Multi-sucursal OPERATIVO: el stock deja de ser un número global y pasa a
 // vivir POR local. `branch === null` = casa matriz (el negocio de un solo local
 // vive siempre ahí y no ve ninguna diferencia).
 import { invoke } from "@tauri-apps/api/core";

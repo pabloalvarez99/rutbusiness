@@ -4,10 +4,7 @@
 # Copy to `config/local.toml` (NEVER commit) and edit. Loader precedence:
 #   config/default.toml  ->  config/local.toml  ->  env PHARMA__*  (separator __)
 #
-# Source of truth: crates/core/src/config.rs on branch feature/erp-parity
-# (v0.1.24). Fields tagged `[post-0.1.25]` come from second-wave PRs not yet
-# merged here (feat/api-public-orders-web, feat/api-stock-webhook); they are
-# IGNORED by the current binary — uncomment only after the PR is merged.
+# Source of truth: crates/core/src/config.rs.
 #
 # Secrets (jwt.secret, public_orders.hmac_secret, stock_webhook.hmac_secret,
 # metrics.token) MUST be injected via env in production. Never paste a real
@@ -100,12 +97,11 @@ retention_days = 30
 
 
 # ============================================================================
-# Second-wave PRs (NOT YET on feature/erp-parity) — keep commented until merge
+# Optional sections
 # ============================================================================
 
 # ----------------------------------------------------------------------------
 # [rate_limit] — RateLimitConfig
-# [post-0.1.25 — feat/api-public-orders-web]
 # Token-bucket per-tenant + per-IP (governor crate).
 # ----------------------------------------------------------------------------
 # [rate_limit]
@@ -128,7 +124,6 @@ retention_days = 30
 
 # ----------------------------------------------------------------------------
 # [public_catalog] — PublicCatalogConfig
-# [post-0.1.25 — feat/api-public-orders-web]
 # Opt-in public read-only catalog (ADR-0005). enabled=false => 404.
 # ----------------------------------------------------------------------------
 # [public_catalog]
@@ -143,8 +138,7 @@ retention_days = 30
 
 # ----------------------------------------------------------------------------
 # [public_orders] — PublicOrdersConfig
-# [post-0.1.25 — feat/api-public-orders-web]
-# HMAC-signed POST /api/v1/public/orders/web (ADR-0012 pattern 2).
+# HMAC-signed POST /api/v1/public/orders/web (ADR-0012).
 # Disabled OR empty hmac_secret => 404.
 # ----------------------------------------------------------------------------
 # [public_orders]
@@ -159,8 +153,7 @@ retention_days = 30
 
 # ----------------------------------------------------------------------------
 # [stock_webhook] — StockWebhookConfig
-# [post-0.1.25 — feat/api-stock-webhook]
-# ERP→web stock-change push (ADR-0013 patrón B). enabled=false OR empty
+# ERP→web stock-change push (ADR-0013). enabled=false OR empty
 # target_url OR empty hmac_secret => no-op.
 # ----------------------------------------------------------------------------
 # [stock_webhook]

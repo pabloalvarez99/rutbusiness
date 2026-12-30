@@ -10,41 +10,32 @@ import androidx.compose.runtime.setValue
 
 /**
  * Todo lo que se abre desde "Tu día": el resumen y todo lo que cuelga de él,
- * incluidas las pantallas que antes vivían en el `SeccionDelMenu` propio de
- * `MenuDelPuestoScreen.kt`.
+ * incluidas las pantallas del menú del puesto.
  *
- * Antes había dos `enum` anidados con un `when` cada uno (`RutinaDelDia` en
- * este archivo, `SeccionDelMenu` adentro de `MenuDelPuestoScreen.kt`), sin
- * pila. Eso hacía que [Caja] fuera alcanzable desde dos padres distintos con
- * semánticas de "volver" distintas según por dónde se entraba. Con una sola
- * lista de [Pantalla] hay un solo dueño de la navegación: da lo mismo si
+ * Con dos `enum` anidados y un `when` cada uno, sin pila, [Caja] sería
+ * alcanzable desde dos padres con semánticas de "volver" distintas. Con una
+ * sola lista de [Pantalla] hay un solo dueño de la navegación: da lo mismo si
  * [Caja] se empujó desde [Resumen] o desde [Menu], volver siempre saca la
  * última que se empujó.
  *
- * Dónde entra cada pantalla nueva de las olas 29 a 33 (una línea por
- * pantalla, para no tener que releer el encargo cada vez):
- * - Historial de ventas (ola 29): hecho — entrada en el grupo "Lo que usas
- *   seguido" de `ListaDelMenu`, empuja `Pantalla.HistorialVentas`.
- * - Devoluciones (ola 29): entrada nueva en el grupo "todos los días" de
- *   `ListaDelMenu` (pasa en el puesto, no una vez al mes), empuja
- *   `Pantalla.Devoluciones`.
- * - Fiado por persona (ola 30): no es entrada del menú — "quién me debe" ya
- *   tiene camino desde Hoy (ver KDoc de `ListaDelMenu`). Se empuja desde
- *   adentro de [Fiado] con el id de la persona, ej. `Pantalla.FiadoPersona`.
- * - Márgenes (ola 31): entrada nueva en el grupo "una vez al mes" de
- *   `ListaDelMenu`, empuja `Pantalla.Margenes`.
- * - Gastos (ola 30, adelantada de la 32 — sin gastos la ganancia es
- *   ficción): hecho — entrada nueva en el grupo "todos los días" de
- *   `ListaDelMenu` (se anota cada vez que sale plata), empuja
- *   `Pantalla.Gastos`.
- * - Respaldo (ola 33): entrada nueva en el grupo "una vez al mes" de
- *   `ListaDelMenu` — nunca se dice "respaldo" en la etiqueta que ve la
- *   dueña (`CopyMenuTest` lo prohíbe en cualquier rubro), empuja
+ * Dónde entra cada pantalla:
+ * - Historial de ventas: grupo "Lo que usas seguido" de `ListaDelMenu`, empuja
+ *   `Pantalla.HistorialVentas`.
+ * - Devoluciones: grupo "todos los días" de `ListaDelMenu` (pasa en el puesto,
+ *   no una vez al mes), empuja `Pantalla.Devoluciones`.
+ * - Fiado por persona: no es entrada del menú — "quién me debe" ya tiene camino
+ *   desde Hoy (ver KDoc de `ListaDelMenu`). Se empuja desde adentro de [Fiado]
+ *   con el id de la persona, ej. `Pantalla.FiadoPersona`.
+ * - Márgenes: grupo "una vez al mes" de `ListaDelMenu`, empuja
+ *   `Pantalla.Margenes`.
+ * - Gastos (sin gastos la ganancia es ficción): grupo "todos los días" (se
+ *   anota cada vez que sale plata), empuja `Pantalla.Gastos`.
+ * - Respaldo: grupo "una vez al mes" — nunca se dice "respaldo" en la etiqueta
+ *   que ve la dueña (`CopyMenuTest` lo prohíbe en cualquier rubro), empuja
  *   `Pantalla.Respaldo`.
  *
  * Agregar una pantalla nueva a la pila es: un `object` acá, una línea en
- * [todas], y una rama más en el `when` de `TuDiaRoute` o de `ListaDelMenu` —
- * no cirugía sobre dos `enum` a la vez.
+ * [todas], y una rama más en el `when` de `TuDiaRoute` o de `ListaDelMenu`.
  */
 internal sealed class Pantalla(internal val clave: String) {
     internal object Resumen : Pantalla("resumen")
@@ -68,7 +59,7 @@ internal sealed class Pantalla(internal val clave: String) {
 /**
  * Una pila de navegación hecha a mano: `push`/`pop` sobre una `List<Pantalla>`.
  *
- * No es `navigation-compose` — el encargo lo prohíbe explícitamente para no
+ * No es `navigation-compose` — a propósito, para no
  * sumar una dependencia de Gradle nueva — pero resuelve lo mismo que un
  * `NavHost` resolvería acá: cada pantalla tiene un único camino de vuelta,
  * que es el que la trajo, sin que la pantalla necesite saber quién la abrió.

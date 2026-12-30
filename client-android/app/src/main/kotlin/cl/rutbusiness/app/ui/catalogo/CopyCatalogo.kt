@@ -61,8 +61,7 @@ internal data class CopyCatalogo(
     /**
      * Con la lista recién empezada (una o dos cosas), el hueco entre la
      * última tarjeta y el botón de abajo se llena con esto en vez de quedar
-     * en blanco — ver ADR de la ola 27, "espacio vacío enorme incluso con
-     * contenido".
+     * en blanco.
      */
     val sugerenciaPocasCosas: String,
     /** Pie del formulario: con nombre y precio alcanza. */

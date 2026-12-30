@@ -225,7 +225,7 @@ function openModal(
       if (!monto.ok) {
         return fail(monto.ayuda ?? "Ingresa un monto inicial válido (0 o más), por ejemplo 2.000.");
       }
-      // La caja se abre EN la sucursal activa del shell (V2): desde ahí la venta
+      // La caja se abre EN la sucursal activa del shell: desde ahí la venta
       // sabe de qué local descontar sin que el POS mande nada.
       await openCashSession(
         serverUrl,

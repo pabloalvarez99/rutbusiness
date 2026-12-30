@@ -5,6 +5,7 @@
 // raw `admin_setting` key — every control wears a Spanish label. The section
 // catalog, search, save-state machine and validators live DOM-free in
 // ./config-center (unit-tested); this file is the renderer + wiring.
+import { SII_UNAVAILABLE } from "./sii";
 import {
   getSetting,
   setSetting,
@@ -54,7 +55,6 @@ import {
 
 // --- setting keys (technical — never surfaced to the operator) --------------
 const EMISOR_KEY = "dte.emisor";
-const SII_ENV_KEY = "dte.sii_env";
 const FEDERATION_KEY = "federation_enabled";
 const LOYALTY_KEY = "loyalty_points_per_clp";
 const TELEMETRY_KEY = "telemetry_enabled";
@@ -71,8 +71,8 @@ const EMISOR_FIELDS: readonly EmisorField[] = [
   { name: "razon_social", label: "Razón social", placeholder: "Mi Empresa SpA", required: true },
   { name: "giro", label: "Giro", placeholder: "Venta al por menor en comercios especializados", required: true },
   { name: "direccion", label: "Dirección", placeholder: "Av. Principal 123", required: true },
-  { name: "comuna", label: "Comuna", placeholder: "Coquimbo", required: true },
-  { name: "ciudad", label: "Ciudad (opcional)", placeholder: "Coquimbo", required: false },
+  { name: "comuna", label: "Comuna", placeholder: "Providencia", required: true },
+  { name: "ciudad", label: "Ciudad (opcional)", placeholder: "Santiago", required: false },
 ] as const;
 
 // Human labels for license features — the operator reads "Reporte de márgenes",
@@ -82,7 +82,7 @@ const FEATURE_LABELS: Record<string, string> = {
   "reports.margins_daily": "Reporte de márgenes diario",
   "reports.top_products": "Top de productos",
   "reports.stock_rotation": "Rotación de inventario",
-  "dte.sii": "Boleta y factura electrónica (SII)",
+  "dte.sii": "Boleta y factura electrónica",
   "federation.quote": "Federación — cotizaciones B2B",
   "federation.po": "Federación — órdenes de compra B2B",
   "sync.online": "Sincronización en línea",
@@ -293,12 +293,12 @@ export function renderConfiguracion(host: HTMLElement, serverUrl: string): void 
       ${sectionHead("negocio")}
       <div class="cfg-card">
         <h4 class="cfg-card-title">Rubro y nombre</h4>
-        <p class="muted cfg-help">Elige el rubro de tu negocio. Define qué secciones del ERP se muestran: Recetas y el Libro de controlados (Ley 20.000) sólo aparecen en Farmacia. Las boletas y facturas (SII) funcionan en todos los rubros.</p>
+        <p class="muted cfg-help">Elige el rubro de tu negocio. Define qué secciones del ERP se muestran: Recetas y el Libro de controlados (Ley 20.000) sólo aparecen en Farmacia. Las boletas y facturas están en todos los rubros. ${SII_UNAVAILABLE}</p>
         <div id="cfg-vertical">${tableSkeleton(2)}</div>
       </div>
       <div class="cfg-card">
         <h4 class="cfg-card-title">Datos tributarios</h4>
-        <p class="muted cfg-help">Identidad con la que se firman tus documentos ante el SII. Requerido antes de emitir el primer DTE.</p>
+        <p class="muted cfg-help">Identidad con la que se firman tus documentos. Requerido antes de emitir el primer DTE.</p>
         <div id="cfg-emisor">${tableSkeleton(3)}</div>
       </div>
     `;
@@ -306,17 +306,13 @@ export function renderConfiguracion(host: HTMLElement, serverUrl: string): void 
     void loadEmisor();
   }
 
-  // --- Facturación SII: ambiente + folios + certificado ----------------------
+  // --- Facturación SII: folios + certificado ----------------------
   function renderSii(): void {
     panelEl.innerHTML = `
       ${sectionHead("sii")}
       <div class="cfg-card">
-        <h4 class="cfg-card-title">Ambiente del SII</h4>
-        <p class="muted cfg-help">Certificación (sandbox) para pruebas; Producción para documentos con validez tributaria real.</p>
-        <div id="cfg-sii-env">${tableSkeleton(1)}</div>
-      </div>
-      <div class="cfg-card">
         <h4 class="cfg-card-title">Folios disponibles (CAF)</h4>
+        <p class="muted cfg-help">${SII_UNAVAILABLE}</p>
         <p class="muted cfg-help">Folios autorizados restantes para boleta electrónica (tipo 39).</p>
         <div id="cfg-caf">${tableSkeleton(2)}</div>
       </div>
@@ -325,7 +321,6 @@ export function renderConfiguracion(host: HTMLElement, serverUrl: string): void 
         <p class="muted cfg-help">La carga del certificado digital (.pfx) y de los archivos CAF desde esta pantalla llegará pronto. Por ahora se cargan en el servidor durante la puesta en marcha.</p>
       </div>
     `;
-    void loadSiiEnv();
     void loadCaf();
   }
 
@@ -582,56 +577,6 @@ export function renderConfiguracion(host: HTMLElement, serverUrl: string): void 
     });
   }
 
-  // --- SII environment (sección Facturación) ---------------------------------
-  async function loadSiiEnv(): Promise<void> {
-    const box = panelEl.querySelector<HTMLElement>("#cfg-sii-env");
-    if (!box) return;
-    box.innerHTML = tableSkeleton(1);
-    try {
-      const envSetting = await getSetting(serverUrl, SII_ENV_KEY);
-      const env = envSetting?.value === "prod" ? "prod" : "sandbox";
-      box.innerHTML = `
-        <div class="cfg-emisor-form">
-          <div class="field">
-            <label for="cfg-sii-select">Entorno</label>
-            <select id="cfg-sii-select" class="rb-input">
-              <option value="sandbox" ${env === "sandbox" ? "selected" : ""}>Certificación (sandbox)</option>
-              <option value="prod" ${env === "prod" ? "selected" : ""}>Producción</option>
-            </select>
-          </div>
-          <div class="cfg-edit">
-            <button class="btn-primary" id="cfg-sii-save">Guardar ambiente</button>
-            <span class="cfg-status" id="cfg-sii-status" hidden></span>
-          </div>
-        </div>
-      `;
-      const select = box.querySelector<HTMLSelectElement>("#cfg-sii-select")!;
-      const saveBtn = box.querySelector<HTMLButtonElement>("#cfg-sii-save")!;
-      const statusEl = box.querySelector<HTMLElement>("#cfg-sii-status")!;
-      saveBtn.addEventListener("click", async () => {
-        const chosen = select.value === "prod" ? "prod" : "sandbox";
-        if (chosen === "prod" && !window.confirm(
-          "Vas a apuntar el envío de boletas al SII de PRODUCCIÓN. Cada DTE enviado tendrá validez tributaria real. ¿Continuar?",
-        )) {
-          return;
-        }
-        saveBtn.disabled = true;
-        applyStatus(statusEl, toSaving());
-        try {
-          await setSetting(serverUrl, SII_ENV_KEY, chosen);
-          applyStatus(statusEl, toSaved());
-          toast("Ambiente SII guardado");
-        } catch (err) {
-          applyStatus(statusEl, toFailed(asMessage(err)));
-        } finally {
-          saveBtn.disabled = false;
-        }
-      });
-    } catch (err) {
-      box.innerHTML = `<div class="view-error">${escapeHtml(asMessage(err))}</div>`;
-    }
-  }
-
   async function loadCaf(): Promise<void> {
     const box = panelEl.querySelector<HTMLElement>("#cfg-caf");
     if (!box) return;
@@ -810,7 +755,7 @@ export function renderConfiguracion(host: HTMLElement, serverUrl: string): void 
     }
   }
 
-  // --- Rubro / vertical grid (vitrina) ---------------------------------------
+  // --- Rubro / vertical grid --------------------------------------------------
   let selectedVertical = "otro";
 
   async function loadVerticalForm(): Promise<void> {
@@ -1010,7 +955,7 @@ export function renderConfiguracion(host: HTMLElement, serverUrl: string): void 
       ${comingBlock}
       ${hiddenBlock}
       ${demoBlock}
-      <p class="rubro-pv-note muted">Boleta y factura electrónica (SII): en todos los rubros. Recetas y Libro de controlados (Ley 20.000): sólo Farmacia.</p>
+      <p class="rubro-pv-note muted">Boleta y factura electrónica: en todos los rubros. Recetas y Libro de controlados (Ley 20.000): sólo Farmacia.</p>
     `;
   }
 
@@ -1128,7 +1073,7 @@ export function renderConfiguracion(host: HTMLElement, serverUrl: string): void 
     const themeEl = panelEl.querySelector<HTMLSelectElement>("#cfg-theme")!;
     themeEl.value = currentTheme();
     themeEl.addEventListener("change", () => {
-      applyTheme(themeEl.value === "light" ? "light" : "dark");
+      applyTheme(themeEl.value === "light" ? "light" : "dark", true);
       toast("Tema actualizado");
     });
   }
@@ -1167,18 +1112,22 @@ export function renderConfiguracion(host: HTMLElement, serverUrl: string): void 
 /** localStorage key for the operator's UI theme preference. */
 const THEME_KEY = "pharma:theme";
 
-/** The persisted theme, defaulting to dark (the app's native palette). */
+/** La elección guardada; si no hay, la del sistema. */
 export function currentTheme(): "dark" | "light" {
   try {
-    return localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark";
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === "light" || saved === "dark") return saved;
   } catch {
-    return "dark";
+    /* sin almacenamiento: manda el sistema */
   }
+  return window.matchMedia?.("(prefers-color-scheme: light)").matches ? "light" : "dark";
 }
 
-/** Apply + persist the UI theme (sets `data-theme` for the RutBusiness tokens). */
-export function applyTheme(theme: "dark" | "light"): void {
+/** Sets `data-theme`. Only an explicit choice is saved, so that without one the
+ *  app keeps following the system. */
+export function applyTheme(theme: "dark" | "light", save = false): void {
   document.documentElement.dataset.theme = theme;
+  if (!save) return;
   try {
     localStorage.setItem(THEME_KEY, theme);
   } catch {

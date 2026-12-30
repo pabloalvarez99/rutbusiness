@@ -48,7 +48,7 @@ import cl.rutbusiness.ui.theme.rbHeading
 /**
  * Hablarle al negocio.
  *
- * Según el founder ésta es la interfaz principal del producto: la dueña no
+ * Es la interfaz principal del producto: la dueña no
  * navega menús, le pide las cosas al agente. Todo lo demás de la app existe
  * para cuando esto no alcanza.
  *
@@ -227,7 +227,7 @@ private fun MensajeEnLista(
         is Mensaje.DelAgente -> {
             Column(verticalArrangement = Arrangement.spacedBy(RbTheme.dimens.space2)) {
                 Burbuja(texto = mensaje.texto, mia = false)
-                // Callejón sin salida (paso 4 del encargo): el server no entendió.
+                // Callejón sin salida: el server no entendió.
                 // Nunca un texto muerto — siempre algo tocable, y siempre la
                 // salida a la lista completa.
                 if (mensaje.noEntendido) {
@@ -415,7 +415,7 @@ private fun Bienvenida(
                 }
             }
 
-            // Salida a la lista completa (paso 3 del encargo): los cinco chips
+            // Salida a la lista completa: los cinco chips
             // de arriba enseñan el tono, pero el agente entiende mucho más que
             // eso y hoy no hay dónde verlo.
             RbButton(
@@ -429,7 +429,7 @@ private fun Bienvenida(
 
 /**
  * Qué ofrecer justo después de un turno — "acaba de vender", "acaba de
- * fiar" — para que las cuatro capacidades nuevas de la ola 29 tengan un
+ * fiar" — para que esas capacidades tengan un
  * lugar donde aparecer más allá de la bienvenida (que solo se ve una vez).
  */
 @Composable
@@ -450,7 +450,7 @@ private fun SugerenciasSiguientes(
 }
 
 /**
- * El callejón sin salida (paso 4 del encargo): el server no entendió la
+ * El callejón sin salida: el server no entendió la
  * pregunta. Nunca un texto muerto — sugerencias tocables, y siempre la
  * salida a la lista completa. Sin corrección automática ("quisiste decir…"):
  * eso necesita lógica del server que hoy no existe, y ofrecer opciones
@@ -496,7 +496,7 @@ private fun NoEntendido(
 }
 
 /**
- * La lista completa de lo que el agente entiende (paso 3 del encargo),
+ * La lista completa de lo que el agente entiende,
  * agrupada por lo que la dueña está tratando de hacer — nunca por módulo del
  * sistema. Vive adentro de esta misma pantalla, como un paso más, igual que
  * [TarjetaPropuesta] muestra su confirmación sin navegar a otra pantalla.

@@ -212,7 +212,7 @@ export function quickCashAmounts(total: number): number[] {
 // from-zero and the IVA absorbs the rounding (neto + iva == afecto). Computed as
 // `afecto * 100 / 119` to dodge the float representation of 1.19; afecto is a
 // non-negative integer CLP amount so `Math.round` (ties toward +∞) equals the
-// server's half-away-from-zero. The cross-repo parity is locked by tests that
+// server's half-away-from-zero. The parity is locked by tests that
 // reuse the server's own vectors.
 
 /** Split an IVA-included affected total (integer CLP) into `{ neto, iva }`. */
@@ -275,7 +275,7 @@ export function formatRut(raw: string): string {
 
 // --- insight math (canonical) ------------------------------------------------
 // The ONE source of the numbers behind any "qué hacer" surface. Reportes
-// (reports-insights.ts) computes its cards from here TODAY; the agent (milton/ye)
+// (reports-insights.ts) computes its cards from here TODAY; the agent
 // will answer "¿cuánto compro?", "¿cómo va mi margen?", "¿qué día vendo más?"
 // from the SAME functions TOMORROW — so a card and a chat reply never disagree by
 // a rounding rule. Pure number-in/number-out (no row types, no DOM): generic,

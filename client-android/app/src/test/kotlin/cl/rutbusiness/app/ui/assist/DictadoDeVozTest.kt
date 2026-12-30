@@ -366,7 +366,7 @@ private class DictadoFalso(
 }
 
 /**
- * La carrera de la ola 23, aislada de Compose y de Robolectric.
+ * La carrera del dictado, aislada de Compose y de Robolectric.
  *
  * [DictadoDeVozTest] necesita los dos para montar la pantalla, pero esta
  * prueba no: `accionAlTocarVoz` es una función pura de tres booleanos a una

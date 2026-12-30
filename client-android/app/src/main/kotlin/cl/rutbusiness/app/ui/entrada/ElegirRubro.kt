@@ -164,7 +164,7 @@ private data class OpcionRubro(
     val recomendado: Boolean = false,
 )
 
-/** Orden: feria beachhead primero. */
+/** Orden: feria primero. */
 private val OPCIONES = listOf(
     OpcionRubro(
         rubro = "feria",
@@ -180,7 +180,7 @@ private val OPCIONES = listOf(
     OpcionRubro(
         rubro = "farmacia",
         titulo = "Farmacia",
-        tagline = "Recetas, lotes, códigos de barra y boleta.",
+        tagline = "Recetas, lotes, códigos de barra y comprobante.",
     ),
     OpcionRubro(
         rubro = "tienda",

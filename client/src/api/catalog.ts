@@ -69,8 +69,8 @@ export interface ProductDetail {
   presentation: string | null;
   discount_percent: number | null;
   /**
-   * Per-rubro flexible bag (P0.2 / ProductDto.attrs). Present on GET when the
-   * row has attrs (variants already; plain create once B wires NewProduct.attrs).
+   * Per-rubro flexible bag (ProductDto.attrs). Present on GET when the
+   * row has attrs (variants).
    * Wire key is always `attrs` (serde).
    */
   attrs?: Record<string, unknown> | null;
@@ -88,7 +88,7 @@ export interface ProductDetail {
 export interface Batch {
   id: string;
   product: string;
-  /** Sucursal donde está el lote físico (V2.1). `null`/ausente = casa matriz. */
+  /** Sucursal donde está el lote físico. `null`/ausente = casa matriz. */
   branch?: string | null;
   batch_code: string;
   expiry_date: string;
@@ -107,7 +107,7 @@ export interface NearExpiryRow {
   product_name: string;
   batch_id: string;
   batch_code: string;
-  /** Local donde está el lote y su nombre ya resuelto (V2.1). Ausentes en casa
+  /** Local donde está el lote y su nombre ya resuelto. Ausentes en casa
    *  matriz. Es lo que hace accionable la alerta: a qué local hay que ir. */
   branch?: string | null;
   branch_name?: string | null;
@@ -201,9 +201,9 @@ export function productDetail(
   return invoke<ProductDetail>("product_detail", { serverUrl, id });
 }
 
-// --- multi-SKU variants (API fase 1 / B) ------------------------------------
-// GET by-barcode, GET/POST .../variants. Full matrix UI is out of scope for C;
-// inventory shows a light banner + list; POS scans barcodes to children.
+// --- multi-SKU variants ------------------------------------
+// GET by-barcode, GET/POST .../variants.
+// Inventory shows a light banner + list; POS scans barcodes to children.
 
 /** GET /api/v1/products/by-barcode/{code} — sellable product (variant or plain). */
 export function productByBarcode(
@@ -305,7 +305,7 @@ export function adjustProductStock(
 
 /** GET /api/v1/batches (Bearer). Optional `product` + `branch` +
  *  `expiringWithinDays` + `onlyAvailable` filters. `branch` sigue la misma
- *  gramática que el resto de V2: `"none"` = casa matriz, ausente = todos los
+ *  gramática que el resto de sucursales: `"none"` = casa matriz, ausente = todos los
  *  locales. */
 export function listBatches(
   serverUrl: string,

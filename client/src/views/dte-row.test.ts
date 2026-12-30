@@ -20,7 +20,7 @@ const hostile = {
 
 describe("dteRowHtml · cumplimiento", () => {
   it("escapa campos del servidor, incluidos fecha, estado desconocido y track SII", () => {
-    const html = dteRowHtml(hostile, { prefix: "bol", sendPlan: "Pro" });
+    const html = dteRowHtml(hostile, { prefix: "bol" });
     expect(html).not.toContain("<script>");
     expect(html).not.toContain("<img");
     expect(html).toContain("&lt;script&gt;");
@@ -28,16 +28,21 @@ describe("dteRowHtml · cumplimiento", () => {
     expect(html).toContain("&lt;img src=x onerror=boom&gt;");
   });
 
-  it("mantiene IDs de acciones y el copy de plan por vista", () => {
-    const html = dteRowHtml({ ...hostile, estado: "signed" }, { prefix: "fac", sendPlan: "Business" });
+  it("mantiene los IDs de XML y anular", () => {
+    const html = dteRowHtml({ ...hostile, estado: "signed" }, { prefix: "fac" });
     expect(html).toMatch(/id="fac-xml-dte-/);
-    expect(html).toContain("requiere plan Business");
+    expect(html).toMatch(/id="fac-cancel-dte-/);
   });
 
   it("usa claves DOM inyectivas y tolera estados heredados", () => {
     expect(dteCssKey("dte:a.b")).not.toBe(dteCssKey("dte:a-b"));
-    const html = dteRowHtml({ ...hostile, estado: "__proto__" }, { prefix: "bol", sendPlan: "Pro" });
+    const html = dteRowHtml({ ...hostile, estado: "__proto__" }, { prefix: "bol" });
     expect(html).toContain('class="pill"');
     expect(html).toContain("__proto__");
+  });
+
+  it.each(["signed", "sent"])("no ofrece enviar ni consultar al SII (%s)", (estado) => {
+    const html = dteRowHtml({ ...hostile, estado }, { prefix: "bol" });
+    expect(html).not.toMatch(/-(send|poll)-|Enviar SII|Consultar/);
   });
 });

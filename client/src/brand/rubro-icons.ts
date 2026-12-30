@@ -1,7 +1,7 @@
 // Rubro icon set — custom, self-hosted line-art for the onboarding "elige tu
-// rubro" showcase (docs/strategy/rubro-select-experience.md §4). Replaces the OS
+// rubro" grid. Replaces the OS
 // emoji of `RubroCard.icon`, which depend on the platform font, render
-// inconsistently and read as "dev placeholder". These are inline SVG strings:
+// inconsistently. These are inline SVG strings:
 //
 //   - OFFLINE-FIRST (ADR-0005): no CDN, no <use>/sprite fetch, no web fonts. The
 //     markup is the whole icon; it works with the network unplugged.

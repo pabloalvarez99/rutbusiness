@@ -51,21 +51,21 @@ class CopyResumenTest {
 
     @Test
     fun `feria cuenta ventas en la tarjeta`() {
-        assertEquals("1 venta.", copyTarjetaConteo(feria = true, conteo = 1L))
-        assertEquals("42 ventas.", copyTarjetaConteo(feria = true, conteo = 42L))
+        assertEquals("1 venta.", copyTarjetaConteo(conteo = 1L))
+        assertEquals("42 ventas.", copyTarjetaConteo(conteo = 42L))
         assertFalse(
             "feria no dice boleta",
-            copyTarjetaConteo(feria = true, conteo = 3L).lowercase().contains("boleta"),
+            copyTarjetaConteo(conteo = 3L).lowercase().contains("boleta"),
         )
     }
 
     @Test
-    fun `farmacia sigue contando boletas`() {
-        assertEquals("1 boleta.", copyTarjetaConteo(feria = false, conteo = 1L))
-        assertEquals("42 boletas.", copyTarjetaConteo(feria = false, conteo = 42L))
+    fun `la tarjeta cuenta ventas y no boletas`() {
+        assertEquals("1 venta.", copyTarjetaConteo(conteo = 1L))
+        assertEquals("42 ventas.", copyTarjetaConteo(conteo = 42L))
         assertEquals(
             "Todavía no hay ninguna venta.",
-            copyTarjetaConteo(feria = false, conteo = 0L),
+            copyTarjetaConteo(conteo = 0L),
         )
     }
 
@@ -73,28 +73,28 @@ class CopyResumenTest {
     fun `feria resume el dia en ventas`() {
         assertEquals(
             "$1.200 en 1 venta",
-            copyResumenDelDia(feria = true, monto = "$1.200", conteo = 1L),
+            copyResumenDelDia(monto = "$1.200", conteo = 1L),
         )
         assertEquals(
             "$5.000 en 7 ventas",
-            copyResumenDelDia(feria = true, monto = "$5.000", conteo = 7L),
+            copyResumenDelDia(monto = "$5.000", conteo = 7L),
         )
         assertFalse(
-            copyResumenDelDia(feria = true, monto = "$1", conteo = 2L)
+            copyResumenDelDia(monto = "$1", conteo = 2L)
                 .lowercase()
                 .contains("boleta"),
         )
     }
 
     @Test
-    fun `farmacia resume el dia en boletas`() {
+    fun `el resumen para compartir cuenta ventas`() {
         assertEquals(
-            "$1.200 en 1 boleta",
-            copyResumenDelDia(feria = false, monto = "$1.200", conteo = 1L),
+            "$1.200 en 1 venta",
+            copyResumenDelDia(monto = "$1.200", conteo = 1L),
         )
         assertEquals(
-            "$5.000 en 7 boletas",
-            copyResumenDelDia(feria = false, monto = "$5.000", conteo = 7L),
+            "$5.000 en 7 ventas",
+            copyResumenDelDia(monto = "$5.000", conteo = 7L),
         )
     }
 
@@ -243,17 +243,17 @@ class CopyResumenTest {
         labelActualizarHoy(true),
         cargandoHoy(true),
         tituloVendidoHoy(),
-        copyTarjetaConteo(true, 0L),
-        copyTarjetaConteo(true, 1L),
-        copyTarjetaConteo(true, 7L),
+        copyTarjetaConteo(0L),
+        copyTarjetaConteo(1L),
+        copyTarjetaConteo(7L),
         etiquetaComparacion(Comparacion.Mejor),
         etiquetaComparacion(Comparacion.Igual),
         etiquetaComparacion(Comparacion.Peor),
         etiquetaComparacion(Comparacion.SinDatoDeAyer),
         pistaComparacion(true, null),
         pistaComparacion(true, "$10.000"),
-        copyResumenDelDia(true, "$5.000", 1L),
-        copyResumenDelDia(true, "$5.000", 3L),
+        copyResumenDelDia("$5.000", 1L),
+        copyResumenDelDia("$5.000", 3L),
         tituloHoySinVentas(),
         pistaHoySinVentas(),
         ctaHablarleAlAgenteHoy(),
@@ -277,7 +277,7 @@ class CopyResumenTest {
         descripcionMasVendes(listOf("tomates", "cilantro")),
     ) + (0..6).map { letraDiaSemana(it) } + (0..6).map { nombreDiaSemana(it) }
 
-    /** ADR-0022 vía el encargo de este bloque: nada de jerga de inventario. */
+    /** ADR-0022: nada de jerga de inventario. */
     private val palabrasProhibidasMasVendes = listOf(
         "producto",
         "sku",

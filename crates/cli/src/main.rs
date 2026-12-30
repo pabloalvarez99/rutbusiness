@@ -62,12 +62,12 @@ enum Cmd {
     },
     /// Print effective configuration.
     Config,
-    /// Agent ecosystem identity (Ed25519) — Fase 11 federation.
+    /// Agent ecosystem identity (Ed25519) — federation.
     Agent {
         #[command(subcommand)]
         cmd: AgentCmd,
     },
-    /// License management — import, status, features (Fase 10c).
+    /// License management — import, status, features.
     License {
         #[command(subcommand)]
         cmd: LicenseCmd,
@@ -92,7 +92,7 @@ enum Cmd {
         #[command(subcommand)]
         cmd: backup_cmd::BackupCmd,
     },
-    /// Webhook ERP→web (ADR-0013 Patrón B) — probar conectividad/firma.
+    /// Webhook ERP→web (ADR-0013) — probar conectividad/firma.
     Webhook {
         #[command(subcommand)]
         cmd: WebhookCmd,
@@ -115,7 +115,7 @@ enum Cmd {
         #[arg(long)]
         json: bool,
     },
-    /// Claves de API con scopes para el seam público DSS (ADR-0014 L1).
+    /// Claves de API con scopes para el seam público (ADR-0012).
     /// Endurece `/public/catalog` (scope `catalog:read`) y
     /// `/public/orders/web` (scope `orders:write`). Activa el chequeo con
     /// `public_catalog.require_api_key` / `public_orders.require_api_key`.
@@ -136,7 +136,7 @@ enum ApiKeyCmd {
         /// Scopes separados por coma. Válidos: catalog:read, orders:write.
         #[arg(long, default_value = "catalog:read")]
         scopes: String,
-        /// Etiqueta opcional (ej: "storefront DSS coquimbo").
+        /// Etiqueta opcional (ej: "tienda web sucursal-centro").
         #[arg(long)]
         label: Option<String>,
     },

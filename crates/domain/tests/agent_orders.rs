@@ -237,7 +237,7 @@ async fn fulfill_refuses_when_stock_insufficient_and_leaves_state() {
     assert_eq!(product_stock(&db, &pid).await, 3);
 }
 
-/// BACKLOG #2 remainder — agent fulfillment of a batch-tracked product
+/// Agent fulfillment of a batch-tracked product
 /// persists the per-line FEFO breakdown to `agent_order.fulfillment_batches_json`
 /// (migration `0014`) and decrements every consumed lot, not just `product.stock`.
 #[tokio::test]
@@ -349,7 +349,7 @@ async fn fulfill_non_batch_tracked_leaves_fulfillment_batches_none() {
     assert!(r.fulfillment_batches.is_none());
 }
 
-/// BACKLOG #2 remainder — semantics seal. A batch-tracked product whose
+/// A batch-tracked product whose
 /// `product.stock` would cover the line but whose only lot is **expired**
 /// must refuse fulfillment (FEFO planner returns `InsufficientStock`),
 /// leaving the order `accepted` and stock untouched. Before migration `0014`

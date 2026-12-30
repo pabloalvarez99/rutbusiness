@@ -1,10 +1,10 @@
 # client-android
 
 App Android nativa en Kotlin + Jetpack Compose. Habla HTTP contra `pharma-api`,
-igual que la PWA. Decisión: [ADR-0021](../docs/adr/0021-android-compose-nativo.md).
+igual que la PWA. Decisión: ADR-0021 en [`docs/adr`](../docs/adr/README.md).
 
-`client/` (TypeScript) **sigue vivo** y no se toca: de ahí salen la PWA web y el
-MSI de escritorio.
+[`client/`](../client/README.md) (TypeScript) es el otro cliente: de ahí salen la
+PWA y la app de escritorio.
 
 ## Correr
 
@@ -40,9 +40,8 @@ orden, de `keystore.properties` (gitignorado) o de las variables de entorno
 
 Si no encuentra ninguna, el build de release **falla** y dice qué falta. Nunca
 cae a la firma de debug: un APK firmado con la clave de debug se instala igual y
-parece sano, pero después no se puede actualizar con el APK de verdad porque la
-firma no coincide — y eso se descubre con la app ya instalada en el teléfono de
-la dueña.
+parece sano, pero después no se puede actualizar con el APK publicado porque la
+firma no coincide.
 
 Para armar un keystore de **desarrollo** (sirve para sideloadear, no para
 publicar):
@@ -54,13 +53,9 @@ pwsh client-android/scripts/crear-keystore-dev.ps1
 Lo escribe en `%LOCALAPPDATA%\RutBusiness\keys\` y deja `keystore.properties`
 apuntando ahí. Si el destino cae dentro del repo, el script se niega.
 
-El keystore de **publicación** es otra cosa: lo genera el capitán, se guarda
-donde se guardan las cosas que no se pueden perder, y no lo crea un script.
-Perderlo es perder para siempre la capacidad de actualizar la app publicada.
-
-> **Regla 3.** Ni el keystore ni su clave entran a git, al vault ni a Notion. Se
-> archiva el puntero — dónde está y cómo se obtiene — nunca el valor.
-> `keystore.properties.ejemplo` es la plantilla, sin valores.
+El keystore de publicación se genera y se respalda aparte. Si se pierde, no se
+puede actualizar la app publicada. Ni el keystore ni sus claves entran a git;
+`keystore.properties.ejemplo` es la plantilla, sin valores.
 
 ### Versión
 
@@ -86,8 +81,8 @@ cd client-android
 ```
 
 **Dos corridas separadas, a propósito.** AGP no acepta `splits.abi` junto con el
-bundle, y apagar los splits produciría un APK universal — prohibido por el piso
-de hardware. Pedir las dos cosas en la misma corrida falla con ese mensaje.
+bundle, y apagar los splits produciría un APK universal — que los equipos modestos no
+soportan bien. Pedir las dos cosas en la misma corrida falla con ese mensaje.
 
 Salidas:
 
@@ -238,11 +233,11 @@ no asume que el server contesta. Todo eso vive en `core/.../offline/`:
 **Lo que no se pierde es la venta.** Se escribe a disco **antes** del primer
 intento, con la misma clave de idempotencia que usa el cobro normal, y el
 reintento sale con esa misma clave: el server contesta 200 con la orden que ya
-creó en vez de cobrar de nuevo. La dueña ve la cola desde la franja de arriba.
+creó en vez de cobrar de nuevo. La cola se ve desde la franja de arriba.
 
 Sin señal **se puede** mirar lo cacheado, armar el carrito y cobrar en efectivo.
 **No se puede** fiar, cobrar por transferencia ni tocar la caja, y cada una lo
-dice antes de que la dueña lo intente. Ningún monto se calcula en el teléfono:
+dice antes de intentarlo. Ningún monto se calcula en el teléfono:
 donde no hay número del server, la pantalla dice "se confirma al enviarse".
 
 ## El cliente de la API se genera
@@ -262,9 +257,7 @@ Cuando se anoten, ese archivo se borra.
 
 ## Piso de hardware
 
-El aparato objetivo tiene 1-2 GB de RAM y puede ser un Android 5. Ver el bloque
-"PISO DE HARDWARE" en el `CLAUDE.md` de la raíz. Lo que eso
-impone acá:
+El aparato objetivo tiene 1-2 GB de RAM y Android 6 o superior. Lo que eso impone:
 
 | Regla | Dónde vive |
 |---|---|

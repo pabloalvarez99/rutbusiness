@@ -209,7 +209,7 @@ pub struct CorsConfig {
     pub allowed_origins: Vec<String>,
 }
 
-/// Public web-push orders endpoint (ADR-0012 pattern 2).
+/// Public web-push orders endpoint (ADR-0012).
 ///
 /// `POST /api/v1/public/orders/web` receives HMAC-signed orders from the
 /// external Mi Tienda website and writes them into the on-prem ERP with
@@ -233,7 +233,7 @@ pub struct PublicOrdersConfig {
     #[serde(default)]
     pub hmac_secret: String,
     /// Require a tenant-scoped API key with the `orders:write` scope, on top of
-    /// the HMAC body signature (ADR-0014 L1 "endurecer el seam"). Default
+    /// the HMAC body signature (ADR-0012). Default
     /// `false` keeps the existing HMAC-only behavior. Fail-closed: when `true`,
     /// a request without a valid scoped key is rejected (401/403), never falls
     /// open. Keys are minted with `pharma api-key create`.
@@ -255,7 +255,7 @@ impl Default for PublicOrdersConfig {
     }
 }
 
-/// Public read-only catalog endpoint exposure (Fase 12 sync online opt-in).
+/// Public read-only catalog endpoint exposure (opt-in).
 ///
 /// **Opt-in by design (ADR-0005 "no surprise public exposure").** When
 /// `enabled = false` (default), `GET /api/v1/public/catalog` returns 404 — the
@@ -277,8 +277,7 @@ pub struct PublicCatalogConfig {
     /// Set to `[]` (or any explicit list) to override.
     #[serde(default = "default_public_catalog_cors_origins")]
     pub cors_origins: Vec<String>,
-    /// Require a tenant-scoped API key with the `catalog:read` scope (ADR-0014
-    /// L1 "endurecer el seam"). Default `false` keeps the existing slug-only
+    /// Require a tenant-scoped API key with the `catalog:read` scope (ADR-0012). Default `false` keeps the existing slug-only
     /// public read. Fail-closed: when `true`, a request without a valid scoped
     /// key for the requested tenant is rejected (401/403). Keys are minted with
     /// `pharma api-key create`.
@@ -374,7 +373,7 @@ fn default_docs_enabled() -> DocsConfig {
     DocsConfig::default()
 }
 
-/// Configuration for the stock-change webhook (ADR-0013 Patrón B).
+/// Configuration for the stock-change webhook (ADR-0013).
 ///
 /// When `enabled` is false or `target_url` is empty the dispatcher is a
 /// no-op. The HMAC secret should be injected via env

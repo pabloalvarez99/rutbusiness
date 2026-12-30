@@ -1,19 +1,15 @@
 //! E2E scenario 4 — `Idempotency-Key` semantics on the POS sale path.
 //!
-//! Driven through `domain::sales::service::post_sale` (the HTTP route
-//! `POST /api/v1/pos/sale` is role-gated and currently 500s — BUG-001; the
-//! idempotency logic lives entirely in the domain layer + repo). The domain
-//! layer keys the cache on `(tenant, key)` only and signals a replay via
+//! Driven through `domain::sales::service::post_sale`, where the idempotency logic
+//! lives. A replay is signalled with
 //! `DomainError::Conflict("IDEMPOTENCY_CACHED:<json>")`, which the HTTP handler
 //! turns into a 200 with the cached payload.
 //!
-//! Confirmed behaviors:
+//! Behaviors:
 //! * first call with K1 → real sale + decrement;
-//! * replay K1 with the SAME body → IDEMPOTENCY_CACHED replay, NO second decrement;
-//! * new key K2 with the same body → fresh sale + real decrement.
-//!
-//! The same-key/different-body case is a known gap (no body-hash compare) — see
-//! the `#[ignore]`d test at the bottom (BUG-002).
+//! * replay K1 with the same body → cached replay, no second decrement;
+//! * new key K2 with the same body → fresh sale + real decrement;
+//! * K1 with a different body → conflict.
 
 mod e2e_common;
 
@@ -141,14 +137,8 @@ async fn no_key_each_sale_is_distinct() {
     );
 }
 
-/// BUG-002: an `Idempotency-Key` reused with a DIFFERENT body should be a 409
-/// conflict (canonical "key reuse" semantics — RFC draft + Stripe). Today
-/// `lookup_idempotency` matches on `(tenant, key)` only and never compares the
-/// request body, so the second call silently REPLAYS the first sale's payload.
-/// That hides a real divergence (the caller believes the *new* cart was sold).
-/// Correct behavior asserted here; ignored until the cache stores + compares a
-/// body hash and the handler maps the mismatch to 409
-/// `IDEMPOTENCY_KEY_REUSE_CONFLICT`.
+/// An `Idempotency-Key` reused with a different body is a conflict, never a silent
+/// replay of the first sale.
 #[tokio::test]
 async fn replay_same_key_different_body_should_conflict() {
     let (db, tenant, pid, _tdb) = setup().await;
@@ -163,7 +153,7 @@ async fn replay_same_key_different_body_should_conflict() {
     let r2 = do_sale(&db, &tenant, &pid, Some("K1"), 5).await;
     match r2 {
         Err(DomainError::Conflict(msg)) if msg.starts_with("IDEMPOTENCY_CACHED:") => {
-            panic!("BUG-002: key reused with a different body silently replayed the cached sale");
+            panic!("key reused with a different body silently replayed the cached sale");
         }
         Err(DomainError::Conflict(_)) => { /* a real reuse-conflict — acceptable */ }
         other => panic!("expected a reuse conflict, got {other:?}"),

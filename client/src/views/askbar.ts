@@ -234,7 +234,6 @@ export function agentIntroHtml(rubro: Rubro, show: boolean): string {
   const example = suggestedQuestions(rubro)[0] ?? "¿Cuánto vendí hoy?";
   return `
     <div class="agent-intro" role="note">
-      <span class="agent-intro-spark" aria-hidden="true">✨</span>
       <p class="agent-intro-txt">
         <strong>Nuevo:</strong> ahora puedes hablarle a tu negocio. Pregúntale en
         español —por ejemplo <em>“${escapeHtml(example)}”</em>— y te responde con tus propios datos.
@@ -256,12 +255,6 @@ export function mountAgentAskBar(
     <section class="agent-ask" aria-label="Pregúntale a tu negocio">
       ${agentIntroHtml(rubro, showIntro)}
       <div class="agent-ask-head">
-        <span class="agent-spark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 3.2l1.7 4.3 4.3 1.7-4.3 1.7L12 15.2l-1.7-4.3L6 9.2l4.3-1.7z"/>
-            <path d="M18.5 14.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>
-          </svg>
-        </span>
         <div class="agent-ask-headtext">
           <h3 class="agent-ask-title">Pregúntale a tu negocio</h3>
           <p class="agent-ask-sub">Tu agente responde con tus propios datos, sin salir del local. <kbd>/</kbd> para preguntar.</p>

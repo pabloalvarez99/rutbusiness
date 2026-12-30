@@ -8,8 +8,6 @@
     full trust ("valid") only resolves on machines that imported pilot.cer to Trusted
     Publishers. On other machines the signature is present but untrusted (expected).
 
-    Decision context: ADR-0008.
-
 .PARAMETER MsiPath
     Path to the signed .msi (required).
 #>

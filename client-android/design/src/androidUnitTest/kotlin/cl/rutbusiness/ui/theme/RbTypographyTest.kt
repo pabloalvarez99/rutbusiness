@@ -10,13 +10,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Fixes the values this ola added to the type scale, JVM-pure - no Robolectric
+ * Fixes the values of the type scale, JVM-pure - no Robolectric
  * needed, [androidx.compose.ui.text.TextStyle] and its value classes ([sp],
  * `em`) are plain Kotlin with no Android runtime dependency.
  *
  * Pairs with [RbCmpDisciplineTest], which already fixes the "no `dp` size" and
  * "no platform import in `commonMain`" invariants for this file; this test
- * fixes the ones specific to the visual pass: a real headline register,
+ * fixes the ones specific to it: a real headline register,
  * tracking sign per style, and money that renders tabular figures in the
  * brand sans instead of a monospace face.
  */
@@ -119,7 +119,7 @@ class RbTypographyTest {
 
     @Test
     fun `brand-facing styles use the bundled family, not the bare system fallback`() {
-        // FontFamily.SansSerif is the pre-this-ola default and is still the
+        // FontFamily.SansSerif is the platform default and is still the
         // *fallback* RbBrandFont resolves to if loading ever fails - but the
         // styles themselves must ask for the brand family, not hardcode the
         // fallback and skip the brand face entirely.

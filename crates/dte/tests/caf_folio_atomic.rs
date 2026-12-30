@@ -1,4 +1,4 @@
-//! Subtask 9.1.c — folio assignment atómico bajo concurrencia.
+//! Folio assignment atómico bajo concurrencia.
 //!
 //! Usa SurrealDB kv-mem para evitar locks de SurrealKV file-backed. Seed
 //! CAF con rango [1..=20], spawn 20 tasks paralelas, todos deben recibir

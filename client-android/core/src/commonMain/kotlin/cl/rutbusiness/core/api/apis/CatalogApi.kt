@@ -694,8 +694,8 @@ open class CatalogApi : ApiClient {
 
 
     /**
-     * Reprice from &#x60;supplier_price_list&#x60;. That table arrives in Fase 5 (purchasing); endpoint shape is reserved now, returns 501.
-     * 
+     * Reprice from &#x60;supplier_price_list&#x60;. That table is not implemented yet; endpoint shape is reserved now, returns 501.
+     *
      * @return void
      */
     open suspend fun updatePrices(): HttpResponse<Unit> {

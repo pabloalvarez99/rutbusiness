@@ -15,7 +15,7 @@ export interface Customer {
 }
 
 /** Customer detail w/ lifetime aggregates (`CustomerDetailDto`). `total_spent`
- *  is a STRING (Decimal). Served by feat/customers-loyalty-history. */
+ *  is a STRING (Decimal). */
 export interface CustomerDetail {
   id: string;
   name: string;

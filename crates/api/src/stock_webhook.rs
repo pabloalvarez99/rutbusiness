@@ -1,4 +1,4 @@
-//! ERP→web stock-change push webhook (ADR-0013, Patrón B).
+//! ERP→web stock-change push webhook (ADR-0013).
 //!
 //! When stock changes (POS sale, refund, PO receive, manual adjust) the ERP is
 //! the canonical source of truth (ADR-0013 truth matrix). This module fires a
@@ -309,7 +309,7 @@ async fn collect_payloads(
         publish_to_web: bool,
     }
     // Record-id fetch (`FROM $ids`) instead of `FROM product WHERE id IN $ids`,
-    // which full-scans the catalog (O(SKUs)) per webhook batch — BUG-perf-006.
+    // which full-scans the catalog (O(SKUs)) per webhook batch.
     // The `WHERE tenant = $t` guard stays: it drops any id that resolves to
     // another tenant's product, so a forged cross-tenant id can't leak stock.
     let rows: Vec<Row> = db
@@ -535,7 +535,7 @@ mod tests {
     }
 
     /// `collect_payloads` resolves the passed record-ids directly (`FROM $ids`,
-    /// BUG-perf-006) and the `WHERE tenant = $t` guard drops any id that belongs
+    /// and the `WHERE tenant = $t` guard drops any id that belongs
     /// to another tenant — a forged cross-tenant product id can't leak stock.
     #[tokio::test]
     async fn collect_payloads_resolves_ids_and_blocks_cross_tenant() {

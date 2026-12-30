@@ -68,12 +68,12 @@ class TarjetaRescateTest {
             .assertCountEquals(2)
         assertTrue(payload.startsWith("rutbusiness-rescue:v1:puesto-rosa:"))
         // PDF / impresión: botón en el scroll (no se toca en Robolectric).
-        // Ola 20 acortó el label a "Imprimir / PDF" (ADR-0022, sin jerga).
+        // El label es "Imprimir / PDF" (ADR-0022, sin jerga).
         compose.onNodeWithText("Imprimir / PDF")
             .performScrollTo()
             .assertIsDisplayed()
         // Botón anclado abajo (fuera del scroll): siempre a la vista.
-        // Ola 20 acortó el label a "Ya la anoté" (ADR-0022, sin jerga).
+        // El label es "Ya la anoté" (ADR-0022, sin jerga).
         compose.onNodeWithText("Ya la anoté")
             .assertIsDisplayed()
             .performClick()
@@ -81,8 +81,8 @@ class TarjetaRescateTest {
         assertTrue(listo)
 
         // Compartir manda el texto de la tarjeta, con las palabras adentro:
-        // es lo que la dueña pega en su nota. Ola 20 acortó el label a
-        // "Guardar en Notas" (ADR-0022); la acción sigue siendo la misma.
+        // es lo que la dueña pega en su nota. El label es
+        // "Guardar en Notas" (ADR-0022).
         compose.onNodeWithText("Guardar en Notas", substring = true)
             .performScrollTo()
             .performClick()

@@ -29,7 +29,7 @@ pub struct Answer {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub data: Option<serde_json::Value>,
     /// Present only when the question is a WRITE request: a two-step action
-    /// proposal the client confirms via `POST /assist/act` (ADR-0016, Wave 3).
+    /// proposal the client confirms via `POST /assist/act` (ADR-0016).
     /// Omitted for every read answer, so the read contract is unchanged.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub action: Option<crate::actions::ActionProposal>,
@@ -101,7 +101,7 @@ pub trait AssistProvider: Send + Sync {
 /// invariants 1, 2, 3).
 ///
 /// The LLM path is **OPT-IN and not yet implemented**. The fields below are the
-/// plumbing the founder flips on later: even with `llm_enabled = true` this
+/// plumbing a later build will use: even with `llm_enabled = true` this
 /// build still answers with [`crate::Deterministic`] and makes **zero** network
 /// calls — there is no `LlmProvider` compiled in. See [`select_provider`].
 #[derive(Debug, Clone, Default)]

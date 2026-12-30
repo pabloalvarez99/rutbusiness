@@ -106,7 +106,7 @@ class CopyEscanerTest {
         assertFalse(feria.contains("boleta", ignoreCase = true))
 
         val retail = copyPlaceholderNombreNuevo(feria = false)
-        assertTrue(retail.contains("boleta", ignoreCase = true))
+        assertTrue(retail.contains("comprobante", ignoreCase = true))
     }
 
     @Test

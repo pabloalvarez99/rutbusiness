@@ -7,10 +7,12 @@ import { currentTheme, applyTheme } from "./views/configuracion";
 import { checkForUpdates } from "./updater";
 import type { SessionInfo } from "./api";
 
-// Adopt the RutBusiness brand surface + restore the operator's theme before the
-// first paint (dark by default — the app's native palette).
+// Adopt the RutBusiness brand surface and apply the theme before the first paint.
 document.body.classList.add("rb");
 applyTheme(currentTheme());
+// El margen para las barras del sistema solo aplica en la app nativa; en el
+// navegador esas barras quedan fuera de la página.
+if ("__TAURI_INTERNALS__" in window) document.documentElement.classList.add("native");
 
 const root = document.querySelector<HTMLDivElement>("#app")!;
 
@@ -26,8 +28,7 @@ function showShell(session: SessionInfo, serverUrl: string): void {
   });
 }
 
-// Phase 1 on boot.
 showLogin();
 
-// Silent auto-update check (P0.1) — never blocks login, failures ignored.
+// Silent auto-update check — never blocks login, failures ignored.
 void checkForUpdates();

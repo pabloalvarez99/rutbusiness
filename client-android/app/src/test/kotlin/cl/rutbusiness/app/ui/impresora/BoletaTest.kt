@@ -104,11 +104,12 @@ class BoletaTest {
     fun `el encabezado trae negocio, folio y fecha`() {
         val l = lineas()
         assertEquals("Almacén Doña Rosa", l[0])
-        assertEquals("Boleta N° 1042", l[1])
+        assertEquals("Comprobante de venta", l[1])
+                assertEquals("N° 1042", l[2])
         // 00:25 UTC del 7 es 20:25 del 6 en Chile: la boleta lleva la hora del
         // negocio, no la de Greenwich. Fecharla un día adelante es un problema
         // el día que alguien viene a cambiar el producto.
-        assertEquals("06-08-2026 20:25", l[2])
+        assertEquals("06-08-2026 20:25", l[3])
     }
 
     @Test

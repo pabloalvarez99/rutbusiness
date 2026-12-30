@@ -1,4 +1,4 @@
-//! Regression tests for the API-perf sweep (BUG-perf-002 class): the report
+//! Regression tests for the API-perf sweep: the report
 //! aggregates in `expenses::service` resolve product rows directly by record-id
 //! (`FROM $ids`) instead of full-scanning the product table
 //! (`FROM product WHERE id IN $ids`). At 50k SKUs the old shape scanned the

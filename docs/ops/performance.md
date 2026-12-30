@@ -1,10 +1,8 @@
-# Performance budget y benchmarks
+# Presupuesto de latencia y benchmarks
 
-Cómo verificamos que pharma-server cumple el SLA de latencia POS y cómo
-detectamos regresiones antes de un release.
+Objetivo de latencia del punto de venta y cómo detectar regresiones.
 
-> Implementación: `crates/api/benches/pos_sale.rs` (Criterion harness).
-> Presupuesto fuente: `CLAUDE.md` § "Performance budget".
+Código: `crates/api/benches/pos_sale.rs` (Criterion).
 
 ## Presupuesto
 
@@ -14,15 +12,15 @@ detectamos regresiones antes de un release.
 | `GET  /api/v1/inventory`  | <50 ms p99   | mismo                        |
 | `GET  /api/v1/products?limit=100` | <50 ms p99 | mismo                  |
 
-`POS sale` es **hot path**: bloquea el cajero en pantalla. Cualquier regresión
-en esta métrica se considera bug release-blocker.
+La venta bloquea la pantalla del cajero: una regresión aquí se corrige antes de
+publicar.
 
 ## Bench harness — qué mide
 
 `crates/api/benches/pos_sale.rs` arma el `Router` completo (axum + middleware
 auth/audit/role) sobre **SurrealDB `kv-mem`** y ejecuta `POST /api/v1/pos/sale`
 con un ítem, pago efectivo, sin descuentos ni receta — el path feliz que más se
-ejecuta en producción.
+ejecuta en uso.
 
 Por qué `kv-mem` y no `kv-surrealkv` (el motor que va en el MSI):
 
@@ -32,7 +30,7 @@ Por qué `kv-mem` y no `kv-surrealkv` (el motor que va en el MSI):
 - `kv-mem` da una cota **inferior** (sin disco no se puede ir más rápido). Si
   excedemos el presupuesto acá, el MSI sobre HDD/SSD lo va a exceder seguro.
 - Para la cota **real** sobre hardware mínimo: smoke en una VM Windows con
-  perfil release (ver `docs/ops/msi-build.md` y la checklist de release).
+  perfil release (ver [`msi-build.md`](./msi-build.md) y [`production-checklist.md`](./production-checklist.md)).
 
 Telemetría: el bench **no inicializa `tracing_subscriber`**, así que las
 macros `tracing::info!` etc. se compilan a no-op de costo ~0ns. Los flags de
@@ -110,13 +108,12 @@ Un `change: [+5% +12% +20%]` rojo es la señal de alerta.
    `crates/domain/src/inventory/repo.rs`. La regla es: una sola transacción
    multi-stmt, índices por `tenant` (ver `migrations/0001_init.surql`).
 
-## Notas y caveats
+## Notas
 
 - **No usar `--release` en `cargo test`**: el harness se compila con perfil
   bench (≈ release) automáticamente; usar `cargo test --release` mediría el
   build de tests sin Criterion.
 - **Variance**: cerrar Chrome / OBS / etc. antes de medir; un solo core a
   100 % de otra app mueve la media >5 %.
-- **CI**: por ahora `cargo bench -- --test` sólo verifica que el harness
-  compila; los números reales se generan local en hardware estable. Un job
-  dedicado de bench en CI vendría con la Fase 9 (release pipeline).
+- **CI**: el workflow `bench` se lanza a mano. Las medidas que sirven son las de
+  un equipo estable.

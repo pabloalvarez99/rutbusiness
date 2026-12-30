@@ -1,4 +1,4 @@
-// Thermal ticket printing (P0.4) — Tauri `print_ticket` command.
+// Thermal ticket printing — Tauri `print_ticket` command.
 //
 // Printer name + paper width are per-MACHINE (localStorage), not tenant
 // settings: the thermal printer is plugged into one PC. When no printer is

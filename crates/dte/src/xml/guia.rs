@@ -1,4 +1,4 @@
-//! Guía de despacho electrónica tipo 52 (subtask 9.1.f). Reusa los builders
+//! Guía de despacho electrónica tipo 52. Reusa los builders
 //! de `factura`; agrega `IndTraslado` obligatorio en `IdDoc`.
 
 use crate::types::{Dte, EmisorConfig};

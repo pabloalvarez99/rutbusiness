@@ -37,7 +37,7 @@ pub struct Documento {
     #[serde(rename = "Referencia", skip_serializing_if = "Vec::is_empty")]
     pub referencia: Vec<Referencia>,
     /// `TmstFirma` siempre se escribe; el TED se inyecta entre Referencia y
-    /// `TmstFirma` en una pasada de string-replace (subtask 9.1.b) — el xsd
+    /// `TmstFirma` en una pasada de string-replace — el xsd
     /// pone el TED justo después de Referencia, antes de TmstFirma.
     #[serde(rename = "TmstFirma")]
     pub tmst_firma: String,

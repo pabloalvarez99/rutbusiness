@@ -1,4 +1,4 @@
--- pharma-server 0022: campo `metadata` en dte (Fase 9.1 wiring API).
+-- pharma-server 0022: campo `metadata` en dte.
 --
 -- `crates/dte` `Dte.metadata` existía sólo in-memory: la 0017 no lo definía y
 -- SCHEMAFULL descarta campos no declarados, así que el trail de cancelación

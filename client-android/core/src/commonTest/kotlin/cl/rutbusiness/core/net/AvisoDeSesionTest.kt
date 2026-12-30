@@ -18,7 +18,7 @@ import kotlinx.coroutines.test.runTest
  *
  * **Por qué existe esta prueba.** Antes esto era una línea a mano en la rama de
  * error de cada pantalla: catorce `sesion.salir()` repartidos en seis
- * ViewModels. Ya faltó una vez —en el cobro, 2026-08-09—, y el síntoma no fue
+ * ViewModels. Ya faltó una vez—en el cobro—, y el síntoma no fue
  * un log feo: el cajero se quedaba mirando "te vamos a llevar a la pantalla de
  * entrada" con el cliente delante, sin botón, para siempre, porque el copy de
  * `RbErrorKind.Unauthorized` no trae `retryLabel`. El mensaje prometía un

@@ -1,4 +1,4 @@
-//! Free Web PR2 — storefront API keys (`/api/v1/admin/web/keys` + the
+//! Free Web storefront API keys (`/api/v1/admin/web/keys` + the
 //! `RequireApiKey` bearer extractor).
 //!
 //! Contract under test:
@@ -130,7 +130,7 @@ async fn send(
 
 /// Tiny probe surface for the extractor: 200 + the bound tenant/scopes when
 /// the bearer is a live storefront key, the extractor's error envelope
-/// otherwise. This is exactly how PR3's order routes will consume it.
+/// otherwise. This is exactly how the order routes consume it.
 fn probe_app(state: api::AppState) -> Router {
     async fn probe(RequireApiKey(ctx): RequireApiKey) -> Json<serde_json::Value> {
         Json(serde_json::json!({
@@ -349,7 +349,7 @@ async fn key_of_tenant_a_cannot_be_bound_to_tenant_b() {
     assert_eq!(status, StatusCode::OK);
     assert_eq!(json["tenant"], tenant_a.to_string());
 
-    // …and the tenant-binding helper (PR3 order routes) refuses B.
+    // …and the tenant-binding helper (order routes) refuses B.
     let ctx = WebApiKeyCtx {
         tenant: tenant_a.clone(),
         key_id: Thing::from(("api_key", "k")),

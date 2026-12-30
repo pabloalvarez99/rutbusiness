@@ -427,9 +427,7 @@ fn metodo_pago_label(pm: &str) -> &'static str {
 }
 
 /// La frase textual que la dueña puede decir ahora mismo para registrar el
-/// costo de un producto. Implementada por otro asiento en `actions.rs` en
-/// esta misma ola — acá sólo se ofrece, textual, para que la salida exista
-/// aunque todavía no esté soportada en el merge.
+/// costo de un producto (la implementa `actions.rs`).
 fn frase_arregla_costo(nombre: &str) -> String {
     format!("«{nombre} me cuesta 800»")
 }
@@ -1591,7 +1589,7 @@ mod tests {
         assert_eq!(metodo_pago_label("weird"), "otro medio");
     }
 
-    /// Ninguna respuesta de este asiento usa vocabulario de oficina: la lee
+    /// Ninguna de estas respuestas usa vocabulario de oficina: la lee
     /// una feriante.
     #[test]
     fn no_office_vocabulary_in_new_copy() {

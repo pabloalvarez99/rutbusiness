@@ -1,7 +1,9 @@
-# Checklist de puesta en producción (go-live)
+# Lista de puesta en producción
 
-Lista de verificación para el operador **antes** de poner pharma-server en
-producción en una farmacia real (offline-first, LAN-only). Marca cada punto.
+Para revisar antes de usar el servidor con datos reales, instalado con el MSI en
+una red local. Para la instalación en la nube, ver
+[`deploy/nube`](../../deploy/nube/README.md). Es un prototipo: revisa también
+[`SECURITY.md`](../../SECURITY.md).
 
 > Plantilla de configuración: [`config/production.toml.example`](../../config/production.toml.example).
 > Backup y restauración: [`backup-restore.md`](./backup-restore.md).
@@ -28,7 +30,7 @@ $secret = -join ((1..32) | ForEach-Object { '{0:x2}' -f (Get-Random -Maximum 256
 setx PHARMA__JWT__SECRET $secret /M
 ```
 
-Después de la v0.1.28, el servicio de Windows sin un secreto propio crea uno al
+El servicio de Windows sin un secreto propio crea uno al
 azar en `%ProgramData%\PharmaServer\jwt.secret` y lo reutiliza. El que se define aquí
 siempre gana. `pharma-api` a mano no crea nada: termina con error.
 
@@ -74,14 +76,13 @@ Get-NetFirewallRule -DisplayName "Pharma Server API" |
 
 ## (d) Backup verificado + restauración probada
 
-Config en `[backup]`: `schedule = "0 0 3 * * *"`, `retention_days = 30`.
+El ejemplo de producción usa `schedule = "0 0 3 * * *"` y `retention_days = 30`.
 
 - [ ] `[backup].schedule` no vacío; al arranque el log dice `backup scheduler started`.
 - [ ] Forzar un backup manual: `POST /api/v1/admin/backup` (rol admin/owner) → 201
       y aparece `pharma-backup-*.tar.gz` en `<data_dir>/backups/`.
 - [ ] **Restauración probada** en un equipo/VM aparte siguiendo
-      [`backup-restore.md`](./backup-restore.md). Nota: la restauración guiada NO
-      está implementada todavía (roadmap) → hoy es **copia manual de archivos**.
+      [`backup-restore.md`](./backup-restore.md) (`pharma backup restore`).
 
 ## (e) Data dir en disco no-de-sistema (opcional)
 
@@ -107,12 +108,12 @@ sc.exe qc PharmaServer              # START_TYPE = AUTO_START
 
 ## (g) Archivo de licencia
 
-El servidor lee `<data_dir>\license.json` al arrancar; si falta o es inválida,
-cae a **tier Free** (el core ERP siempre funciona offline — ADR-0005). La
-licencia firmada real es de **Fase 11**; por ahora Free cubre el core.
+El servidor lee `<data_dir>\license.json` al arrancar. Si falta o no es válida,
+funciona en el plan Free (ADR-0005, en [`docs/adr`](../adr/README.md)). Ver
+[`license-activation.md`](../product/license-activation.md).
 
 ```powershell
-# Sólo cuando exista una licencia firmada:
+# Solo si tienes un archivo de licencia:
 pharma license import C:\ruta\a\licencia.lic
 pharma license status
 # Sin reiniciar el servicio: POST /api/v1/admin/license/reload (rol admin)

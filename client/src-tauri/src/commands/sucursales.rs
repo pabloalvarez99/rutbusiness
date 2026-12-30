@@ -1,6 +1,6 @@
 //! Sucursales (branch) + cajas (register) + stock por sucursal.
 //!
-//! Multi-sucursal OPERATIVO (V2): el operador elige en qué local está trabajando,
+//! Multi-sucursal OPERATIVO: el operador elige en qué local está trabajando,
 //! ve cuánto tiene en cada uno y mueve mercadería entre ellos. Todos son wrappers
 //! HTTP finos sobre `crates/api` — el JWT vive en [`crate::state::SessionState`].
 
@@ -8,7 +8,7 @@ use secrecy::ExposeSecret;
 use tauri::State;
 
 use crate::http::{base, client, coded_error, conn_error, error_message};
-use crate::state::{SessionState, token_of};
+use crate::state::{token_of, SessionState};
 
 /// GET `/api/v1/sucursales` (Bearer). Devuelve el JSON crudo del servidor
 /// (`[{ id, name, code, address, comuna, phone, active, … }]`) — el selector del

@@ -1,6 +1,6 @@
 -- pharma-server 0028: backup_log — install-wide audit trail of snapshots.
 --
--- NOT tenant-scoped (deliberate exception to the multi-tenant rule, reglas #4).
+-- NOT tenant-scoped (deliberate exception to the multi-tenant rule).
 -- A backup is a snapshot of the ENTIRE SurrealKv store (every tenant + the
 -- `agent.key` identity) → it is a per-INSTALL operational artifact, not
 -- per-tenant data. Restoring one restores all tenants. Hence no `tenant`

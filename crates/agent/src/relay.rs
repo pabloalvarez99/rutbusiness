@@ -1,4 +1,4 @@
-//! Store-and-forward relay for federated envelopes (BACKLOG #7).
+//! Store-and-forward relay for federated envelopes.
 //!
 //! A node often needs to send a signed [`Envelope`] to a federated peer that is
 //! temporarily offline. Instead of dropping the message or blocking, the
@@ -11,7 +11,7 @@
 //!   failed` status, an attempt counter and a `next_attempt_at` due time.
 //! * **Transport** is abstracted by [`PeerTransport`] so this crate stays
 //!   offline-pure and unit-testable: the real HTTP/NATS delivery is wired in
-//!   `crates/api` (a future job hub), while tests use an in-memory mock.
+//!   `crates/api`, while tests use an in-memory mock.
 //! * **Retry** is bounded exponential backoff. After [`MAX_ATTEMPTS`] failed
 //!   deliveries the row becomes terminal `failed` and is no longer retried.
 //! * **Integrity** — drain re-verifies the *stored* envelope's Ed25519

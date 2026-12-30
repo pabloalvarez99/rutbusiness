@@ -187,7 +187,7 @@ pub async fn setup_account(
 
 /// Forget the in-memory session (logout / return to LoginView). The server JWT
 /// is stateless (HS256, TTL 3600s — `config/default.toml`); server-side
-/// revocation is pending in the server bitácora, so the token technically
+/// revocation is not implemented, so the token technically
 /// stays valid until it expires. Locally the `SecretString` is zeroed on drop.
 #[tauri::command]
 pub fn logout(state: State<'_, SessionState>) -> Result<(), String> {

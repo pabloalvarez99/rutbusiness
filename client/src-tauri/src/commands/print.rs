@@ -1,4 +1,4 @@
-//! Thermal ticket printing (P0.4): build ESC/POS bytes from a POS receipt and
+//! Thermal ticket printing: build ESC/POS bytes from a POS receipt and
 //! spool them RAW to a named Windows printer.
 //!
 //! The receipt payload mirrors the webview's `Receipt` wire type (money as
@@ -48,7 +48,8 @@ pub struct ReceiptInput {
 pub fn build_ticket_bytes(r: &ReceiptInput, width: PaperWidth) -> Vec<u8> {
     let mut b = ReceiptBuilder::new(width);
     b.bold(&r.tenant_name)
-        .center(&format!("Boleta N° {}", r.folio_or_number))
+        .center("Comprobante de venta")
+        .center(&format!("N° {}", r.folio_or_number))
         .center(&r.datetime)
         .separator();
     for it in &r.items {
@@ -68,6 +69,10 @@ pub fn build_ticket_bytes(r: &ReceiptInput, width: PaperWidth) -> Vec<u8> {
         "pos_cash" => "Efectivo",
         "pos_card" => "Tarjeta",
         "pos_mixed" => "Mixto",
+        "pos_debit" => "Débito",
+        "pos_credit" => "Crédito",
+        "pos_transferencia" => "Transferencia",
+        "pos_fiado" => "Fiado",
         other => other,
     };
     b.row("Pago", tender);
@@ -167,7 +172,11 @@ pub fn print_ticket(
     open_drawer: Option<bool>,
     _state: State<'_, SessionState>,
 ) -> Result<(), String> {
-    let width = if width58 { PaperWidth::Mm58 } else { PaperWidth::Mm80 };
+    let width = if width58 {
+        PaperWidth::Mm58
+    } else {
+        PaperWidth::Mm80
+    };
     let mut bytes = build_ticket_bytes(&receipt, width);
     if open_drawer.unwrap_or(false) {
         bytes.extend_from_slice(&drawer_kick_bytes());
@@ -187,10 +196,7 @@ pub fn print_ticket(
 /// Same printer name as tickets (`rb.thermalPrinter`). No-op surface in the
 /// webview unless Preferencias has a printer configured.
 #[tauri::command]
-pub fn open_cash_drawer(
-    printer: String,
-    _state: State<'_, SessionState>,
-) -> Result<(), String> {
+pub fn open_cash_drawer(printer: String, _state: State<'_, SessionState>) -> Result<(), String> {
     let bytes = drawer_kick_bytes();
     #[cfg(windows)]
     {
@@ -242,9 +248,17 @@ mod tests {
         let bytes = build_ticket_bytes(&sample(), PaperWidth::Mm58);
         let text: String = bytes
             .iter()
-            .map(|&b| if b.is_ascii_graphic() || b == b' ' || b == b'\n' { b as char } else { '.' })
+            .map(|&b| {
+                if b.is_ascii_graphic() || b == b' ' || b == b'\n' {
+                    b as char
+                } else {
+                    '.'
+                }
+            })
             .collect();
-        assert!(text.contains("Boleta N"));
+        assert!(text.contains("Comprobante de venta"));
+        assert!(text.contains("152"));
+        assert!(!text.contains("Boleta"));
         assert!(text.contains("Pisco Capel 35"));
         assert!(text.contains("2 x $2.000"));
         assert!(text.contains("TOTAL $12.990"));
@@ -267,9 +281,6 @@ mod tests {
         let mut with_kick = base.clone();
         with_kick.extend_from_slice(&drawer_kick_bytes());
         assert!(with_kick.len() > base.len());
-        assert_eq!(
-            &with_kick[with_kick.len() - 5..],
-            &[0x1B, b'p', 0, 25, 250]
-        );
+        assert_eq!(&with_kick[with_kick.len() - 5..], &[0x1B, b'p', 0, 25, 250]);
     }
 }

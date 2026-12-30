@@ -1,34 +1,34 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    (RUNS INSIDE THE VM) Smoke-test an MSI: install -> service up -> health 200 -> uninstall -> gone.
+(RUNS INSIDE THE VM) Smoke-test an MSI: install -> service up -> health 200 -> uninstall -> gone.
 
 .DESCRIPTION
-    Self-contained smoke test executed inside a clean Windows VM. Verifies the full
-    install/uninstall lifecycle of the pharma-server MSI:
-      1. msiexec /i  silent install                        -> exit 0
-      2. Windows service "PharmaServer" reaches Running
-      3. GET http://localhost:8080/health/ready            -> HTTP 200 (db ok)
-      4. msiexec /x  silent uninstall                      -> exit 0
-      5. Service "PharmaServer" no longer exists
+Self-contained smoke test executed inside a clean Windows VM. Verifies the full
+install/uninstall lifecycle of the pharma-server MSI:
+1. msiexec /i  silent install                        -> exit 0
+2. Windows service "PharmaServer" reaches Running
+3. GET http://localhost:8080/health/ready            -> HTTP 200 (db ok)
+4. msiexec /x  silent uninstall                      -> exit 0
+5. Service "PharmaServer" no longer exists
 
-    Decision context: regla #9 (smoke VM green before deploy) + zero-cost-launch-plan §3.
+
 
 .PARAMETER MsiPath
-    Path to the MSI inside the VM (copied in by run-smoke.ps1). Required.
+Path to the MSI inside the VM (copied in by run-smoke.ps1). Required.
 
 .PARAMETER ServiceName
-    Windows service name. Default "PharmaServer" (matches crates/service SERVICE_NAME).
+Windows service name. Default "PharmaServer" (matches crates/service SERVICE_NAME).
 
 .PARAMETER HealthUrl
-    Readiness endpoint. Default http://localhost:8080/health/ready.
+Readiness endpoint. Default http://localhost:8080/health/ready.
 
 .PARAMETER TimeoutSec
-    Max seconds to wait for the service + health. Default 60.
+Max seconds to wait for the service + health. Default 60.
 
 .NOTES
-    Exit 0 = all green. Non-zero = failure (caller fails the release).
-    Writes a verbose MSI log to $env:TEMP\pharma-smoke-install.log.
+Exit 0 = all green. Non-zero = failure (caller fails the release).
+Writes a verbose MSI log to $env:TEMP\pharma-smoke-install.log.
 #>
 [CmdletBinding()]
 param(

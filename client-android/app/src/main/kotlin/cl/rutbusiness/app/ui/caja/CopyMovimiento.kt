@@ -26,8 +26,7 @@ internal data class CopyMotivoMovimiento(
  * Estas son las razones reales de por qué se saca o se mete plata en un puesto de
  * feria: quedan cortas a propósito para no pedir scroll y para no taparle el
  * campo de escribir a mano a quien prefiere tipear la suya. Vacío en retail: ahí
- * el motivo ya sale del cierre formal (`copyMotivoMovimiento`) y esta ola no tocó
- * ese flujo.
+ * el motivo ya sale del cierre formal (`copyMotivoMovimiento`).
  */
 internal fun motivosDeUnToque(feria: Boolean, esRetiro: Boolean): List<String> {
     if (!feria) return emptyList()

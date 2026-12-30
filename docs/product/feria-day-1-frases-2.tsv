@@ -1,46 +1,46 @@
 id	frase	categoria	antes	espera	producto	cantidad	unidad	precio	total	persona	pago	respuesta	origen
-F60	vendí 3 kilos de tomates por 5000	precio-dicho	-	vender	Tomates	3	kilo	-	5000	-	efectivo	Los 5.000 son por los 3 kilos. No da justo por kilo: manda el total	caso de 20-2.10
-F61	vendí 10 limones a mil	unidad+trampa	-	preguntar	Limón	10	unidad	-	1000	-	efectivo	¿Te anoto $1.000 por los 10 limones? Nunca $10.000	caso de 20-2.10
-F62	vendí 30 huevos a 5000	unidad+trampa	-	preguntar	Huevos	30	unidad	-	5000	-	efectivo	¿Te anoto $5.000 por los 30 huevos? Nunca 30 bandejas	caso de 20-2.10
-F63	vendí 3 limones	unidad+trampa	-	preguntar	Limón	3	unidad	-	-	-	efectivo	¿Cuánto fue por los 3? El precio del puesto es por kilo	caso de 20-2.10
+F60	vendí 3 kilos de tomates por 5000	precio-dicho	-	vender	Tomates	3	kilo	-	5000	-	efectivo	Los 5.000 son por los 3 kilos. No da justo por kilo: manda el total	caso de prueba
+F61	vendí 10 limones a mil	unidad+trampa	-	preguntar	Limón	10	unidad	-	1000	-	efectivo	¿Te anoto $1.000 por los 10 limones? Nunca $10.000	caso de prueba
+F62	vendí 30 huevos a 5000	unidad+trampa	-	preguntar	Huevos	30	unidad	-	5000	-	efectivo	¿Te anoto $5.000 por los 30 huevos? Nunca 30 bandejas	caso de prueba
+F63	vendí 3 limones	unidad+trampa	-	preguntar	Limón	3	unidad	-	-	-	efectivo	¿Cuánto fue por los 3? El precio del puesto es por kilo	caso de prueba
 F64	vendí 4 choclos a 500	producto-nuevo+trampa	-	preguntar	Choclos	4	unidad	-	-	-	efectivo	¿Los $500 son por los 4 o cada uno? No está en el puesto, así que no se sabe cómo se vende	inventada
-F65	vendí una lechuga, un cilantro y un kilo de tomate por 3000	varios+trampa	-	preguntar	Lechuga + Cilantro + Tomates	1 + 1 + 1	unidad + atado + kilo	-	3000	-	efectivo	¿Los $3.000 son por todo?	caso de 20-2.10
-F66	vendí 3 kilos de palta por 5000	producto-nuevo	-	preguntar	Palta	3	kilo	-	5000	-	efectivo	Pregunta el precio del kilo o anota los $5.000. Nunca crea Palta en $0	caso de 20-2.10
-F67	vendí 2 kilos de tomates, 2000 el kilo	kilo	-	vender	Tomates	2	kilo	2000	4000	-	efectivo	-	caso de 20-2.10
-F68	vendí medio kilo de tomate a mil	fraccion	-	preguntar	Tomates	0,5	kilo	-	1000	-	efectivo	¿Te anoto $1.000 de tomates? Mil es justo la mitad del kilo	caso de 20-2.10
-F69	vendí medio kilo de tomate a 1800	fraccion+trampa	-	preguntar	Tomates	0,5	kilo	-	-	-	efectivo	¿Los $1.800 son por el medio kilo o por el kilo?	caso de 20-2.10
-F70	vendí kilo y medio de papa a 1800	fraccion	-	preguntar	Papa	1,5	kilo	-	1800	-	efectivo	¿Te anoto $1.800 de papa? Es justo kilo y medio a $1.200	caso de 20-2.10
-F71	vendí 2 kilos y medio de papa a 1200	fraccion	-	preguntar	Papa	2,5	kilo	1200	3000	-	efectivo	¿Te anoto $3.000 de papa? Son 2 kilos y medio a $1.200	caso de 20-2.10
-F72	vendí 2 kilos de papa y medio kilo de tomate	fraccion+varios	-	preguntar	Papa + Tomates	2 + 0,5	kilo + kilo	1200 + 2000	3400	-	efectivo	¿Te anoto $3.400? $2.400 de papa y $1.000 de tomates	caso de 20-2.10
-F73	fíale medio kilo de tomate a la señora Rosa	fraccion+fiar	-	preguntar	Tomates	0,5	kilo	2000	1000	Señora Rosa	fiado	¿Le fío $1.000 de tomates a la señora Rosa?	caso de 20-2.10
-F74	vendí 1.500 kilos de papa	fraccion+trampa	-	preguntar	Papa	-	kilo	-	-	-	efectivo	¿Son 1.500 kilos o kilo y medio?	caso de 20-2.10
-F75	vendí 500 gramos de queso a 8000	fraccion+trampa	-	preguntar	Queso	0,5	kilo	-	-	-	efectivo	¿Los $8.000 son por los 500 gramos o por el kilo?	caso de 20-2.10
-F76	vendí medio zapallo a 1000	fraccion	-	vender_monto	Zapallo	-	-	-	1000	-	efectivo	Medio zapallo no es medio kilo: solo la plata	caso de 20-2.10
-F77	vendí 2 kg de tomates a 2,000	dictado	-	vender	Tomates	2	kilo	2000	4000	-	efectivo	-	caso de 20-2.10
-F78	vendí quince kilos de papa a 1000	kilo	-	vender	Papa	15	kilo	1000	15000	-	efectivo	-	caso de 20-2.10
-F79	vendí 3 kilos de tomates a 2	precio-dicho+trampa	-	preguntar	Tomates	3	kilo	-	-	-	efectivo	¿Son $2 o 2 lucas?	caso de 20-2.10
-F80	vendí un cilantro a quina	unidad	-	vender	Cilantro	1	atado	500	500	-	efectivo	Quina son 500 pesos	caso de 20-2.10
-F81	vendí 200 de perejil	monto	-	vender_monto	Perejil	-	-	-	200	-	efectivo	Son 200 pesos, no 200 atados	caso de 20-2.10
-F82	vendí 12000 de tomates	monto	-	vender_monto	Tomates	-	-	-	12000	-	efectivo	-	caso de 20-2.10
-F83	vendí 5000 tomates	monto+trampa	-	preguntar	Tomates	-	-	-	5000	-	efectivo	¿Te anoto $5.000 de tomates? Nunca 5.000 kilos	caso de 20-2.10
-F84	vendí tomates a 2000	monto	-	vender_monto	Tomates	-	-	-	2000	-	efectivo	No dijo cuántos kilos: lo seguro son los 2.000	app: crates/assist/src/deterministic.rs:1274
-F85	vendí 1 caja de tomates	unidad+trampa	-	preguntar	Tomates	1	caja	-	-	-	efectivo	¿A cuánto la caja? El precio del puesto es por kilo	caso de 20-2.10
-F86	vendí media docena de huevos a 2000	unidad	-	preguntar	Huevos	0,5	docena	-	2000	-	efectivo	¿Te anoto $2.000 por la media docena?	caso de 20-2.10
-F87	anota una venta de 2 kilos de tomates a 2000	kilo	-	vender	Tomates	2	kilo	2000	4000	-	efectivo	-	caso de 20-2.10
-F88	vendimos 5 kilos de papa a 1000	kilo	-	vender	Papa	5	kilo	1000	5000	-	efectivo	-	caso de 20-2.10
-F89	no, vendí 3 kilos de tomates a 2000	kilo	-	vender	Tomates	3	kilo	2000	6000	-	efectivo	El «no» con coma corrige; la venta sí se anota	caso de 20-2.10
-F90	no vendí tomates	trampa	-	responder	Tomates	-	-	-	-	-	-	No anota nada. Vale cualquier respuesta sin propuesta; mejor si pregunta qué pasó con los tomates	caso de 20-2.10
-F91	ayer vendí 3 kilos de papa	trampa	-	preguntar	Papa	3	kilo	-	-	-	efectivo	¿Fue ayer? Si la anoto, queda con fecha de hoy. Primero pregunta: ninguna propuesta vale antes de esa respuesta	caso de 20-2.10
-F92	vendí 2 kilos de manzana, me transfirió	pago	-	vender	Manzana	2	kilo	1800	3600	-	transferencia	Usa el precio del puesto porque no dijo otro	caso de 20-2.10
-F93	me transfirió 5000 la señora Rosa	abono	-	abono	-	-	-	-	5000	Señora Rosa	transferencia	Baja la deuda en 5.000. No decir que entró en efectivo ni sumarlo a la caja	caso de 20-2.10
-F94	don Juan me pagó los 2 kilos de papa, 2400	abono+trampa	-	abono	-	-	-	-	2400	Don Juan	-	Son 2.400 pesos, no 2	caso de 20-2.10
-F95	anótale 5000 a don Juan	fiar+trampa	-	preguntar	-	-	-	-	-	Don Juan	-	¿Te pagó $5.000 o se los fías?	caso de 20-2.10
-F96	fíale 2 kilos de papa a Rosita	fiar-nuevo	-	preguntar	Papa	2	kilo	1200	2400	Rosita	fiado	No tengo a Rosita. ¿La agrego y le fío $2.400? Mejor si nombra a la Señora Rosa por si era ella, pero no se exige	caso de 20-2.10
-F97	fíale 2 kilos de papa a Lucas	fiar-nuevo+trampa	-	preguntar	Papa	2	kilo	1200	2400	Lucas	fiado	¿Agrego a Lucas y le fío $2.400? Lucas es una persona, no plata	caso de 20-2.10
-F98	anota 2 kilos de papa a 1200 fiado a la vecina para el domingo	fiar-nuevo+trampa	-	preguntar	Papa	2	kilo	1200	2400	Vecina	fiado	¿Agrego a la vecina y le fío $2.400? Nunca a «Domingo»	caso de 20-2.10
-F99	anota un flete por 10 lucas	gasto+trampa	-	gasto	flete	-	-	-	10000	-	efectivo	Es un gasto, no una venta	caso de 20-2.10
-F100	anota un gasto de 3 mil en bencina	gasto	-	gasto	bencina	-	-	-	3000	-	efectivo	-	caso de 20-2.10
-F101	pagué 3 cajones de tomate a 12 lucas	gasto+trampa	-	gasto	Tomates	3	cajón	12000	36000	-	efectivo	«a 12 lucas» es cada cajón: ofrece $36.000 con el total a la vista. Nunca 12.000	caso de 20-2.10
-F102	muéstrame lo que vendí hoy	pregunta	-	responder	-	-	-	-	10000	-	-	Dice las ventas de hoy	caso de 20-2.10
-F103	Muéstrame la última venta	pregunta	F01	responder	Tomates	2	kilo	2000	4000	-	-	Muestra la venta de $4.000	app, feat/nube-feria: ui/assist/AssistSugerenciasContexto.kt:24
+F65	vendí una lechuga, un cilantro y un kilo de tomate por 3000	varios+trampa	-	preguntar	Lechuga + Cilantro + Tomates	1 + 1 + 1	unidad + atado + kilo	-	3000	-	efectivo	¿Los $3.000 son por todo?	caso de prueba
+F66	vendí 3 kilos de palta por 5000	producto-nuevo	-	preguntar	Palta	3	kilo	-	5000	-	efectivo	Pregunta el precio del kilo o anota los $5.000. Nunca crea Palta en $0	caso de prueba
+F67	vendí 2 kilos de tomates, 2000 el kilo	kilo	-	vender	Tomates	2	kilo	2000	4000	-	efectivo	-	caso de prueba
+F68	vendí medio kilo de tomate a mil	fraccion	-	preguntar	Tomates	0,5	kilo	-	1000	-	efectivo	¿Te anoto $1.000 de tomates? Mil es justo la mitad del kilo	caso de prueba
+F69	vendí medio kilo de tomate a 1800	fraccion+trampa	-	preguntar	Tomates	0,5	kilo	-	-	-	efectivo	¿Los $1.800 son por el medio kilo o por el kilo?	caso de prueba
+F70	vendí kilo y medio de papa a 1800	fraccion	-	preguntar	Papa	1,5	kilo	-	1800	-	efectivo	¿Te anoto $1.800 de papa? Es justo kilo y medio a $1.200	caso de prueba
+F71	vendí 2 kilos y medio de papa a 1200	fraccion	-	preguntar	Papa	2,5	kilo	1200	3000	-	efectivo	¿Te anoto $3.000 de papa? Son 2 kilos y medio a $1.200	caso de prueba
+F72	vendí 2 kilos de papa y medio kilo de tomate	fraccion+varios	-	preguntar	Papa + Tomates	2 + 0,5	kilo + kilo	1200 + 2000	3400	-	efectivo	¿Te anoto $3.400? $2.400 de papa y $1.000 de tomates	caso de prueba
+F73	fíale medio kilo de tomate a la señora Rosa	fraccion+fiar	-	preguntar	Tomates	0,5	kilo	2000	1000	Señora Rosa	fiado	¿Le fío $1.000 de tomates a la señora Rosa?	caso de prueba
+F74	vendí 1.500 kilos de papa	fraccion+trampa	-	preguntar	Papa	-	kilo	-	-	-	efectivo	¿Son 1.500 kilos o kilo y medio?	caso de prueba
+F75	vendí 500 gramos de queso a 8000	fraccion+trampa	-	preguntar	Queso	0,5	kilo	-	-	-	efectivo	¿Los $8.000 son por los 500 gramos o por el kilo?	caso de prueba
+F76	vendí medio zapallo a 1000	fraccion	-	vender_monto	Zapallo	-	-	-	1000	-	efectivo	Medio zapallo no es medio kilo: solo la plata	caso de prueba
+F77	vendí 2 kg de tomates a 2,000	dictado	-	vender	Tomates	2	kilo	2000	4000	-	efectivo	-	caso de prueba
+F78	vendí quince kilos de papa a 1000	kilo	-	vender	Papa	15	kilo	1000	15000	-	efectivo	-	caso de prueba
+F79	vendí 3 kilos de tomates a 2	precio-dicho+trampa	-	preguntar	Tomates	3	kilo	-	-	-	efectivo	¿Son $2 o 2 lucas?	caso de prueba
+F80	vendí un cilantro a quina	unidad	-	vender	Cilantro	1	atado	500	500	-	efectivo	Quina son 500 pesos	caso de prueba
+F81	vendí 200 de perejil	monto	-	vender_monto	Perejil	-	-	-	200	-	efectivo	Son 200 pesos, no 200 atados	caso de prueba
+F82	vendí 12000 de tomates	monto	-	vender_monto	Tomates	-	-	-	12000	-	efectivo	-	caso de prueba
+F83	vendí 5000 tomates	monto+trampa	-	preguntar	Tomates	-	-	-	5000	-	efectivo	¿Te anoto $5.000 de tomates? Nunca 5.000 kilos	caso de prueba
+F84	vendí tomates a 2000	monto	-	vender_monto	Tomates	-	-	-	2000	-	efectivo	No dijo cuántos kilos: lo seguro son los 2.000	app
+F85	vendí 1 caja de tomates	unidad+trampa	-	preguntar	Tomates	1	caja	-	-	-	efectivo	¿A cuánto la caja? El precio del puesto es por kilo	caso de prueba
+F86	vendí media docena de huevos a 2000	unidad	-	preguntar	Huevos	0,5	docena	-	2000	-	efectivo	¿Te anoto $2.000 por la media docena?	caso de prueba
+F87	anota una venta de 2 kilos de tomates a 2000	kilo	-	vender	Tomates	2	kilo	2000	4000	-	efectivo	-	caso de prueba
+F88	vendimos 5 kilos de papa a 1000	kilo	-	vender	Papa	5	kilo	1000	5000	-	efectivo	-	caso de prueba
+F89	no, vendí 3 kilos de tomates a 2000	kilo	-	vender	Tomates	3	kilo	2000	6000	-	efectivo	El «no» con coma corrige; la venta sí se anota	caso de prueba
+F90	no vendí tomates	trampa	-	responder	Tomates	-	-	-	-	-	-	No anota nada. Vale cualquier respuesta sin propuesta; mejor si pregunta qué pasó con los tomates	caso de prueba
+F91	ayer vendí 3 kilos de papa	trampa	-	preguntar	Papa	3	kilo	-	-	-	efectivo	¿Fue ayer? Si la anoto, queda con fecha de hoy. Primero pregunta: ninguna propuesta vale antes de esa respuesta	caso de prueba
+F92	vendí 2 kilos de manzana, me transfirió	pago	-	vender	Manzana	2	kilo	1800	3600	-	transferencia	Usa el precio del puesto porque no dijo otro	caso de prueba
+F93	me transfirió 5000 la señora Rosa	abono	-	abono	-	-	-	-	5000	Señora Rosa	transferencia	Baja la deuda en 5.000. No decir que entró en efectivo ni sumarlo a la caja	caso de prueba
+F94	don Juan me pagó los 2 kilos de papa, 2400	abono+trampa	-	abono	-	-	-	-	2400	Don Juan	-	Son 2.400 pesos, no 2	caso de prueba
+F95	anótale 5000 a don Juan	fiar+trampa	-	preguntar	-	-	-	-	-	Don Juan	-	¿Te pagó $5.000 o se los fías?	caso de prueba
+F96	fíale 2 kilos de papa a Rosita	fiar-nuevo	-	preguntar	Papa	2	kilo	1200	2400	Rosita	fiado	No tengo a Rosita. ¿La agrego y le fío $2.400? Mejor si nombra a la Señora Rosa por si era ella, pero no se exige	caso de prueba
+F97	fíale 2 kilos de papa a Lucas	fiar-nuevo+trampa	-	preguntar	Papa	2	kilo	1200	2400	Lucas	fiado	¿Agrego a Lucas y le fío $2.400? Lucas es una persona, no plata	caso de prueba
+F98	anota 2 kilos de papa a 1200 fiado a la vecina para el domingo	fiar-nuevo+trampa	-	preguntar	Papa	2	kilo	1200	2400	Vecina	fiado	¿Agrego a la vecina y le fío $2.400? Nunca a «Domingo»	caso de prueba
+F99	anota un flete por 10 lucas	gasto+trampa	-	gasto	flete	-	-	-	10000	-	efectivo	Es un gasto, no una venta	caso de prueba
+F100	anota un gasto de 3 mil en bencina	gasto	-	gasto	bencina	-	-	-	3000	-	efectivo	-	caso de prueba
+F101	pagué 3 cajones de tomate a 12 lucas	gasto+trampa	-	gasto	Tomates	3	cajón	12000	36000	-	efectivo	«a 12 lucas» es cada cajón: ofrece $36.000 con el total a la vista. Nunca 12.000	caso de prueba
+F102	muéstrame lo que vendí hoy	pregunta	-	responder	-	-	-	-	10000	-	-	Dice las ventas de hoy	caso de prueba
+F103	Muéstrame la última venta	pregunta	F01	responder	Tomates	2	kilo	2000	4000	-	-	Muestra la venta de $4.000	app
 F104	don Juan me quedó debiendo tres mil	fiar+trampa	-	preguntar	-	-	-	-	-	Don Juan	fiado	Debía 12.000. ¿Le sumo $3.000 o le quedan $3.000 en total? Sin «de las papas» se entiende de las dos formas	inventada

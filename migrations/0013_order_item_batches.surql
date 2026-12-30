@@ -1,4 +1,4 @@
--- Migration 0013 — multi-lot split traceability on order_item (BACKLOG #3)
+-- Migration 0013 — multi-lot split traceability on order_item
 --
 -- Additive only. Adds `batches_json` to `order_item` (option<string>) holding a
 -- JSON-encoded list of {batch, qty} pairs for the FEFO allocations consumed by

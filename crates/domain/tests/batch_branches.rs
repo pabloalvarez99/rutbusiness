@@ -1,6 +1,6 @@
 //! LOTES / FEFO por sucursal (migración 0042).
 //!
-//! La V2 (0041) hizo el stock por sucursal un ledger de CANTIDADES: la sucursal
+//! La migración 0041 hizo el stock por sucursal un ledger de CANTIDADES: la sucursal
 //! no podía vender más de lo suyo, pero la elección de LOTE seguía siendo
 //! global — vender en A podía descontar el frasco que está en B. Estos tests
 //! sellan que el lote tiene domicilio:
@@ -208,7 +208,7 @@ async fn assert_lotes_cuadran(db: &Db, tenant: &Thing, product: &str, branch: Op
 
 // --- 1. FEFO acotado a la sucursal -----------------------------------------
 
-/// EL TEST DE LA LANE. La sucursal B tiene el lote que vence ANTES. Vender en A
+/// El caso central. La sucursal B tiene el lote que vence ANTES. Vender en A
 /// debe consumir el lote de A igual — el frasco que el cajero de A tiene en la
 /// mano — y no tocar el de B.
 #[tokio::test]

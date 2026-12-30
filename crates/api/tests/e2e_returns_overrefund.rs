@@ -1,25 +1,11 @@
 //! E2E scenario 6 — refund accumulation + over-refund guard.
 //!
 //! A sale of qty=5 is refunded. The domain guard
-//! (`sales::service::create_refund`) compares refunded qty per product against
-//! what the linked order sold and rejects an over-refund.
+//! (`sales::service::create_refund`) compares the refunded qty per product,
+//! including earlier refunds of the same order, against what the order sold.
 //!
-//! Driven through `domain::sales::service` (the HTTP routes `POST /pos/sale` +
-//! `POST /pos/returns` are role-gated and currently 500 — BUG-001; the guard
-//! logic lives in the domain layer).
-//!
-//! ## What this run discovered (BUG-005, high)
-//! The guard only sums the items WITHIN THE CURRENT request against the sold
-//! qty; it never looks at prior `devolucion` rows for the same order. So two
-//! sequential partial refunds of 3 (total 6 > 5 sold) BOTH succeed — an
-//! over-refund / refund-fraud vector. The cross-request test below asserts the
-//! correct behavior and is `#[ignore]`d under BUG-005. The single-request guard
-//! (refund 6 in one call) DOES work — that is the green test.
-//!
-//! NOTE on the contract: the (working) single-request rejection is a
-//! `DomainError::Invalid` → HTTP 400 `INVALID_INPUT` with a Spanish "excede lo
-//! vendido" message (NOT a 409/`OVER_REFUND`). Asserted as-is; the status-code
-//! choice is a spec discrepancy noted in the report, not a correctness bug.
+//! The rejection is a `DomainError::Invalid` → HTTP 400 `INVALID_INPUT` with a
+//! Spanish "excede lo vendido" message.
 
 mod e2e_common;
 
@@ -166,11 +152,7 @@ async fn single_request_over_refund_is_blocked() {
     );
 }
 
-/// BUG-005 (high): the over-refund guard ignores PRIOR refunds for the same
-/// order. Returning 3 then 3 again (total 6 > 5 sold) BOTH succeed today — an
-/// over-refund / refund-fraud vector. Correct behavior asserted; ignored until
-/// the guard accumulates already-refunded quantities (sum existing
-/// `devolucion_item.quantity` for the order's products).
+/// Two partial refunds that together exceed the sold qty: the second is rejected.
 #[tokio::test]
 async fn cross_request_over_refund_should_be_blocked() {
     let (db, tenant, pid, order, _tdb) = setup().await;

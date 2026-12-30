@@ -1,11 +1,11 @@
 // Devoluciones view — refunds / returns over POS sales.
 //   A list of recent devoluciones (fecha, orden, tipo, motivo, método, total) +
-//   a "Nueva devolución" modal driven by the original sale's boleta: enter the
-//   order id → "Cargar boleta" pulls its line items → pick quantities to refund
+//   a "Nueva devolución" modal driven by the original sale: enter the
+//   order id → "Buscar venta" pulls its line items → pick quantities to refund
 //   per line → motivo + tipo + método → confirm.
 //
 // Restock note: the server REQUIRES a product id on a line to return it to stock,
-// and the boleta projection carries none — so refunds here record the money +
+// and the receipt projection carries none — so refunds here record the money +
 // flip the order to `refunded` but do NOT restock. Re-stock sellable goods via
 // Inventario → Ajustar stock. (Surfaced in the modal.)
 // Spanish throughout, CLP via ../format. Same skeleton → fetch → swap pattern.
@@ -53,7 +53,7 @@ export function restockControlHtml(physicalStock: boolean): string {
           <input id="dev-f-restock" type="checkbox" disabled />
           <span>Reingresar al stock</span>
         </label>
-        <p class="muted dev-restock-note">No disponible desde la boleta: no identifica el producto (sólo nombre). Reingresa el stock vendible vía Inventario → Ajustar stock.</p>`;
+        <p class="muted dev-restock-note">No disponible desde la venta: no identifica el producto (sólo nombre). Reingresa el stock vendible vía Inventario → Ajustar stock.</p>`;
 }
 
 const METODO_OPTS: { value: string; label: string }[] = [
@@ -159,7 +159,7 @@ function devolucionRow(d: Devolucion): string {
   `;
 }
 
-/** "Nueva devolución" modal — load a sale's boleta, pick quantities, refund. */
+/** "Nueva devolución" modal — load a sale, pick quantities, refund. */
 function openRefundModal(
   modalHost: HTMLElement,
   serverUrl: string,
@@ -174,10 +174,10 @@ function openRefundModal(
           <label class="modal-label" for="dev-f-order">Número de orden</label>
           <div class="dev-order-row">
             <input id="dev-f-order" type="text" placeholder="order:xxxx o el id de la venta" autocomplete="off" />
-            <button type="button" class="btn-ghost" id="dev-f-load">Cargar boleta</button>
+            <button type="button" class="btn-ghost" id="dev-f-load">Buscar venta</button>
           </div>
         </div>
-        <div id="dev-f-items"><p class="empty">Carga una boleta para elegir qué devolver.</p></div>
+        <div id="dev-f-items"><p class="empty">Busca una venta para elegir qué devolver.</p></div>
         <div class="dev-fields-grid">
           <div class="modal-field">
             <span class="modal-label">Tipo</span>
@@ -214,7 +214,7 @@ function openRefundModal(
     </div>
   `;
 
-  // Escape closes the modal (Enter is contextual: it loads the boleta from the
+  // Escape closes the modal (Enter is contextual: it loads the sale from the
   // order field), so a mouseless operator can always back out.
   const detachKeys = bindModalKeys(() => close());
   const close = () => {
@@ -262,7 +262,7 @@ function openRefundModal(
     Array.from(itemsHost.querySelectorAll<HTMLInputElement>(".dev-l-qty")).map((el) =>
       Number(el.value),
     );
-  // Align the loaded boleta items with the typed quantities into the pure draft
+  // Align the loaded sale items with the typed quantities into the pure draft
   // model, so tipo-derivation and validation are single-sourced with the tests.
   const draftLines = (): RefundDraftLine[] => {
     if (!receipt) return [];
@@ -319,13 +319,13 @@ function openRefundModal(
   });
 
   saveBtn.addEventListener("click", async () => {
-    if (!receipt) return fail("Carga una boleta primero.");
+    if (!receipt) return fail("Busca una venta primero.");
     const motivo = motivoEl.value.trim();
     if (motivo === "") return fail("El motivo es obligatorio.");
 
     // Validate + build the refund lines with the same pure logic the tests drive.
     // restock only sticks when the toggle is on AND the line identifies a product
-    // (boleta lines don't, so it stays false — the toggle is disabled).
+    // (receipt lines don't, so it stays false — the toggle is disabled).
     const validated = validateRefund(draftLines(), { restock: restockEl?.checked ?? false });
     if (!validated.ok) return fail(validated.error);
     const items: RefundItem[] = validated.value.items;
@@ -336,8 +336,8 @@ function openRefundModal(
     try {
       // `tipo` on the wire is the MOTIVO axis the schema asserts
       // (venta|cancelacion|garantia|error) — NOT the total/parcial scope. A POS
-      // counter return is `venta`. Sending the scope here 500'd every return
-      // (BUG-paul-001). The Total/Parcial badge stays a pre-submit hint only.
+      // counter return is `venta`. Sending the scope here 500'd every return.
+      // The Total/Parcial badge stays a pre-submit hint only.
       await createRefund(serverUrl, motivo, items, {
         order: receipt.order_id,
         tipo: DEFAULT_RETURN_MOTIVO,
@@ -356,7 +356,7 @@ function openRefundModal(
 
 function renderItemRows(host: HTMLElement, receipt: Receipt): void {
   if (receipt.items.length === 0) {
-    host.innerHTML = `<p class="empty">La boleta no tiene ítems.</p>`;
+    host.innerHTML = `<p class="empty">La venta no tiene ítems.</p>`;
     return;
   }
   const rows = receipt.items
@@ -373,7 +373,7 @@ function renderItemRows(host: HTMLElement, receipt: Receipt): void {
     .join("");
   host.innerHTML = `
     <div class="modal-field">
-      <label class="modal-label">Ítems a devolver (boleta <span class="rb-num">${escapeHtml(receipt.folio_or_number)}</span>)</label>
+      <label class="modal-label">Ítems a devolver (venta <span class="rb-num">${escapeHtml(receipt.folio_or_number)}</span>)</label>
       <div class="po-lines">${rows}</div>
     </div>
   `;

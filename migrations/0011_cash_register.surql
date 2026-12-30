@@ -1,4 +1,4 @@
--- pharma-server 0011: cash register (Fase 6 — caja apertura/cierre/arqueo).
+-- pharma-server 0011: cash register (caja apertura/cierre/arqueo).
 --
 -- A `cash_register_session` represents a counter shift: opened with the
 -- starting cash float (`opening_cash`), closed with the counted physical

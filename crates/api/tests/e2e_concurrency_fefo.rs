@@ -1,42 +1,19 @@
 //! E2E scenario 2 — concurrent POS sales against a single batch-tracked SKU.
 //!
-//! Fires N parallel `domain::sales::service::post_sale` calls (each 1 unit) at
-//! the in-process sale path and asserts the FEFO/stock invariants hold under
-//! contention. The `product_batch.stock ASSERT >= 0` (migration 0004) is the
-//! oversell guard; `product.stock` itself carries NO assert (migration 0003),
-//! so this is the canonical hunt for the SurrealKv write-write race documented
-//! in project memory (`crates/dte/src/caf.rs::ASSIGN_LOCK`).
+//! Fires N parallel `domain::sales::service::post_sale` calls (each 1 unit) and
+//! asserts the FEFO/stock invariants hold under contention. The
+//! `product_batch.stock ASSERT >= 0` (migration 0004) is the oversell guard;
+//! `product.stock` carries no assert (migration 0003).
 //!
-//! Why the domain layer and not HTTP: `POST /api/v1/pos/sale` is role-gated and
-//! currently 500s (BUG-001). The race we are probing lives entirely in
-//! `post_sale` / `apply_sale`, so driving that fn directly is both faithful and
-//! unaffected by BUG-001. The same calls flow through the HTTP route verbatim
-//! once BUG-001 is fixed.
-//!
-//! ## What this run discovered (BUG-003, high)
-//! Under heavy contention the SurrealKv MVCC engine detects the write-write
-//! conflict on `product_batch.stock` / `product.stock` and ABORTS the losing
-//! transactions with a *retryable* error
-//! (`Failed to commit transaction due to a read or write conflict`). The sale
-//! path does NOT retry and does NOT serialize (no global `tokio::Mutex` like
-//! `crates/dte/src/caf.rs::ASSIGN_LOCK`), so ~59/60 concurrent sales fail with
-//! `DomainError::Db` → HTTP 500 instead of succeeding or returning a clean
-//! `INSUFFICIENT_STOCK`. The two strict tests below assert the CORRECT behavior
-//! and are `#[ignore]`d under BUG-003.
-//!
-//! Worse, the cached `product.stock` counter is itself CORRUPTED under the race
-//! (observed 199 after 2 commits from an initial 100) — concurrent
-//! `UPDATE product SET stock = stock - 1` statements lose updates / leak partial
-//! writes from aborted multi-statement transactions. That is tracked separately
-//! as BUG-004.
+//! SurrealKv aborts the losing side of a write-write conflict with a retryable
+//! error, so the sale path serializes per tenant (`domain::locks`).
 //!
 //! Invariants:
-//! * (BUG-003, ignored) exactly `min(stock,N)` succeed, rest InsufficientStock,
+//! * exactly `min(stock, N)` sales succeed, the rest get `InsufficientStock`,
 //!   none fail with an internal/DB error;
-//! * (BUG-004, ignored) `product.stock == initial - committed sales`;
-//! * (green) the AUDIT LEDGER stays consistent with the committed sales: one
-//!   `stock_movement` per commit, `sum(delta) == -committed`, distinct order ids,
-//!   and never more commits than stock allows.
+//! * `product.stock == initial - committed sales`;
+//! * one `stock_movement` per commit, `sum(delta) == -committed`, distinct order
+//!   ids, and never more commits than stock allows.
 
 mod e2e_common;
 
@@ -194,19 +171,14 @@ async fn batch_stock(db: &db::Db, code: &str) -> i64 {
 }
 
 /// Classify a failure as "expected stock exhaustion" vs "internal/DB error"
-/// (the latter is the cryptic-500 equivalent the task asks us to rule out).
+/// (the latter is the cryptic-500 equivalent these tests rule out).
 fn is_internal(e: &DomainError) -> bool {
     matches!(e, DomainError::Db(_) | DomainError::Other(_))
 }
 
-/// GREEN: the LEDGER invariants that still hold under contention even though
-/// the cached `product.stock` counter is corrupted by the race (see
-/// BUG-003 / BUG-004). For every *committed* sale there is exactly one
-/// `stock_movement(reason='sale', delta=-1)` and a distinct order row — the
-/// audit trail never invents or drops rows, and no more sales commit than the
-/// stock allows. (We deliberately do NOT assert the value of `product.stock`
-/// here; that counter diverges under the race — that divergence is BUG-004,
-/// asserted in its own ignored test.)
+/// Ledger invariants under contention: for every committed sale there is exactly
+/// one `stock_movement(reason='sale', delta=-1)` and a distinct order row, and no
+/// more sales commit than the stock allows.
 #[tokio::test(flavor = "multi_thread", worker_threads = 8)]
 async fn concurrent_sales_ledger_is_consistent_with_committed_sales() {
     let (db, tenant, pid, _tdb) = setup(100).await;
@@ -235,12 +207,8 @@ async fn concurrent_sales_ledger_is_consistent_with_committed_sales() {
     assert_eq!(sum, -successes, "sum of sale deltas == -(committed sales)");
 }
 
-/// BUG-004 (high): under contention `product.stock` does NOT equal
-/// `initial - committed sales`. Observed: 2 sales commit but `product.stock`
-/// reads 199 (initial 100) — the concurrent `UPDATE product SET stock=stock-1`
-/// statements lose updates / leak partial writes from aborted multi-statement
-/// transactions in kv-surrealkv, corrupting the cached counter. Correct
-/// behavior asserted here; ignored until the sale path serializes or retries.
+/// Under contention `product.stock` must equal the initial stock minus the
+/// committed sales.
 #[tokio::test(flavor = "multi_thread", worker_threads = 8)]
 async fn concurrent_sales_keep_product_stock_consistent() {
     let (db, tenant, pid, _tdb) = setup(100).await;

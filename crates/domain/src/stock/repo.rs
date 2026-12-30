@@ -181,7 +181,7 @@ pub async fn branch_stock_qty_many(
 }
 
 /// Reporte "stock por sucursal": una fila por producto con su desglose por local
-/// y el total. El total es la suma del desglose, que por el invariante V2 es
+/// y el total. El total es la suma del desglose, que por el invariante es
 /// `product.stock`.
 pub async fn branch_stock_report(
     db: &Db,

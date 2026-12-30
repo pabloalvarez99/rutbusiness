@@ -90,7 +90,7 @@ fun rbErrorCopy(kind: RbErrorKind, what: String = "esta parte"): RbErrorCopy = w
     //
     // CONDICIÓN QUE ESTE TEXTO EXIGE: la sesión se tiene que cerrar de verdad.
     // El redirect no lo hace el mensaje, lo hace `RutBusinessApp` observando
-    // `sesion.estado`. Ya pasó una vez que faltara — en el cobro (2026-08-09):
+    // `sesion.estado`. Ya pasó una vez que faltara — en el cobro:
     // el cajero quedaba mirando "te vamos a llevar a la pantalla de entrada"
     // para siempre, y sin botón, porque acá `retryLabel` es null.
     //

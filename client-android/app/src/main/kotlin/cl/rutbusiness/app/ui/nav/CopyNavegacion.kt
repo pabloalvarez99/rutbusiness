@@ -15,8 +15,8 @@ package cl.rutbusiness.app.ui.nav
  */
 
 /**
- * Ir a hablarle al negocio. Feria: "Hablar" — la directiva del founder es que
- * la dueña no navega un menú, conversa; "Agente" es la palabra de quien arma
+ * Ir a hablarle al negocio. Feria: "Hablar" — la
+ * dueña no navega un menú, conversa; "Agente" es la palabra de quien arma
  * el software, no de quien vende.
  */
 internal fun etiquetaAgente(feria: Boolean): String = if (feria) "Hablar" else "Agente"

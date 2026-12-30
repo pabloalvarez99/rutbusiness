@@ -8,10 +8,9 @@
 //!
 //! The federation transport (`POST /agent/inbox`) is signature-authenticated,
 //! NOT JWT/role-gated, so po.create / po.status run over HTTP. The operator
-//! transitions (`/api/v1/agent-orders/<id>/accept|fulfill`) ARE role-gated and
-//! 500 today (BUG-001), so they are driven via `domain::agent_orders::service`.
+//! transitions are driven via `domain::agent_orders::service`.
 //!
-//! Bug-hunt:
+//! Also covered:
 //! * po.create naming a tenant that did NOT opt into federation → 403;
 //! * a tampered (invalid-signature) envelope → 401.
 
@@ -134,7 +133,7 @@ async fn full_po_lifecycle_received_accepted_fulfilled() {
     assert_eq!(rows[0].peer_did, buyer.did());
     assert_eq!(rows[0].status, "received");
 
-    // 2) Operator B accepts (domain — the HTTP route is role-gated, BUG-001).
+    // 2) Operator B accepts (domain layer).
     let accepted = domain::agent_orders::service::decide(&db, &tenant, &order_id, "accepted")
         .await
         .expect("operator accept");

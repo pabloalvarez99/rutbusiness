@@ -132,8 +132,7 @@ class GastosViewModel(
     /**
      * Medianoche UTC del día 1 del mes en que cae [milisDeEpoca].
      *
-     * [DiaUtc] no tiene esta función — es de la ola 28 y no se toca (ver
-     * encargo) — así que se escribe acá, con el mismo algoritmo de Hinnant que
+     * [DiaUtc] no tiene esta función, así que se escribe acá, con el mismo algoritmo de Hinnant que
      * usa `DiaUtc.fechaCivil` (privado, no se puede llamar desde afuera) pero
      * en la dirección inversa: de `(año, mes, día)` a días de época.
      */

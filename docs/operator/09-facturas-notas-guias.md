@@ -1,8 +1,3 @@
----
-title: 09 · Facturas, notas y guías: qué puedes hacer hoy
-audience: dueños y administradores
----
-
 # Facturas, notas y guías: qué puedes hacer hoy
 
 RutBusiness todavía no envía facturas, notas ni guías al SII, con ningún plan. No le
@@ -14,11 +9,6 @@ multar.
 > **¿Vendes en una feria libre?** Tus reglas pueden ser otras. Antes de inscribirte
 > en cualquier cosa, mira la [página del SII para
 > ferias](https://www.sii.cl/destacados/ferias_libres/index_ferias.html).
-
-> **Si todavía ves los botones** «Enviar SII» o «Consultar», no los uses: no
-> funcionan. Tampoco pagues un plan por ellos. Si la pantalla te pide folios, un CAF
-> o un certificado, no los compres ni los pidas para RutBusiness: aquí todavía no te
-> sirven.
 
 ## Qué puedes hacer con un documento firmado aquí
 

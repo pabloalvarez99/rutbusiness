@@ -1,7 +1,6 @@
-// Rubro-select showcase — pure preview/gating model matrix (P4, no DOM).
+// Rubro-select showcase — pure preview/gating model matrix (no DOM).
 //
-// The rubro configurator (docs/strategy/rubro-select-experience.md) is THE
-// vitrina of RutBusiness multi-rubro. configuracion.ts + first-run render the
+// configuracion.ts + first-run render the
 // live "Vista previa de tu ERP" from these pure functions, so locking the model
 // across ALL 8 catalog rubros guarantees: the preview is correct per rubro, both
 // gated verticals map to a real seed pack, service rubros sell without stock, the
@@ -140,7 +139,7 @@ describe("boleta/factura SII — formal rubros; feria can formalize later", () =
     for (const r of ALL_RUBROS) {
       const p = rubroPreview(r);
       const compliance = p.categories.find(
-        (c) => c.label === "Boletas y facturas (SII)",
+        (c) => c.label === "Boletas y facturas",
       )!;
       const hasDte = featuresForRubro(r).dte;
       expect(compliance.on, `${r} SII category`).toBe(hasDte);

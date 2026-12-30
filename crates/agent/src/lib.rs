@@ -1,4 +1,4 @@
-//! Agent identity + signed-envelope foundation (Fase 11 ecosystem).
+//! Agent identity + signed-envelope foundation.
 //!
 //! Each pharma-server install is a sovereign **agent** in a federated mesh of
 //! ERP nodes (pharmacies, suppliers, distributors, labs) where real humans

@@ -1,5 +1,5 @@
 //! Cierres diarios X (parcial, no resetea) y Z (cierra día, resetea
-//! contadores) — subtask 9.1.h.
+//! contadores).
 //!
 //! Reportes puros sobre `&[Dte]`. NO hacen I/O: el caller filtra (por
 //! tenant + fecha) y entrega el slice; las funciones agregan totales,

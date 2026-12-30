@@ -8,7 +8,7 @@ import cl.rutbusiness.app.ui.agente.ASI_SE_FIA
  *
  * Extraído para tests unitarios sin montar Compose: feria se lee como el
  * cuaderno del día (venta, puesto, día); farmacia/minimarket siguen con
- * boleta, caja y el computador del negocio.
+ * caja y el computador del negocio.
  *
  * Nunca en feria: sistema, cajón, arqueo, computador, tablero, KPI, dashboard.
  */
@@ -54,14 +54,14 @@ internal fun cargandoHoy(feria: Boolean): String =
 internal fun tituloVendidoHoy(): String = "Vendiste hoy"
 
 /**
- * Cuántas ventas/boletas del día, en la línea de soporte bajo la cifra grande.
+ * Cuántas ventas del día, en la línea de soporte bajo la cifra grande.
  *
  * @param conteo pedidos del día que mandó el server (`orders`).
  */
-internal fun copyTarjetaConteo(feria: Boolean, conteo: Long): String = when (conteo) {
+internal fun copyTarjetaConteo(conteo: Long): String = when (conteo) {
     0L -> "Todavía no hay ninguna venta."
-    1L -> if (feria) "1 venta." else "1 boleta."
-    else -> if (feria) "$conteo ventas." else "$conteo boletas."
+    1L -> "1 venta."
+    else -> "$conteo ventas."
 }
 
 /** Chip de cómo va contra ayer. */
@@ -92,12 +92,8 @@ internal fun pistaComparacion(feria: Boolean, vendidoAyerFormateado: String?): S
  * Mismos números que la tarjeta: el mensaje tiene que decir lo que la dueña
  * estaba mirando cuando tocó el botón.
  */
-internal fun copyResumenDelDia(feria: Boolean, monto: String, conteo: Long): String =
-    if (feria) {
-        if (conteo == 1L) "$monto en 1 venta" else "$monto en $conteo ventas"
-    } else {
-        if (conteo == 1L) "$monto en 1 boleta" else "$monto en $conteo boletas"
-    }
+internal fun copyResumenDelDia(monto: String, conteo: Long): String =
+    if (conteo == 1L) "$monto en 1 venta" else "$monto en $conteo ventas"
 
 // --- semana (bajo la tarjeta del día) ----------------------------------------
 

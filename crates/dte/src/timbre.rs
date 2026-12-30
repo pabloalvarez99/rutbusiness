@@ -1,5 +1,5 @@
 //! `TimbreElectronico` (TED) — bloque firmado RSA-SHA1 que SII exige inyectado
-//! en cada DTE. Subtask 9.1.b.
+//! en cada DTE.
 //!
 //! Estructura del TED:
 //! ```xml

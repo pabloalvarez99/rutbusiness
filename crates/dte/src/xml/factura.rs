@@ -1,4 +1,4 @@
-//! Factura electrónica tipo 33 — renderer XML SII xsd 1.0 (subtask 9.1.f).
+//! Factura electrónica tipo 33 — renderer XML SII xsd 1.0.
 //!
 //! Además de `render` (33), este módulo expone los builders compartidos que
 //! reusan notas (56/61) y guía de despacho (52): los cuatro tipos comparten

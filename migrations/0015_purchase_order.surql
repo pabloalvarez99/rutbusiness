@@ -1,4 +1,4 @@
--- pharma-server 0015: local purchase orders (Fase 5-full, BACKLOG #8 slice 1).
+-- pharma-server 0015: local purchase orders.
 --
 -- `purchase_order` is a tenant-scoped procurement document against a
 -- `supplier` (migration 0006). The header carries a computed `total`
@@ -7,12 +7,11 @@
 -- string, since a PO is structurally a header + child-line document the
 -- operator edits and audits per line.
 --
--- Status lifecycle: 'draft' (created here). Future BACKLOG #8 slices add
+-- Status lifecycle: 'draft' (created here). Later migrations add
 -- the 'received' transition (stock receipt → product_batch + weighted
 -- average cost recompute + stock_movement) and accounts-payable
--- ('purchase_payment'); 'cancelled' is reserved so those slices need no
--- new enum migration. Recepción/WAC/AP stay deferred — this migration
--- only models creation.
+-- ('purchase_payment'); 'cancelled' is reserved so they need no
+-- new enum migration. This migration only models creation.
 
 DEFINE TABLE purchase_order SCHEMAFULL;
 DEFINE FIELD tenant       ON purchase_order TYPE record<tenant>;

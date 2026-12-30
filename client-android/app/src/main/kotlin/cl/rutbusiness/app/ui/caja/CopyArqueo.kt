@@ -4,10 +4,8 @@ package cl.rutbusiness.app.ui.caja
  * Copy propio de [PasoArqueo] que no vive en [copyArqueoCaja] (`CopyCaja.kt`,
  * ADR-0022): la tranquilidad de que sobrar o faltar no traba el cierre.
  *
- * Archivo nuevo para no tocar `CopyCaja.kt` ni `Diferencia.kt` -son de otro
- * asiento de esta ola-, aunque las tres frases hablan del mismo momento.
  * Todos usan tuteo chileno ("cuenta", "escribe"), igual que `CopyEscaner.kt`
- * y `CopyCuenta.kt` (ver la ola de unificación de acento del 2026-08-16).
+ * y `CopyCuenta.kt`.
  */
 
 /**

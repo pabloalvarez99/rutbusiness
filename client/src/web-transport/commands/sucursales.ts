@@ -1,5 +1,5 @@
 // Web port of commands/sucursales.rs: sucursales, cajas, stock por sucursal y
-// transferencias entre locales (V2 multi-sucursal operativo).
+// transferencias entre locales.
 
 import { base, errorMessage, codedError } from "../errors";
 import {

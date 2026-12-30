@@ -1,10 +1,10 @@
-//! DTE (boleta electrónica SII) HTTP surface — Fase 9.1 wiring.
+//! DTE (boleta electrónica SII) HTTP surface.
 //!
 //! Cablea `crates/dte` (XML + TED + XML-DSig + CAF + cert + SII) a rutas
 //! `/api/v1/dte/*`. Flujo: el POS vende (`POST /pos/sale`) → se emite la
 //! boleta de esa orden (`POST /dte/boletas`) → queda `signed` local (Free
 //! tier OK, ADR-0005: genera + exporta sin pagar) → opcionalmente se envía
-//! al SII (`POST /dte/{id}/send`, tier-gated Pro+ — subtask 9.1.j) y se
+//! al SII (`POST /dte/{id}/send`, tier-gated Pro+) y se
 //! consulta el veredicto (`POST /dte/{id}/poll`).
 //!
 //! Decisiones de wiring:
@@ -12,7 +12,7 @@
 //!   admin_setting `dte.emisor` como JSON (`EmisorConfig`) — reusa el CRUD
 //!   `PUT /api/v1/settings/{key}` existente; cero schema nuevo.
 //! * **Cert**: el blob cifrado de `cert_digital` contiene el PFX/PKCS#12 tal
-//!   cual (`pharma cert import cert.pfx` — parse nativo, subtask 9.1.b.3) o,
+//!   cual (`pharma cert import cert.pfx` — parse nativo) o,
 //!   back-compat, un bundle PEM del workaround previo (`openssl pkcs12
 //!   -nodes`). `KeyMaterial::from_keystore_bytes` detecta el formato.
 //! * **Passphrase** del cert viaja en el request de emisión; nunca se
@@ -553,7 +553,7 @@ pub(crate) struct EmitDocumentoRequest {
 }
 
 /// Emite factura (33), nota de débito (56), nota de crédito (61) o guía de
-/// despacho (52): folio CAF atómico del tipo, render XML (subtask 9.1.f),
+/// despacho (52): folio CAF atómico del tipo, render XML,
 /// TED + firma XML-DSig. Queda `signed` local, enviable vía `/send`
 /// (Business+ para tipos ≠ 39). Boleta 39 NO va por acá (usa
 /// `POST /api/v1/dte/boletas`). Montos se calculan server-side de los items
@@ -1128,10 +1128,10 @@ struct LibroRow {
     monto_total: Decimal,
 }
 
-/// Libro de Ventas mensual (subtask 9.1.g): XML `LibroCompraVenta` SII con
+/// Libro de Ventas mensual: XML `LibroCompraVenta` SII con
 /// todos los DTEs `accepted` del período. Sin movimientos → libro vacío
 /// (caratula + resumen vacío, SII lo acepta). El XML NO va firmado acá
-/// (firma `EnvioLibro` es subtask aparte) — sirve para revisión contable y
+/// (firma `EnvioLibro` no está implementada) — sirve para revisión contable y
 /// carga manual.
 #[utoipa::path(get, path = "/api/v1/dte/libro-ventas", tag = "DTE",
     params(("period" = String, Query, description = "Período contable YYYY-MM")),
@@ -1423,7 +1423,7 @@ pub(crate) struct CancelRequest {
 }
 
 /// Anula un DTE pre-envío (`draft|signed → cancelled`). DTEs ya enviados al
-/// SII no se anulan acá: eso es nota de crédito (61), subtask 9.1.f.
+/// SII no se anulan acá: eso es nota de crédito (61).
 #[utoipa::path(post, path = "/api/v1/dte/{id}/cancel", tag = "DTE",
     params(("id" = String, Path)),
     request_body = serde_json::Value,

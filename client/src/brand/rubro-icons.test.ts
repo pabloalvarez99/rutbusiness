@@ -3,7 +3,7 @@ import { RUBRO_ICONS, rubroIconSvg } from "./rubro-icons";
 import { RUBRO_CATALOG } from "../vertical";
 
 // The rubro icon set replaces the OS emoji of the onboarding grid with custom,
-// self-hosted line-art (ULTRA-PLAN §4). These are pure-string tests: the markup
+// self-hosted line-art. These are pure-string tests: the markup
 // must be inline SVG (offline, no CDN), themeable via `currentColor` so the
 // per-rubro accent lights it up, and a11y-hidden (the label names the rubro).
 

@@ -191,8 +191,7 @@ class NombreDelProductoTest {
         }
         compose.waitForIdle()
 
-        // Ola 20 acortó el label a "Guardar en Notas" (ADR-0022, sin jerga);
-        // la acción de compartir sigue siendo la misma.
+        // El label corto es "Guardar en Notas" (ADR-0022, sin jerga); la acción de compartir sigue siendo la misma.
         compose.onNodeWithText("Guardar en Notas", substring = true)
             .performScrollTo()
             .performClick()

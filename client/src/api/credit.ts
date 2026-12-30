@@ -1,4 +1,4 @@
-// Cuenta corriente / fiado (V1) — wrappers sobre los comandos Tauri
+// Cuenta corriente / fiado — wrappers sobre los comandos Tauri
 // (client/src-tauri/src/commands/credit.rs). El CARGO lo genera el POS al vender
 // con `pos_fiado`; acá se lee la cuenta y se registran abonos.
 import { invoke } from "@tauri-apps/api/core";

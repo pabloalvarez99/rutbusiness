@@ -1,7 +1,7 @@
 //! Prueba de fuego del core agnóstico: vender un **servicio** (rubro
 //! belleza/servicios) end-to-end, SIN bien físico, y emitir su boleta 39.
 //!
-//! La vitrina RutBusiness ofrece 8 rubros pero sólo farmacia/minimarket eran
+//! RutBusiness ofrece 8 rubros pero sólo farmacia/minimarket eran
 //! reales. Este test prueba en vivo que el seed de servicios + el path POS +
 //! el renderer DTE funcionan para una línea de servicio, modelada de forma
 //! honesta (`physical_stock = false`, migración 0031):

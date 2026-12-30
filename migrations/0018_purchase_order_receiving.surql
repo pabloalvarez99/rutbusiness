@@ -1,8 +1,8 @@
--- pharma-server 0017: purchase-order receiving lifecycle (BACKLOG #8 Fase
--- 5-full — line-level recepción de mercadería).
+-- pharma-server 0017: purchase-order receiving lifecycle (line-level
+-- recepción de mercadería).
 --
--- Slice 1 (0015) modeled `purchase_order` with status enum
--- ['draft','received','cancelled'] and slice 2 activated the one-shot
+-- 0015 modeled `purchase_order` with status enum
+-- ['draft','received','cancelled'] and activated the one-shot
 -- `draft → received` whole-PO receipt. This migration extends the lifecycle
 -- to a real receiving workflow:
 --

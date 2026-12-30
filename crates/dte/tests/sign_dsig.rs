@@ -1,4 +1,4 @@
-//! Subtask 9.1.b.2 — firma XML-DSig end-to-end de una boleta (39).
+//! Firma XML-DSig end-to-end de una boleta (39).
 //!
 //! Ejercita `build_signed_dte`: render boleta sin firma → inyección del TED
 //! (firmado con la RSASK del CAF) → firma `<Signature>` enveloped del
@@ -16,7 +16,7 @@ use dte::{build_signed_dte, verify_signature, DteTipo, KeyMaterial};
 use rsa::RsaPrivateKey;
 
 /// Genera material de clave del cert empresa (RSA fresca + cert DER dummy).
-/// El cert DER no se valida como X.509 en esta subtask; solo se emite base64
+/// El cert DER no se valida como X.509 acá; solo se emite base64
 /// dentro de `<X509Certificate>`.
 fn company_key() -> KeyMaterial {
     let mut rng = rand::thread_rng();

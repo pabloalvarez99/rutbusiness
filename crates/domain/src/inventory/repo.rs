@@ -537,12 +537,12 @@ pub async fn count_active_batches(
 
 /// Read-only FEFO plan **acotado a una sucursal**: order eligible batches by
 /// `expiry_date ASC, created_at ASC` and allocate `qty`. Returns
-/// `Err(InsufficientStock)` if total available < qty. Caller (sales Fase 4) is
+/// `Err(InsufficientStock)` if total available < qty. Caller (sales) is
 /// responsible for writing the resulting decrements and the matching
 /// `stock_movement`.
 ///
 /// El filtro por `branch` (migración 0042) es la regla de negocio central de
-/// esta lane: vender en el local A consume el lote de A que vence primero, nunca
+/// esto: vender en el local A consume el lote de A que vence primero, nunca
 /// el de B — aunque el de B venza antes. El frasco que el cajero tiene en la
 /// mano y el vencimiento que el sistema descuenta son el mismo.
 pub async fn plan_fefo(
@@ -706,7 +706,7 @@ pub async fn inventory_summary(
     // Product-side aggregate (total / active / low / out-of-stock / value) is
     // served from the maintained `product_stats` view (migration 0029) — an
     // O(1) read. This used to run the same `GROUP ALL` full scan over `product`
-    // that BUG-perf-001 fixed for `catalog::repo::stats` (2.7s p99 @50k SKUs);
+    // already fixed for `catalog::repo::stats` (2.7s p99 @50k SKUs);
     // this inventory-module-landing call site was a second copy of that scan.
     // `catalog::repo::stats` falls back to the live scan for a non-default `low`
     // or a tenant with no view row, so the result stays byte-identical.
@@ -715,7 +715,6 @@ pub async fn inventory_summary(
     #[derive(Deserialize, Default)]
     struct BatchAgg {
         expiring_soon: i64,
-        expired: i64,
     }
     // Batch expiry + open-faltas counts: bounded by the (far smaller) batch and
     // falta tables, not the catalog, so these stay cheap.
@@ -724,8 +723,7 @@ pub async fn inventory_summary(
             "SELECT \
                count(expiry_date <= time::now() + duration::from::days($days) \
                      AND expiry_date >= time::now() \
-                     AND active = true AND stock > 0) AS expiring_soon, \
-               count(expiry_date < time::now() AND stock > 0 AND active = true) AS expired \
+                     AND active = true AND stock > 0) AS expiring_soon \
              FROM product_batch WHERE tenant = $t GROUP ALL;\
              SELECT count() AS open FROM falta WHERE tenant = $t AND resolved = false GROUP ALL;",
         )
@@ -742,7 +740,7 @@ pub async fn inventory_summary(
         out_of_stock: prod.out_of_stock,
         inventory_value: prod.inventory_value,
         expiring_soon: batch.expiring_soon,
-        expired: batch.expired,
+        expired: prod.expired,
         open_faltas: open.unwrap_or(0),
     })
 }

@@ -559,7 +559,7 @@ function openPoDetailModal(
     const canReceive = poIsReceivable(po.status) && pending > 0;
     // A draft has not been issued yet — the server refuses to receive it (409).
     // Surface an "Enviar al proveedor" action so the operator can complete the
-    // draft → sent → recibir flow without leaving the app (BUG-bob-002 bridge).
+    // draft → sent → recibir flow without leaving the app.
     const canSend = poIsSendable(po.status);
     body.innerHTML = `
       ${renderPoDetail(po)}
@@ -821,7 +821,7 @@ function renderPoDetail(po: PurchaseOrderDetail): string {
 }
 
 /** Sucursales del negocio, o `[]` si falla / el server es viejo: la compra sigue
- *  funcionando igual, entrando a casa matriz (V2.1). */
+ *  funcionando igual, entrando a casa matriz. */
 async function sucursalesSafe(serverUrl: string): Promise<Sucursal[]> {
   try {
     return await listSucursales(serverUrl);
@@ -843,7 +843,7 @@ function openReceiveModal(
 ): void {
   const close = () => (modalHost.innerHTML = "");
   const pending = po.items.filter((it) => it.quantity - it.qty_received > 0);
-  // El local NO se elige acá: viene fijado desde la OC (V2.1), así que dos
+  // El local NO se elige acá: viene fijado desde la OC, así que dos
   // recepciones parciales no pueden contradecirse de sucursal. Se muestra sólo
   // para que el que recibe sepa a qué bodega va la mercadería.
   const pintarLocal = async (): Promise<void> => {

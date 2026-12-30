@@ -132,7 +132,7 @@ class ResumenEscalaTest {
         listOf(
             "Vendiste hoy",
             "$1.234.567",
-            "42 boletas.",
+            "42 ventas.",
             "Mejor que ayer",
             "Ayer, día completo: $987.654.",
         ).forEach { texto ->
@@ -149,7 +149,7 @@ class ResumenEscalaTest {
         listOf(
             "Vendiste hoy",
             "$1.234.567",
-            "42 boletas.",
+            "42 ventas.",
             "Mejor que ayer",
             "Ayer, día completo: $987.654.",
         ).forEach { texto ->
@@ -371,7 +371,7 @@ class ResumenEscalaTest {
 
     /** La farmacia no hereda el vocabulario de feria en el conteo. */
     @Test
-    fun `con pack formal el conteo sigue siendo boletas`() {
+    fun `con pack formal el conteo tambien es en ventas`() {
         mostrar(
             escala = 1.0f,
             vendidoHoy = "1234567",
@@ -379,10 +379,10 @@ class ResumenEscalaTest {
             rubro = "farmacia",
         )
 
-        compose.onNodeWithText("42 boletas.", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("42 ventas.", substring = true).assertIsDisplayed()
         assertTrue(
-            "retail formal no dice «ventas» en el conteo de la tarjeta",
-            compose.onAllNodes(hasText("42 ventas.")).fetchSemanticsNodes().isEmpty(),
+            "retail formal no dice «boletas» en el conteo de la tarjeta",
+            compose.onAllNodes(hasText("boleta", substring = true)).fetchSemanticsNodes().isEmpty(),
         )
     }
 }

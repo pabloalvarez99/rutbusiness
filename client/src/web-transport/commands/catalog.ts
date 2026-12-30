@@ -159,7 +159,7 @@ async function listBatches(a: CommandArgs): Promise<unknown> {
   const resp = await doFetch(
     `${b}/api/v1/batches${qs({
       product: a.product,
-      // Sucursal del lote (V2.1): `none` = casa matriz, ausente = todos los locales.
+      // Sucursal del lote: `none` = casa matriz, ausente = todos los locales.
       branch: a.branch,
       expiring_within_days: a.expiringWithinDays,
       only_available: a.onlyAvailable,

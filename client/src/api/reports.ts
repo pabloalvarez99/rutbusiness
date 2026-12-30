@@ -36,8 +36,7 @@ export function topProducts(
 }
 
 /** One day of gross-margin data (`DailyMarginRow`). Money/percent fields are
- *  STRINGS. Pro-gated: the command rejects with `"FEATURE_REQUIRES_UPGRADE|msg"`
- *  on Free — split it with `parseSaleError` from `./pos`. */
+ *  STRINGS. */
 export interface DailyMarginRow {
   date: string;
   revenue: string;
@@ -58,8 +57,8 @@ export interface StockRotationRow {
   days_of_inventory: string | null;
 }
 
-/** GET /api/v1/reports/margins-daily (Bearer, Pro-gated). Rejects with a
- *  `"CODE|message"` string — `FEATURE_REQUIRES_UPGRADE` on Free. */
+/** GET /api/v1/reports/margins-daily (Bearer). Rejects with a
+ *  `"CODE|message"` string. */
 export function marginsDaily(
   serverUrl: string,
   from?: string,

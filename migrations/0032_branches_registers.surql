@@ -1,7 +1,7 @@
 -- pharma-server 0032: sucursales (branch) + cajas (register) — config center.
 --
 -- Config entities the UI can CRUD so a tenant runs multi-sucursal / multi-caja
--- from Configuración instead of CLI/seed only. Multi-tenant (reglas #4): every
+-- from Configuración instead of CLI/seed only. Multi-tenant: every
 -- table carries `tenant: record<tenant>` + composite index leading with tenant.
 -- Append-only: never edit once applied.
 --

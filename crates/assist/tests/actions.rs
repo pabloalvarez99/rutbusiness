@@ -1,4 +1,4 @@
-//! Integration tests for the write-action framework (ADR-0016, Wave 3) over a
+//! Integration tests for the write-action framework (ADR-0016) over a
 //! kv-mem SurrealDB. Covers the propose → confirm handshake, single-use /
 //! expiry / tenant-binding of the confirm token, the two whitelisted actions
 //! end-to-end against real domain services, and that every execution writes an

@@ -1,14 +1,9 @@
----
-title: 06 · Problemas comunes y cómo resolverlos
-audience: cajeros, encargados de stock, dueños y administradores
----
-
 # Problemas comunes y cómo resolverlos
 
-Esta página junta las dudas más frecuentes del día a día. Buscá tu situación en
-la tabla y seguí el "qué hacer". Casi todo se resuelve sin llamar al técnico.
+Esta página junta las dudas más frecuentes del día a día. Busca tu situación en
+la tabla y sigue el "qué hacer". Casi todo se resuelve sin llamar al técnico.
 
-> **Lo primero, siempre**: respirá. La información del negocio vive en el
+> **Lo primero, siempre**: respira. La información del negocio vive en el
 > computador del local y **no se pierde** porque se corte la luz o internet. Si
 > algo se ve raro, casi siempre alcanza con esperar unos segundos o reintentar.
 
@@ -16,27 +11,27 @@ la tabla y seguí el "qué hacer". Casi todo se resuelve sin llamar al técnico.
 
 | Qué ves | Qué hacer |
 |---|---|
-| "No se puede conectar al servidor" | Esperá 10 segundos y reintentá. Si sigue, reiniciá el computador del local — el servicio arranca solo al prender. |
-| La pantalla queda en blanco o cargando | Cerrá la aplicación y volvé a abrirla. |
-| "Sin conexión" arriba | Es solo el aviso de internet. **Podés seguir cobrando igual**: el sistema funciona sin internet. |
+| "No se pudo conectar al servidor" | Espera unos segundos y reintenta. Si sigue, reinicia el computador del local: el servicio arranca solo al prender. |
+| La pantalla queda en blanco o cargando | Cierra la aplicación y vuelve a abrirla. |
+| "Sin conexión" arriba | La aplicación no llega al servidor del local (no es un aviso de internet). Revisa que el computador del local esté prendido y que este equipo esté en la red del local. |
 
 ## No puedo entrar (inicio de sesión)
 
 | Qué ves | Qué hacer |
 |---|---|
-| "Usuario o contraseña incorrectos" | Revisá mayúsculas y que no esté activado Bloq Mayús. Si la olvidaste, pedí al administrador que la restablezca. |
-| "No autorizado" al abrir una sección | Tu rol no tiene permiso para esa parte (por ejemplo, un cajero no ve Auditoría). Es normal; pedí acceso al administrador si lo necesitás. |
+| "Credenciales inválidas." | Revisa mayúsculas y que no esté activado Bloq Mayús. Si la olvidaste, mira [Tu primer inicio de sesión](./01-primer-inicio.md). |
+| "No autorizado" al abrir una sección | Tu rol no tiene permiso para esa parte (por ejemplo, un cajero no ve Auditoría). Es normal; pide acceso al administrador si lo necesitas. |
 
 ## Vender en el POS
 
 | Qué ves | Qué hacer |
 |---|---|
-| No encuentro un producto al buscar | Probá con menos letras o con el código. Si no existe, hay que crearlo en Inventario. |
-| El lector de código de barras no lee | Revisá que esté enchufado; probá leyendo en el buscador del POS. Si no, escribí el código a mano. |
-| "Stock insuficiente" | No hay unidades de ese lote. Revisá el stock en Inventario; puede que falte recibir mercadería de una compra. |
+| No encuentro un producto al buscar | Prueba con menos letras o con el código. Si no existe, hay que crearlo en Inventario. |
+| El lector de código de barras no lee | Revisa que esté enchufado; prueba leyendo en el buscador del POS. Si no, escribe el código a mano. |
+| "Stock insuficiente" | No hay unidades de ese lote. Revisa el stock en Inventario; puede que falte recibir mercadería de una compra. |
 | Cobré mal una venta | Usa **Devoluciones**. Escribe `order:` y, pegado, el número del comprobante. |
 
-## Impresora / boleta
+## Impresora
 
 | Qué ves | Qué hacer |
 |---|---|
@@ -57,13 +52,13 @@ boleta ni como factura. El detalle está en los capítulos
 
 ## El sistema está lento
 
-- Cerrá y volvé a abrir la aplicación.
-- Si sigue lento, reiniciá el computador del local al cerrar el día.
-- Avisá al administrador si pasa seguido: puede ser falta de espacio en disco.
+- Cierra y vuelve a abrir la aplicación.
+- Si sigue lento, reinicia el computador del local al cerrar el día.
+- Avisa al administrador si pasa seguido: puede ser falta de espacio en disco.
 
 ## Cuándo llamar al técnico
 
-Llamá a soporte si:
+Llama a soporte si:
 
 - El computador del local no prende o no arranca el sistema después de
   reiniciar.
@@ -71,4 +66,4 @@ Llamá a soporte si:
 - Vas a mover, cambiar o reinstalar el computador del local.
 
 > **Nunca** borres archivos del computador "para que ande más rápido" ni apagues
-> el equipo a la fuerza mientras está cobrando. Ante la duda, esperá y preguntá.
+> el equipo a la fuerza mientras está cobrando. Ante la duda, espera y pregunta.

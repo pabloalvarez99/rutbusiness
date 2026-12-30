@@ -1,4 +1,4 @@
--- pharma-server 0017: DTE (Documentos Tributarios Electrónicos SII) — Fase 9.1.
+-- pharma-server 0017: DTE (Documentos Tributarios Electrónicos SII).
 --
 -- Soporta boleta electrónica (39), factura electrónica (33), nota débito (56),
 -- nota crédito (61), guía de despacho (52). El XML firmado vive en `xml_firmado`;

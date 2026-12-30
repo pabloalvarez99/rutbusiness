@@ -119,7 +119,7 @@ fn token_for(tenant: &Thing, role: &str) -> String {
     .unwrap()
 }
 
-/// Seed stock directly (Fase 3 inventory is out of scope for these tests).
+/// Seed stock directly (inventory is out of scope for these tests).
 async fn set_stock(db: &db::Db, product_id: &str, stock: i64) {
     let pid = surrealdb::sql::thing(product_id).unwrap();
     db.query("UPDATE product SET stock = $s WHERE id = $p")
@@ -551,7 +551,7 @@ async fn http_send(app: axum::Router, po_id: &str, token: &str) -> (StatusCode, 
     (status, json)
 }
 
-/// BUG-bob-002 regression: a freshly created PO is `draft`; goods receipt only
+/// Regression: a freshly created PO is `draft`; goods receipt only
 /// accepts `sent`/`approved`/`partially_received`. `POST /send` is the missing
 /// transition that makes the whole create→issue→receive lifecycle reachable
 /// over HTTP. Here: send a draft → `sent`, then receive succeeds.

@@ -3,8 +3,7 @@ package cl.rutbusiness.app.ui.assist
 import cl.rutbusiness.core.rubro.RubroPack
 
 /**
- * Un grupo de la lista "qué le puedo preguntar" (paso 3 del encargo de ola
- * 30). [titulo] describe lo que la dueña está tratando de hacer, nunca un
+ * Un grupo de la lista "qué le puedo preguntar". [titulo] describe lo que la dueña está tratando de hacer, nunca un
  * módulo del sistema — por eso no hay un grupo "ventas" ni "inventario".
  */
 internal data class GrupoAyuda(val titulo: String, val frases: List<String>)

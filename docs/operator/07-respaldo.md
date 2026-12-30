@@ -1,8 +1,3 @@
----
-title: 07 · Respaldo de la información
-audience: administradores y dueños (con apoyo del técnico)
----
-
 # Respaldo de la información
 
 Este capítulo es para el **administrador**. Explica qué es un respaldo, cómo
@@ -18,28 +13,26 @@ algún día hiciera falta.
 
 El sistema guarda un **snapshot**: un único archivo comprimido
 (`pharma-backup-<fecha>.tar.gz`) con toda la base de datos. Por defecto se
-guarda en la carpeta `backups` dentro de los datos del servidor. Ese archivo es
-todo lo que necesitás para restaurar el negocio en otro computador.
+guarda en la carpeta `backups` dentro de los datos del servidor. Con ese archivo
+se restaura la base en otro computador. No incluye la configuración ni las llaves
+del servidor: las guarda el técnico aparte.
 
-## Respaldo automático (recomendado)
+## Respaldo automático
 
-El sistema puede sacar un respaldo **solo, todas las noches**, sin que nadie
-tenga que acordarse. Esto lo deja activado **el técnico** una sola vez, eligiendo
-la hora (lo habitual es las **3:00 AM**, cuando el local está cerrado) y
-cuántos días de respaldos guardar.
-
-> Por defecto el respaldo automático viene **apagado**. Pedile al técnico que lo
-> active al instalar; es el paso más importante de la puesta en marcha.
+El servidor saca un respaldo **solo, todas las noches** (por defecto a las 03:00
+UTC, medianoche o 23:00 en Chile según la época) y conserva los últimos 14. El
+técnico puede cambiar la hora y la retención. Necesita que el computador esté
+encendido a esa hora.
 
 ### Cómo verificar que el respaldo nocturno corrió
 
-1. Pedí al técnico (o seguí su instructivo) para abrir la carpeta `backups`.
-2. Mirá que haya un archivo `pharma-backup-…` con la **fecha de hoy** (o de la
+1. Pide al técnico (o sigue su instructivo) para abrir la carpeta `backups`.
+2. Mira que haya un archivo `pharma-backup-…` con la **fecha de hoy** (o de la
    última noche).
 3. Si el archivo más nuevo tiene varios días, el respaldo automático no está
-   corriendo: avisá al técnico.
+   corriendo: avisa al técnico.
 
-Una buena rutina: el primer día de cada semana, mirá que el respaldo más reciente
+Una buena rutina: el primer día de cada semana, mira que el respaldo más reciente
 sea de la noche anterior.
 
 ## Respaldo manual (cuando quieras uno extra)
@@ -59,13 +52,13 @@ disponibles, del más nuevo al más viejo:
 pharma backup list
 ```
 
-## Guardá una copia FUERA del computador
+## Guarda una copia FUERA del computador
 
 Un respaldo que vive en el **mismo** computador no sirve si ese computador se
 daña o se roba. La regla de oro:
 
-> Copiá el archivo de respaldo más reciente a un **pendrive** o a un **disco
-> externo** una vez por semana, y guardalo en otro lugar. Si usás algún
+> Copia el archivo de respaldo más reciente a un **pendrive** o a un **disco
+> externo** una vez por semana, y guárdalo en otro lugar. Si usas algún
 > almacenamiento en la nube de tu confianza, también vale.
 
 ## Recuperar la información (restaurar)
@@ -83,7 +76,7 @@ fecha de ese respaldo.
 
 > **Importante**: restaurar reemplaza todo lo que haya ahora por lo que estaba en
 > el respaldo. Nunca lo hagas "para probar" sobre el negocio en uso — es una
-> operación de emergencia. Ante la duda, llamá al técnico.
+> operación de emergencia. Ante la duda, llama al técnico.
 
 ## Resumen para el administrador
 

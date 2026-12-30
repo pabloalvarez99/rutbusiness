@@ -9,8 +9,7 @@
 //! * `POST /api/v1/interactions/check` — the live cart preview (bearer-only
 //!   READ route, NOT role-gated, so it works over HTTP today);
 //! * the POS sale response `interaction_warnings` — seeded via
-//!   `domain::sales::service::post_sale` (the `/pos/sale` route is role-gated
-//!   and 500s — BUG-001). The sale must COMPLETE (warnings never block).
+//!   `domain::sales::service::post_sale`. The sale must COMPLETE (warnings never block).
 
 mod e2e_common;
 

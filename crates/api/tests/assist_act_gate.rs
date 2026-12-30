@@ -1,5 +1,5 @@
 //! Role gate for the agent's write endpoint `POST /api/v1/assist/act`
-//! (ADR-0016, Wave 3). Reads (`/assist/ask`) stay open to counter staff; the
+//! (ADR-0016). Reads (`/assist/ask`) stay open to counter staff; the
 //! write/confirm endpoint is admin/owner only. `db: None` is fine: the gate
 //! runs before the handler, so a 403 is decided without a DB.
 

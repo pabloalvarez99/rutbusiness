@@ -1,4 +1,4 @@
-//! Libro de Ventas mensual — XML `LibroCompraVenta` SII (subtask 9.1.g).
+//! Libro de Ventas mensual — XML `LibroCompraVenta` SII.
 //!
 //! Agrupa todos los DTEs en estado `Accepted` para un tenant + mes y los
 //! emite como XML `LibroCompraVenta` con:
@@ -11,7 +11,7 @@
 //!
 //! Schema SII oficial: <https://www.sii.cl/factura_electronica/formato_libros.htm>.
 //! Implementación pragmática: usa los nombres de elementos que SII exige
-//! pero NO firma el XML aquí (firma `EnvioLibro` vive en subtask 9.1.k).
+//! pero NO firma el XML aquí (la firma `EnvioLibro` no está implementada).
 //!
 //! Multi-tenant: el filtrado por tenant lo hace el caller (los `Dte` que
 //! entran ya pertenecen al tenant). `TenantId` viaja en la signatura para

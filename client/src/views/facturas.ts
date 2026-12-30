@@ -1,6 +1,6 @@
 // Facturas view — emisión de factura electrónica (33), nota de débito (56),
 // nota de crédito (61) y guía de despacho (52) sobre POST /api/v1/dte/documentos
-// (PR #125). Tres bloques:
+// Tres bloques:
 //   • CAF banner   → /dte/caf-status?tipo=N (folios del tipo seleccionado)
 //   • Emitir       → form receptor completo + items dinámicos + referencias
 //                    (obligatorias en notas) + motivo traslado (guía)
@@ -12,8 +12,6 @@ import {
   dteCafStatus,
   dteXml,
   emitDocumento,
-  sendDte,
-  pollDte,
   cancelDte,
   parseSaleError,
   type Dte,
@@ -25,6 +23,7 @@ import { tableSkeleton, asMessage, escapeHtml } from "./view-blocks";
 import { facturaTotals, precioDeFactura } from "./facturas-helpers";
 import { emptyState, errorState } from "./ui";
 import { dteCssKey, dteRowHtml } from "./dte-row";
+import { SII_UNAVAILABLE } from "./sii";
 
 const LIST_LIMIT = 100;
 const LOW_FOLIOS = 20;
@@ -67,7 +66,7 @@ export function renderFacturas(host: HTMLElement, serverUrl: string): void {
       <div class="view-head">
         <div>
           <h2 class="rb-display">Facturas y otros documentos</h2>
-          <p class="muted">Factura electrónica, notas de crédito/débito y guía de despacho (DTE 33/61/56/52).</p>
+          <p class="muted">Factura electrónica, notas de crédito/débito y guía de despacho (DTE 33/61/56/52). ${SII_UNAVAILABLE}</p>
         </div>
       </div>
 
@@ -102,7 +101,7 @@ export function renderFacturas(host: HTMLElement, serverUrl: string): void {
           <div class="field"><label for="fac-dir">Dirección</label>
             <input id="fac-dir" type="text" placeholder="Av. Siempre Viva 742" autocomplete="off" /></div>
           <div class="field"><label for="fac-comuna">Comuna</label>
-            <input id="fac-comuna" type="text" placeholder="La Serena" autocomplete="off" /></div>
+            <input id="fac-comuna" type="text" placeholder="Providencia" autocomplete="off" /></div>
         </div>
 
         <h4 class="section-title rb-display">Items (precios con IVA incluido)</h4>
@@ -244,7 +243,7 @@ export function renderFacturas(host: HTMLElement, serverUrl: string): void {
         ${exentoLine}
         <div class="rcpt-line total"><span>Total</span><strong>${clp(t.total)}</strong></div>
       </div>
-      <p class="fac-totals-note">Estimación con precios IVA-incluido; el SII recibe estos montos.</p>
+      <p class="fac-totals-note">Estimación con precios IVA-incluido.</p>
     `;
   }
 
@@ -307,7 +306,7 @@ export function renderFacturas(host: HTMLElement, serverUrl: string): void {
           <thead>
             <tr><th class="num">Folio</th><th>Fecha</th><th>Receptor</th><th class="num">Total</th><th>Estado</th><th>SII</th><th>Acciones</th></tr>
           </thead>
-          <tbody>${rows.map((d) => dteRowHtml(d, { prefix: "fac", sendPlan: "Business" })).join("")}</tbody>
+          <tbody>${rows.map((d) => dteRowHtml(d, { prefix: "fac" })).join("")}</tbody>
         </table>
       `;
       rows.forEach((d) => wireRow(d));
@@ -327,35 +326,6 @@ export function renderFacturas(host: HTMLElement, serverUrl: string): void {
       } catch (err) {
         toast(asMessage(err));
       } finally {
-        btn.disabled = false;
-      }
-    });
-
-    listEl.querySelector<HTMLButtonElement>(`#fac-send-${k}`)?.addEventListener("click", async (ev) => {
-      const btn = ev.currentTarget as HTMLButtonElement;
-      btn.disabled = true;
-      try {
-        await sendDte(serverUrl, d.id);
-        toast(`Documento ${num(d.folio)} enviado al SII`);
-        await loadList();
-      } catch (err) {
-        const { code, message } = parseSaleError(err);
-        toast(code === "FEATURE_REQUIRES_UPGRADE"
-          ? `Plan Business requerido para envío automático. ${message}`
-          : message);
-        btn.disabled = false;
-      }
-    });
-
-    listEl.querySelector<HTMLButtonElement>(`#fac-poll-${k}`)?.addEventListener("click", async (ev) => {
-      const btn = ev.currentTarget as HTMLButtonElement;
-      btn.disabled = true;
-      try {
-        const res = await pollDte(serverUrl, d.id);
-        toast(`SII: ${res.sii_estado.replace(/_/g, " ")}`);
-        await loadList();
-      } catch (err) {
-        toast(asMessage(err));
         btn.disabled = false;
       }
     });

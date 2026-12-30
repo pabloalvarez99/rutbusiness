@@ -1,4 +1,4 @@
-//! Sales service (Fase 4). Composes inventory/customer primitives into the
+//! Sales service. Composes inventory/customer primitives into the
 //! POS sale atomic flow + read endpoints + settings.
 //!
 //! FEFO batch consumption IS active for batch-tracked products: each line
@@ -27,8 +27,6 @@
 //! `customer.loyalty_points`). Conversion rate honors
 //! `admin_setting.loyalty_points_per_clp` if set, else
 //! [`LOYALTY_CLP_PER_POINT_DEFAULT`].
-//!
-//! Public stable signatures so api router compiles today.
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -62,7 +60,7 @@ fn parse_tenant_thing(s: &str, table: &str) -> DomainResult<Thing> {
 /// SurrealKv's MVCC aborts a losing concurrent write-write transaction at
 /// COMMIT with a *retryable* conflict and — worse — leaks partial writes from
 /// the aborted multi-statement tx, corrupting the cached `product.stock`
-/// counter (BUG-003 / BUG-004: 60 parallel sales → ~59 fail with DB_ERROR and
+/// counter (60 parallel sales → ~59 fail with DB_ERROR and
 /// `product.stock` reads 199 after 2 commits from an initial 100). Serializing
 /// sales per tenant removes the sale-vs-sale conflict entirely — the same
 /// proven approach as `crates/dte/src/caf.rs::ASSIGN_LOCK` for folio
@@ -70,7 +68,7 @@ fn parse_tenant_thing(s: &str, table: &str) -> DomainResult<Thing> {
 /// throughput is unaffected; within a tenant the POS demand (a few cashiers)
 /// is orders of magnitude below the serialized ceiling.
 ///
-/// El lock vive en [`crate::locks`] porque desde V2 (stock por sucursal) NO es
+/// El lock vive en [`crate::locks`] porque con stock por sucursal NO es
 /// exclusivo de la venta: la transferencia entre sucursales escribe las mismas
 /// filas (`product`, `stock_movement`, `product_branch_stock`) y debe
 /// serializarse contra la venta, no en paralelo a ella.
@@ -180,7 +178,7 @@ pub async fn post_sale(
     }
 
     // Idempotency replay: short-circuit on (tenant, key) match. The body
-    // fingerprint guards against BUG-002 — same key with a *different* body is
+    // fingerprint guards against the same key with a *different* body is
     // a 409 reuse-conflict, NOT a silent replay. Computed once here and reused
     // on `store_idempotency` below so the persisted row matches the request
     // bit-for-bit.
@@ -200,7 +198,7 @@ pub async fn post_sale(
                 )));
             }
             repo::IdempotencyHit::Conflict => {
-                // BUG-002: caller reused the same key with a different body —
+                // Caller reused the same key with a different body —
                 // canonical "Idempotency-Key" semantics (RFC draft + Stripe).
                 // The api crate maps `DomainError::Conflict` → 409 + code
                 // `CONFLICT`.
@@ -233,7 +231,7 @@ pub async fn post_sale(
 
     // Product ids parsed once (pure). The stock pre-check itself runs inside
     // the serialized retry loop below so the check→commit window is atomic
-    // w.r.t. concurrent sales (BUG-003/004).
+    // w.r.t. concurrent sales.
     let product_things: Vec<Thing> = req
         .items
         .iter()
@@ -278,14 +276,13 @@ pub async fn post_sale(
         ));
     }
 
-    // Sucursal de la venta (V2, migración 0041). Precedencia:
+    // Sucursal de la venta (migración 0041). Precedencia:
     //   1. `req.branch` — el POS manda la sucursal activa del selector, y el
     //      agente puede decir "vendé en el local 2".
     //   2. la sesión de caja abierta del cajero — "la venta descuenta de la
     //      sucursal de la caja" sin que el cliente tenga que mandar nada.
-    //   3. casa matriz (`None`) — negocio de un solo local: se comporta igual
-    //      que antes de V2, que es lo que hace este cambio compatible hacia
-    //      atrás con todo instalado hoy.
+    //   3. casa matriz (`None`): negocio de un solo local, compatible con
+    //      lo ya instalado.
     let branch = match req.branch.as_deref() {
         Some(b) => crate::stock::service::parse_branch(Some(b))?,
         None => match sold_by {
@@ -320,7 +317,7 @@ pub async fn post_sale(
         super::interactions::check(&load_active_ingredients(db, tenant, &product_things).await?);
     let order = Thing::from(("order", uuid::Uuid::new_v4().simple().to_string().as_str()));
 
-    // === Serialized, retry-on-conflict critical section (BUG-003/004) ===
+    // === Serialized, retry-on-conflict critical section  ===
     // The per-tenant lock removes the sale-vs-sale SurrealKv write-write
     // conflict (and the partial-write corruption of `product.stock` it
     // causes). The pre-check, FEFO planning and the apply tx all live INSIDE
@@ -572,7 +569,7 @@ pub async fn load_active_ingredients(
     let rows: Vec<R> = db
         .query(
             // Direct record-id fetch (`FROM $ids`) = O(cart); `FROM product
-            // WHERE id IN $ids` full-scans the table per sale (BUG-perf-002).
+            // WHERE id IN $ids` full-scans the table per sale.
             "SELECT active_ingredient FROM $ids \
              WHERE tenant = $t",
         )
@@ -607,7 +604,7 @@ pub async fn list_orders(db: &Db, tenant: &Thing, f: OrderFilters) -> DomainResu
     repo::list_orders(db, tenant, &f).await
 }
 
-// --- web pickup orders (Free Web PR3, ADR-0020) ------------------------------
+// --- web pickup orders (ADR-0012) ------------------------------
 
 /// Marker prefix for "product exists but cannot be sold on the web" — the api
 /// layer intercepts it (same scheme as `IDEMPOTENCY_CACHED`) and answers 422
@@ -914,7 +911,7 @@ pub async fn get_receipt(db: &Db, tenant: &Thing, id: &str) -> DomainResult<Rece
     // Vuelto: the amount tendered over the total. A pure-cash sale's vuelto is
     // `cash − total`; a MIXED sale's overpayment always falls on the cash side
     // (a card is never over-charged), so its vuelto is `(cash + card) − total`
-    // — F-paul-pay-001: the cashier must see the vuelto on a mixed sale too, not
+    // The cashier must see the vuelto on a mixed sale too, not
     // just on pos_cash. A pure-card sale settles exactly, so it has no vuelto.
     //
     // El vuelto se redondea a la moneda del tenant: en CLP no existe medio peso
@@ -1070,7 +1067,7 @@ pub async fn create_refund(
 
     // Per-line batch-restock plan, aligned with `req.items`. Filled below from
     // the originating order's consumed FEFO allocations so restock keeps
-    // `product.stock == Σ product_batch.stock` (BUG-007). `None` = no batch
+    // `product.stock == Σ product_batch.stock`. `None` = no batch
     // attribution (no order, line not restocked, or product not batch-tracked)
     // → `product.stock` bump only.
     let mut restock_plans: Vec<Option<Vec<crate::inventory::model::FefoAllocation>>> =
@@ -1087,7 +1084,7 @@ pub async fn create_refund(
     // plans the restock into the remaining lot capacity, THEN `apply_refund`
     // writes. Two concurrent refunds of the same order both read the same
     // `prior`, both pass `refund_exceeds_sold`, and both COMMIT → cumulative
-    // refund exceeds the sold qty (refund-fraud vector, BUG-005) and the FEFO
+    // refund exceeds the sold qty (refund-fraud vector) and the FEFO
     // restock double-fills the same lots, breaking
     // `product.stock == Σ product_batch.stock`. Holding the SAME per-tenant lock
     // as `post_sale` (SALE_LOCKS) serializes refund-vs-refund (the guard now
@@ -1135,7 +1132,7 @@ pub async fn create_refund(
         // this order in prior `devolucion`s, not just the lines in this
         // request. Otherwise N sequential partial refunds can each pass the
         // within-request check yet sum past the sold qty (refund-fraud vector,
-        // BUG-005). The running tally seeds from prior refunds and adds the
+        // here). The running tally seeds from prior refunds and adds the
         // current request line-by-line.
         let prior = repo::sum_prior_refunds_by_product(db, tenant, ord).await?;
         // Reserve the lot capacity already consumed by prior refunds (FEFO

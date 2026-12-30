@@ -1,6 +1,6 @@
-// The shareable boleta text the cashier "Copiar" button puts on the clipboard.
+// The shareable receipt text the cashier "Copiar" button puts on the clipboard.
 // Asserts a real operator gets a legible ticket with the vuelto ALWAYS explicit
-// for cash and mixed tenders (the F-paul-pay-001 split-tender change). Money is
+// for cash and mixed tenders (split-tender change). Money is
 // compared through `clp` so the test never hard-codes a locale glyph.
 import { describe, it, expect } from "vitest";
 import { receiptText } from "./receipt-text";
@@ -30,11 +30,12 @@ function base(): Receipt {
   };
 }
 
-describe("receiptText — shareable boleta", () => {
+describe("receiptText — shareable receipt", () => {
   it("cash sale: header, lines, total and an explicit vuelto", () => {
     const t = receiptText(base());
     expect(t).toContain("Farmacia Demo");
-    expect(t).toContain("Boleta B-1001");
+    expect(t).toContain("Comprobante de venta B-1001");
+        expect(t).not.toContain("Boleta");
     expect(t).toContain("Cajero: Ana");
     expect(t).toContain(`2x Paracetamol 500mg  ${clp("1980")}`);
     expect(t).toContain(`TOTAL: ${clp("4480")}`);
@@ -43,7 +44,12 @@ describe("receiptText — shareable boleta", () => {
     expect(t).toContain("Gracias por su compra");
   });
 
-  it("mixed tender: both legs AND the vuelto are shown", () => {
+  it("names transfer and store-credit sales instead of the method code", () => {
+      expect(receiptText({ ...base(), payment_method: "pos_transferencia" })).toContain("Pago: Transferencia");
+      expect(receiptText({ ...base(), payment_method: "pos_fiado" })).toContain("Pago: Fiado");
+    });
+
+    it("mixed tender: both legs AND the vuelto are shown", () => {
     const r: Receipt = {
       ...base(),
       payment_method: "pos_mixed",

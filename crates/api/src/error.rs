@@ -124,8 +124,7 @@ impl ApiError {
 
     /// 402 — feature requires a paid tier. Body code: `FEATURE_REQUIRES_UPGRADE`.
     /// Caller passes the feature key (e.g. `reports.margins_daily`) and the
-    /// minimum tier (`pro` | `business` | `enterprise`). Spec:
-    /// `docs/strategy/license-architecture.md` §7.2.
+    /// minimum tier (`pro` | `business` | `enterprise`).
     pub fn payment_required(feature: &str, tier_required: &str) -> Self {
         // Señal de upsell del modelo freemium: cada paywall que se topa queda
         // contado por feature + tier requerido. Cardinalidad acotada (el

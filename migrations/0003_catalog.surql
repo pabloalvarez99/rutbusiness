@@ -1,4 +1,4 @@
--- pharma-server 0003: catalog (Fase 2 erp-parity)
+-- pharma-server 0003: catalog
 -- Tables: category, product, product_barcode (tenant-scoped),
 --         barcode_catalog, therapeutic_category_mapping (GLOBAL, no tenant).
 -- Multi-tenant: every tenant table carries `tenant: record<tenant>` + a
@@ -61,7 +61,7 @@ DEFINE INDEX product_barcode_tenant_prod ON product_barcode FIELDS tenant, produ
 
 -- ---------------------------------------------------------------------------
 -- barcode_catalog  (GLOBAL — shared Chile EAN/UPC -> external_id; no tenant)
--- Decision: brain/pharma-server-decisions.md "barcode_catalog global".
+-- Decision: barcode_catalog is global.
 -- ---------------------------------------------------------------------------
 DEFINE TABLE barcode_catalog SCHEMAFULL;
 DEFINE FIELD external_id ON barcode_catalog TYPE string ASSERT string::len($value) > 0;

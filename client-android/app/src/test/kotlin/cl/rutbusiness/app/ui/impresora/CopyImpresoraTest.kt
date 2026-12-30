@@ -29,7 +29,7 @@ class CopyImpresoraTest {
     fun `farmacia SinBluetooth sigue ofreciendo el computador del negocio`() {
         val texto = FallaDeImpresion.SinBluetooth(feria = false).queHacer
         assertTrue(texto.lowercase().contains("computador"))
-        assertTrue(texto.lowercase().contains("boleta"))
+        assertTrue(texto.lowercase().contains("comprobante"))
     }
 
     @Test
@@ -61,7 +61,7 @@ class CopyImpresoraTest {
     @Test
     fun `farmacia SinDatosDeLaBoleta conserva el titulo de boleta`() {
         val falla = FallaDeImpresion.SinDatosDeLaBoleta(feria = false)
-        assertEquals("No pudimos traer la boleta", falla.titulo)
+        assertEquals("No pudimos traer el comprobante", falla.titulo)
         assertTrue(falla.queHacer.contains("guardada"))
         assertEquals(copyTituloSinDatosDeLaBoleta(false), falla.titulo)
         assertEquals(copyQueHacerSinDatosDeLaBoleta(false), falla.queHacer)
@@ -84,7 +84,7 @@ class CopyImpresoraTest {
     @Test
     fun `farmacia SeCortoAMitad sigue nombrando la boleta`() {
         val falla = FallaDeImpresion.SeCortoAMitad("Epson", feria = false)
-        assertTrue(falla.queHacer.lowercase().contains("boleta"))
+        assertTrue(falla.queHacer.lowercase().contains("comprobante"))
         assertEquals(copyQueHacerSeCortoAMitad(false), falla.queHacer)
     }
 }

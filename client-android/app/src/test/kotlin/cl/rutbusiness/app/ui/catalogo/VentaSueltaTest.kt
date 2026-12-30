@@ -100,7 +100,7 @@ class VentaSueltaTest {
     // --- cómo nace el centinela ----------------------------------------------
 
     /**
-     * **La prueba del encargo.** El centinela nace sin inventario y en cero.
+     * **La prueba central.** El centinela nace sin inventario y en cero.
      *
      * `physical_stock: false` es lo que hace que su stock no se mueva nunca: el
      * server saltea el chequeo y el descuento (`sales::service`), y además lo

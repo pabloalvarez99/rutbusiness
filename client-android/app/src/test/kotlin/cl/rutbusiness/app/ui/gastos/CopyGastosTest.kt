@@ -5,7 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Test
 
 /**
- * Gate de copy de "Lo que gastaste" (ola 30, ADR-0022). Puro JVM, mismo
+ * Gate de copy de "Lo que gastaste" (ADR-0022). Puro JVM, mismo
  * criterio que `CopyVentasTest.kt` y `CopyMenuTest.kt`.
  */
 class CopyGastosTest {

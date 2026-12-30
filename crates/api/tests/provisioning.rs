@@ -1,7 +1,7 @@
-//! SP2 — `POST /admin/v1/tenants` (SaaS signup provisioning) + cross-tenant
+//! `POST /admin/v1/tenants` (SaaS signup provisioning) + cross-tenant
 //! isolation gate.
 //!
-//! Contract under test (spec `docs/product/saas-web-prompts/sp2-provisioning-api.md`):
+//! Contract under test:
 //! * no key configured → 404 (route invisible, on-prem default)
 //! * key configured + wrong header → 401 `PROVISIONING_KEY_INVALID`
 //! * happy path → 201 `{tenant_id, slug}` and the admin can log in via

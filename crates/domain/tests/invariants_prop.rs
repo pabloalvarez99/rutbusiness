@@ -279,7 +279,7 @@ proptest! {
     // --- refunds (devolución ≤ venta original) -----------------------------
 
     /// 16. The cumulative over-refund guard fires exactly when prior + now > sold,
-    ///     across sequential partial refunds (refund-fraud guard, BUG-005).
+    ///     across sequential partial refunds (refund-fraud guard).
     #[test]
     fn refund_never_exceeds_sold(sold in 0i64..1_000, prior in 0i64..1_000, now in 0i64..1_000) {
         prop_assert_eq!(inv::refund_exceeds_sold(prior, now, sold), prior + now > sold);

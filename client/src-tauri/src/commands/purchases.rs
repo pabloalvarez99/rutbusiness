@@ -4,7 +4,7 @@ use secrecy::ExposeSecret;
 use tauri::State;
 
 use crate::http::{base, client, conn_error, error_message};
-use crate::state::{SessionState, token_of};
+use crate::state::{token_of, SessionState};
 use crate::types::{
     NewPurchaseOrderItem, PurchaseOrder, PurchaseOrderDetail, PurchasePayment,
     PurchasePaymentSummary, ReceiveLine, Supplier,
@@ -248,7 +248,7 @@ pub async fn create_purchase_order(
     if let Some(v) = external_ref.filter(|s| !s.is_empty()) {
         body["external_ref"] = serde_json::Value::String(v);
     }
-    // Sucursal que recibe la mercadería (V2.1): se fija al CREAR la OC porque
+    // Sucursal que recibe la mercadería: se fija al CREAR la OC porque
     // el comprador ya sabe para qué local compra, y así dos recepciones
     // parciales no pueden contradecirse de local.
     if let Some(v) = branch.filter(|s| !s.is_empty() && s != "none") {
@@ -311,7 +311,7 @@ pub async fn receive_purchase_order(
 
 /// POST `/api/v1/purchase-orders/{id}/send` (Bearer, admin+) — issue a draft PO
 /// to the supplier (status `draft → sent`). This is the bridge that makes a PO
-/// receivable: the server refuses to receive a `draft` (409, BUG-bob-002), so
+/// receivable: the server refuses to receive a `draft` (409), so
 /// the operator must send it first. No body. Only legal from `draft` — any other
 /// status comes back 409 (server message surfaced as-is). Returns the PO header.
 #[tauri::command]

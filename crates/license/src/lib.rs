@@ -5,7 +5,7 @@
 //! binary embeds the licenser public keys in [`keys::LICENSER_KEYS`] and uses
 //! the canonical-JSON + Ed25519 primitives already in the `agent` crate.
 //!
-//! Spec: `docs/strategy/license-architecture.md`. Invariants: ADR-0002,
+//! Invariants: ADR-0002,
 //! ADR-0005, ADR-0006, ADR-0007.
 
 pub mod crl;

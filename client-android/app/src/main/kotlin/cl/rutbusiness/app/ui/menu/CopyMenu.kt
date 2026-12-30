@@ -60,7 +60,7 @@ internal fun subtituloImpresora(): String = "Emparejarla o probar que imprima"
 // --- entrada: ventas que faltan subir ---------------------------------------
 // Misma frase en los dos rubros: es sobre el teléfono, no sobre el negocio.
 // "Falta subir" y no "respaldo"/"cola": eso último es vocabulario de
-// desarrollador (Regla dura del encargo), esto es lo que le pasa a la venta.
+// desarrollador (regla dura), esto es lo que le pasa a la venta.
 
 internal fun tituloVentasPendientes(): String = "Ventas que faltan subir"
 

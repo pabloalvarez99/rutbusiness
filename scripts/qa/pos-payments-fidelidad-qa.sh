@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# POS payments + fidelidad QA — deepens pos-runtime-qa.sh (ola 5).
-# Drives the cashier-loop edges #199 did NOT cover, against a LIVE pharma-api:
+# POS payments + fidelidad QA — deepens pos-runtime-qa.sh.
+# Drives the cashier-loop edges that script does not cover, against a LIVE pharma-api:
 #   - multi-tender (pos_mixed: efectivo + tarjeta) incl. underpay reject + overpay vuelto
 #   - descuento global (clamp anti-negativo) + descuento por línea (unit_price ajustado)
 #   - cliente + fidelidad (puntos acumulados == floor(total/regla); ledger; bump exacto)

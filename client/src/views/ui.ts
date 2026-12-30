@@ -1,10 +1,9 @@
 // ════════════════════════════════════════════════════════════════════════════
-// RutBusiness design system — produced state + component helpers (W5, Pilar C).
+// RutBusiness design system — produced state + component helpers.
 //
-// The canonical, ADDITIVE surface for the "completo y profesional" bar
-// (professional-completeness-master-plan.md §Pilar C): every list/panel renders
+// Every list/panel renders
 // its empty / loading / error state through ONE produced helper so a fresh
-// install never shows a bare `<p>text</p>` that reads "de dev". Pure string
+// install never shows a bare `<p>text</p>`. Pure string
 // producers — no DOM, no deps, trivially testable (see ui.test.ts).
 //
 // USAGE (import `from "./ui"` inside a view):
@@ -28,11 +27,8 @@
 // STYLING: classes are the `.ui-*` namespace (brand.css, appended block). They
 // reuse the global styles.css tokens (--bg-*, --line, --text, --muted, --accent,
 // --danger, --warn, --radius-card) so light/dark theme follow automatically.
-// Disjoint from `.cfg-*` (ye), `.cmdk-*` (paul) and the `.rb-*`/`.rubro-*`/
+// Disjoint from `.cfg-*`, `.cmdk-*` and the `.rb-*`/`.rubro-*`/
 // `.dash-*`/`.agent-*` blocks already in brand.css.
-//
-// ADOPTION: other lanes adopt these in later waves — this wave only ships the set
-// + bob's own views (reports/boletas/facturas/recetas/auditoría).
 // ════════════════════════════════════════════════════════════════════════════
 
 /** Escape the five HTML-significant characters for safe interpolation into a

@@ -258,7 +258,7 @@ describe("journey 8 · garbage money inputs never corrupt totals", () => {
   });
 });
 
-describe("journey 9 · return MOTIVO never sends total/parcial scope (BUG-paul-001)", () => {
+describe("journey 9 · return MOTIVO never sends total/parcial scope", () => {
   // The server `devolucion.tipo` ASSERTs IN [venta,cancelacion,garantia,error]
   // (migrations/0007_sales.surql). The old client put the total/parcial SCOPE on
   // this field → every return 500'd against the live backend. The wire motivo
@@ -392,7 +392,7 @@ describe("journey 11 · pago dividido efectivo + tarjeta (multi-tender)", () => 
     expect(s.change).toBe(0);
   });
 
-  it("cash overpayment in a split → vuelto = (cash+card) − total (F-paul-pay-001)", () => {
+  it("cash overpayment in a split → vuelto = (cash+card) − total", () => {
     const total = 3780;
     // Cashier takes 2000 on card, customer hands 5000 cash → vuelto 3220.
     const s = splitPayment({ cash: 5000, card: 2000 }, total);
@@ -423,7 +423,7 @@ describe("journey 11 · pago dividido efectivo + tarjeta (multi-tender)", () => 
 // A service rubro (physicalStock:false — peluquería, oficios) sells with no
 // inventory: products carry a meaningless stock (typically 0). With stock
 // tracking off, the cart must add and increment those lines freely — the agnostic
-// core's acid test (rubro-select-experience §3). Money math is identical.
+// core's acid test. Money math is identical.
 const SERVICE: Record<string, Sellable> = {
   corte: { id: "service:corte", name: "Corte de pelo", price: "8000", stock: 0 },
   color: { id: "service:color", name: "Coloración", price: "25000", stock: 0 },

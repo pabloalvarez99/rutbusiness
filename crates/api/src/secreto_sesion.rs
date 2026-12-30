@@ -21,8 +21,8 @@ const VALORES_DE_EJEMPLO: &[&str] = &[
     "REPLACE_ME_openssl_rand_hex_32",       // .env.example
     "<GENERAR>",                            // plantilla de la nube
     "CAMBIAME",                             // deploy/nube/api.env.ejemplo
-    "demo-secret-do-not-use-in-production", // docs/ops/production-checklist.md
-    "<base64-secret>",                      // docs/ops/coquimbo-golive-playbook.md
+    "demo-secret-do-not-use-in-production", // ejemplo publicado
+    "<base64-secret>",                      // ejemplo publicado
 ];
 
 /// `true` si el secreto está vacío o es uno de los valores publicados.

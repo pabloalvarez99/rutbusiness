@@ -41,7 +41,7 @@ ip_burst = 20
 
 [docs]
 # Swagger UI at /swagger-ui + OpenAPI JSON at /api-docs/openapi.json.
-# Flip off on hardened prod (PHARMA__DOCS__ENABLED=false).
+# Turn it off in hardened deployments (PHARMA__DOCS__ENABLED=false).
 enabled = true
 
 [public_catalog]
@@ -50,7 +50,7 @@ enabled = false
 cors_origins = ["https://mi-tienda.example"]
 
 [public_orders]
-# HMAC-signed web→ERP order ingest (ADR-0012 pattern 2).
+# HMAC-signed web→ERP order ingest (ADR-0012).
 # Disabled by default; inject hmac_secret via PHARMA__PUBLIC_ORDERS__HMAC_SECRET.
 enabled = false
 hmac_secret = ""

@@ -1,9 +1,9 @@
--- pharma-server 0039: customer_ledger — cuenta corriente / FIADO (V1).
+-- pharma-server 0039: customer_ledger — cuenta corriente / FIADO.
 --
 -- El retail chico chileno vive del "fiado" al cliente habitual. Este ledger es
 -- APPEND-ONLY e INMUTABLE: cada movimiento (cargo al fiar una venta, abono al
 -- pagar) es una fila que nunca se edita ni borra. El saldo del cliente = suma de
--- cargos - abonos (calculada, nunca almacenada mutando). Multi-tenant (regla #4):
+-- cargos - abonos (calculada, nunca almacenada mutando). Multi-tenant:
 -- `tenant: record<tenant>` + índice compuesto liderado por tenant.
 --
 -- `kind`:

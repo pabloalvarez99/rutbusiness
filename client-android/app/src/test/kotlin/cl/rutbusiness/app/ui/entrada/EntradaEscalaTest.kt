@@ -140,7 +140,7 @@ class EntradaEscalaTest {
     /**
      * Cero jerga en las tres pantallas.
      *
-     * La regla del encargo es explícita y es la que más fácil se pierde cuando
+     * La regla es explícita y es la que más fácil se pierde cuando
      * alguien "aclara" un texto agregando la palabra técnica entre paréntesis.
      */
     @Test

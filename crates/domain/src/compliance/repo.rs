@@ -1,4 +1,4 @@
-//! Libro de compras + resumen IVA (V3). Lecturas tenant-scoped sobre las OC
+//! Libro de compras + resumen IVA. Lecturas tenant-scoped sobre las OC
 //! recepcionadas y las ventas del período.
 
 use chrono::{DateTime, TimeZone, Utc};

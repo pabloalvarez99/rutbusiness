@@ -27,8 +27,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The wave-27 audit's "espacio vacío enorme" finding, turned into an
- * assertion: an empty state must carry a real mark from [RbIcons] (not a
+ * Guards against a huge blank area: an empty state must carry a real mark from [RbIcons] (not a
  * typographic glyph standing in for one), a benefit sentence separate from
  * the how-to hint, and a live action - and none of it may sit at a height
  * fixed in dp, because that is exactly what breaks under a 200% system font
@@ -71,7 +70,7 @@ class RbEmptyStateTest {
     }
 
     /**
-     * Regla dura del asiento: "el botón de un estado vacío tiene que llamar a
+     * Regla: "el botón de un estado vacío tiene que llamar a
      * algo que ya funciona". Si el caller no tiene una acción real, no hay
      * botón fantasma que no lleve a ninguna parte.
      */
@@ -124,7 +123,7 @@ class RbEmptyStateTest {
     }
 
     /**
-     * Regresión directa del bug que motivó este asiento: un vacío armado con
+     * Regresión directa del bug que motiva esta prueba: un vacío armado con
      * una altura fija en dp se ve bien a 100% y recorta el texto a 200%. Esto
      * mide el bloque completo a las dos escalas y exige que crezca - la misma
      * forma que usa `RbFontScaleTest` para probar que un control no está fijo

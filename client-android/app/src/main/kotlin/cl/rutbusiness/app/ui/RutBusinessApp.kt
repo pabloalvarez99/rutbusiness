@@ -62,12 +62,12 @@ fun RutBusinessApp(sesion: SessionRepository) {
 /**
  * Qué ve la dueña una vez adentro.
  *
- * Arranca en el **agente**. Directiva del founder: la dueña no navega menús, le
+ * Arranca en el **agente**: la dueña no navega menús, le
  * habla al negocio; todo lo demás existe para cuando hablar no alcanza.
  *
  * La navegación dejó de ser un booleano. Con tres destinos, un `if` obliga a
- * elegir cuál se pierde — y en este merge el que se perdía era `CobrarRoute`,
- * la pantalla más importante del producto.
+ * elegir cuál se pierde, y `CobrarRoute` es la pantalla más importante del
+ * producto.
  *
  * Sigue sin haber `navigation-compose`, y ahora la razón es más fuerte que "son
  * pocos destinos": esto es una barra de pestañas, no una pila. Las tres

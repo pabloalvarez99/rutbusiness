@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 
 /**
- * Lo que este archivo prueba es **la** promesa del encargo: se corta la red al
+ * Lo que este archivo prueba es **la** promesa de la cola: se corta la red al
  * confirmar una venta, la venta queda guardada, y cuando vuelve la señal sale
  * sola **una sola vez**.
  *

@@ -42,7 +42,7 @@ import { visibleModulesForFeatures } from "./first-run";
 import { installCommandPalette } from "./command-palette";
 
 const NAV = [
-  { id: "dashboard", label: "Panel", hint: "Resumen ejecutivo" },
+  { id: "dashboard", label: "Panel", hint: "Resumen del día" },
   { id: "pos", label: "POS", hint: "Punto de venta" },
   { id: "devoluciones", label: "Devoluciones", hint: "Reembolsos de ventas" },
   { id: "inventory", label: "Inventario", hint: "Stock y lotes" },
@@ -52,7 +52,7 @@ const NAV = [
   { id: "clientes", label: "Clientes", hint: "Búsqueda y fidelidad" },
   { id: "compras", label: "Compras", hint: "Órdenes a proveedores" },
   { id: "recetas", label: "Recetas", hint: "Controlados y libro" },
-  { id: "boletas", label: "Boletas", hint: "DTE y envío SII" },
+  { id: "boletas", label: "Boletas", hint: "Boleta electrónica" },
   { id: "facturas", label: "Facturas", hint: "Factura, notas y guía" },
   { id: "gastos", label: "Gastos", hint: "Egresos y caja chica" },
   { id: "reports", label: "Reportes", hint: "Ventas y márgenes" },
@@ -88,6 +88,12 @@ function prettyTenant(tenantId: string): string {
       .join(" ");
   }
   return tenantId.replace(/^tenant:/, "");
+}
+
+// `session.user_id` es el id interno del registro; a la persona se la nombra por
+// el correo con el que ingresó.
+function userLabel(): string {
+  try { return sessionStorage.getItem("user_email") ?? ""; } catch { return ""; }
 }
 
 function healthDot(h: HealthInfo | null): string {
@@ -208,7 +214,7 @@ export function renderShell(
                 <option value="${CASA_MATRIZ}">Casa matriz</option>
               </select>
             </label>
-            <span class="muted topbar-user">${session.user_id}</span>
+            <span class="muted topbar-user">${escapeAttr(userLabel())}</span>
             <span id="tier-badge" class="badge tier-free">…</span>
             <span id="health" class="health">${healthDot(null)}</span>
           </div>
@@ -345,7 +351,7 @@ function installAskShortcut(): void {
 
 // Apply the operator-chosen business name + rubro pack: rename the brand and
 // hide nav for modules the pack doesn't enable (Recetas/Ley 20.000, Inventario
-// + Compras for service rubros). Loads the server pack once (P0.3) so every
+// + Compras for service rubros). Loads the server pack once so every
 // view can read `activeFeatures()` / `cachedPack()` without another round-trip.
 // Done post-render so renderShell stays synchronous; default state shows the
 // generic brand and the full nav until the pack arrives.

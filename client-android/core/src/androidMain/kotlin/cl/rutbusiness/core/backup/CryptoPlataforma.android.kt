@@ -59,7 +59,7 @@ internal actual object CryptoPlataforma {
      * reemplaza por U+FFFD, y semillas distintas terminan produciendo la misma
      * contrasena.
      *
-     * Medido el 2026-08-10 sobre semillas aleatorias de 11 bytes: el espacio
+     * Medido sobre semillas aleatorias de 11 bytes: el espacio
      * efectivo caia a ~2^29 en vez de 2^84 (45 colisiones en 200.000 muestras,
      * donde 2^84 predice del orden de 10^-15). Solo el 0,05% de las semillas
      * sobrevivia intacta: las que dan todos sus bytes < 0x80.

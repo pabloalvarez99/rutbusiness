@@ -4,8 +4,8 @@
 //! supo si la primera llegó, y cuenta lo que quedó en la base: registros, stock,
 //! caja y deuda. Que la respuesta diga 200 no basta.
 //!
-//! Lo que el servidor todavía no cumple queda con `#[ignore]` y el equipo que lo
-//! arregla. Para ver los números de todo:
+//! Lo que el servidor todavía no cumple queda con `#[ignore]` y su motivo.
+//! Para ver los números de todo:
 //!
 //! ```text
 //! cargo test --workspace --test integration_repeticion -- --include-ignored --nocapture --test-threads=1
@@ -391,13 +391,13 @@ async fn m_venta_repetida_igual() {
 }
 
 #[tokio::test]
-#[ignore = "contesta CONFLICT, sin el id ni el total de lo grabado; lo arregla 20-2.20"]
+#[ignore = "contesta CONFLICT, sin el id ni el total de lo grabado"]
 async fn m_venta_con_otro_contenido() {
     repetir_con_otro_contenido(Op::Venta).await;
 }
 
 #[tokio::test]
-#[ignore = "la venta repetida trae los movimientos de la primera; lo arregla 20-2.20"]
+#[ignore = "la venta repetida trae los movimientos de la primera"]
 async fn m_venta_repetida_no_nombra_movimientos_nuevos() {
     let p = puesto(10).await;
     let (_, uno) = p.mandar("/api/v1/pos/sale", &p.venta(3), Some(CLAVE)).await;
@@ -408,49 +408,49 @@ async fn m_venta_repetida_no_nombra_movimientos_nuevos() {
 }
 
 #[tokio::test]
-#[ignore = "la devolución no lee la clave; lo arregla 20-2.20"]
+#[ignore = "la devolución no lee la clave"]
 async fn m_devolucion_repetida_igual() {
     repetir_igual(Op::Devolucion).await;
 }
 
 #[tokio::test]
-#[ignore = "la devolución no lee la clave; lo arregla 20-2.20"]
+#[ignore = "la devolución no lee la clave"]
 async fn m_devolucion_con_otro_contenido() {
     repetir_con_otro_contenido(Op::Devolucion).await;
 }
 
 #[tokio::test]
-#[ignore = "el abono no lee la clave; lo arregla 20-2.30"]
+#[ignore = "el abono no lee la clave"]
 async fn m_abono_repetido_igual() {
     repetir_igual(Op::Abono).await;
 }
 
 #[tokio::test]
-#[ignore = "el abono no lee la clave; lo arregla 20-2.30"]
+#[ignore = "el abono no lee la clave"]
 async fn m_abono_con_otro_contenido() {
     repetir_con_otro_contenido(Op::Abono).await;
 }
 
 #[tokio::test]
-#[ignore = "el gasto no lee la clave; lo arregla 20-2.50"]
+#[ignore = "el gasto no lee la clave"]
 async fn m_gasto_repetido_igual() {
     repetir_igual(Op::Gasto).await;
 }
 
 #[tokio::test]
-#[ignore = "el gasto no lee la clave; lo arregla 20-2.50"]
+#[ignore = "el gasto no lee la clave"]
 async fn m_gasto_con_otro_contenido() {
     repetir_con_otro_contenido(Op::Gasto).await;
 }
 
 #[tokio::test]
-#[ignore = "el movimiento de caja no lee la clave; lo arregla 20-2.20"]
+#[ignore = "el movimiento de caja no lee la clave"]
 async fn m_movimiento_repetido_igual() {
     repetir_igual(Op::Movimiento).await;
 }
 
 #[tokio::test]
-#[ignore = "el movimiento de caja no lee la clave; lo arregla 20-2.20"]
+#[ignore = "el movimiento de caja no lee la clave"]
 async fn m_movimiento_con_otro_contenido() {
     repetir_con_otro_contenido(Op::Movimiento).await;
 }
@@ -485,19 +485,19 @@ async fn reenviar_tras(caso: &str, horas: u32, con_limpieza: bool) {
 }
 
 #[tokio::test]
-#[ignore = "la clave vence a las 24 h; lo arregla 20-2.20"]
+#[ignore = "la clave vence a las 24 h"]
 async fn a_reenvio_pasadas_24_horas() {
     reenviar_tras("a", 25, true).await;
 }
 
 #[tokio::test]
-#[ignore = "la clave vencida y sin limpiar deja vender de nuevo en cada intento; lo arregla 20-2.20"]
+#[ignore = "la clave vencida y sin limpiar deja vender de nuevo en cada intento"]
 async fn b_reenvio_con_la_clave_vencida_y_sin_limpiar() {
     reenviar_tras("b", 25, false).await;
 }
 
 #[tokio::test]
-#[ignore = "la clave vence a las 24 h; lo arregla 20-2.20"]
+#[ignore = "la clave vence a las 24 h"]
 async fn l_una_clave_de_hace_dos_dias_devuelve_la_misma_venta() {
     reenviar_tras("l", 48, true).await;
 }
@@ -505,7 +505,7 @@ async fn l_una_clave_de_hace_dos_dias_devuelve_la_misma_venta() {
 // --- c) Dos envíos a la vez -------------------------------------------------------
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-#[ignore = "la clave se busca antes del candado: los dos envíos venden; lo arregla 20-2.20"]
+#[ignore = "la clave se busca antes del candado: los dos envíos venden"]
 async fn c_dos_envios_a_la_vez_dejan_una_venta() {
     const RONDAS: usize = 50;
     let p = puesto(1000).await;
@@ -600,7 +600,7 @@ async fn h_un_error_de_verdad_no_se_disfraza_de_choque() {
 // --- f) y g) Claves viejas y claves de otra operación --------------------------------
 
 #[tokio::test]
-#[ignore = "una clave vieja vencida no se mira y se vende de nuevo; lo arregla 20-2.20"]
+#[ignore = "una clave vieja vencida no se mira y se vende de nuevo"]
 async fn f_una_fila_vieja_vencida_devuelve_la_venta_que_nombra() {
     let p = puesto(10).await;
     let venta = p.dado("/api/v1/pos/sale", p.venta(3)).await;
@@ -631,7 +631,7 @@ async fn f_una_fila_vieja_vencida_devuelve_la_venta_que_nombra() {
 }
 
 #[tokio::test]
-#[ignore = "el abono no lee la clave; lo arregla 20-2.30"]
+#[ignore = "el abono no lee la clave"]
 async fn g_la_clave_de_una_venta_no_calza_con_un_abono() {
     let p = puesto(10).await;
     let ruta = format!("/api/v1/customers/{}/abono", p.rosa);
@@ -709,7 +709,7 @@ struct Cortes {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-#[ignore = "si el cliente cuelga, la venta sigue sin clave y el reenvío vende otra vez; lo arregla 20-2.20"]
+#[ignore = "si el cliente cuelga, la venta sigue sin clave y el reenvío vende otra vez"]
 async fn i_colgar_a_mitad_y_reenviar_deja_una_venta() {
     let c = cortar_y_reenviar("i", |p| p.venta(3)).await;
     assert!(c.cortados > 1, "ningún envío se cortó a medias");
@@ -723,7 +723,7 @@ async fn i_colgar_a_mitad_y_reenviar_deja_una_venta() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-#[ignore = "tras un corte, corregir con la misma clave deja dos ventas; lo arregla 20-2.20"]
+#[ignore = "tras un corte, corregir con la misma clave deja dos ventas"]
 async fn k_corregir_tras_un_corte_deja_una_venta() {
     let c = cortar_y_reenviar("k", |p| p.venta(4)).await;
     assert!(c.cortados > 1, "ningún envío se cortó a medias");
@@ -792,7 +792,7 @@ async fn confirmar_dos_veces(caso: &str, frase: &str, vida_en_segundos: i64) -> 
 }
 
 #[tokio::test]
-#[ignore = "el token se gasta al empezar y repetirlo da 400; lo arregla 20-2.10"]
+#[ignore = "el token se gasta al empezar y repetirlo da 400"]
 async fn j_confirmar_dos_veces_al_agente_anota_una() {
     let mut malas = Vec::new();
     for frase in FRASES {
@@ -806,7 +806,7 @@ async fn j_confirmar_dos_veces_al_agente_anota_una() {
 // --- n) y o) Entre un envío y el otro cambia el puesto --------------------------------------
 
 #[tokio::test]
-#[ignore = "contesta CONFLICT, sin el id ni el total de lo grabado; lo arregla 20-2.20"]
+#[ignore = "contesta CONFLICT, sin el id ni el total de lo grabado"]
 async fn n_corregir_una_rechazada_y_que_vuelva_la_original() {
     let p = puesto(2).await;
     let ruta = "/api/v1/pos/sale";
@@ -877,7 +877,7 @@ async fn o_repetir_la_venta_sin_stock_o_con_el_producto_desactivado() {
 }
 
 #[tokio::test]
-#[ignore = "el abono no lee la clave: al repetir dice que no hay deuda; lo arregla 20-2.30"]
+#[ignore = "el abono no lee la clave: al repetir dice que no hay deuda"]
 async fn o_repetir_el_abono_que_dejo_la_deuda_en_cero() {
     let p = puesto(10).await;
     p.dado("/api/v1/pos/sale", p.fiado(3)).await;
@@ -901,19 +901,19 @@ async fn repetir_con_la_caja_cerrada(op: Op) {
 }
 
 #[tokio::test]
-#[ignore = "el gasto no lee la clave: al repetir dice que la caja está cerrada; lo arregla 20-2.50"]
+#[ignore = "el gasto no lee la clave: al repetir dice que la caja está cerrada"]
 async fn o_repetir_el_gasto_con_la_caja_cerrada() {
     repetir_con_la_caja_cerrada(Op::Gasto).await;
 }
 
 #[tokio::test]
-#[ignore = "el movimiento no lee la clave: al repetir dice que la caja está cerrada; lo arregla 20-2.20"]
+#[ignore = "el movimiento no lee la clave: al repetir dice que la caja está cerrada"]
 async fn o_repetir_el_movimiento_con_la_caja_cerrada() {
     repetir_con_la_caja_cerrada(Op::Movimiento).await;
 }
 
 #[tokio::test]
-#[ignore = "la devolución no lee la clave: al repetir dice que excede lo vendido; lo arregla 20-2.20"]
+#[ignore = "la devolución no lee la clave: al repetir dice que excede lo vendido"]
 async fn o_repetir_la_devolucion_que_ya_devolvio_todo() {
     let p = puesto(10).await;
     let venta = p.dado("/api/v1/pos/sale", p.venta(3)).await;
@@ -955,7 +955,7 @@ async fn p_los_cuerpos_de_hoy_se_graban_y_se_repiten() {
 // --- q) y r) Repetir lo devuelto, y un pedido que siempre va a fallar ---------------------------
 
 #[tokio::test]
-#[ignore = "la repetida devuelve la respuesta guardada, con status paid; lo arregla 20-2.20"]
+#[ignore = "la repetida devuelve la respuesta guardada, con status paid"]
 async fn q_repetir_una_venta_ya_devuelta_dice_que_se_devolvio() {
     for (forma, metodo) in [("efectivo", Some("efectivo")), ("fiado", None)] {
         let p = puesto(10).await;

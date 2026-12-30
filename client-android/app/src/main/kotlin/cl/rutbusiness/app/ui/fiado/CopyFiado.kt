@@ -33,9 +33,8 @@ internal fun tituloVacioDeuda(feria: Boolean): String =
 
 /**
  * El «para qué» del vacío: por qué fiar por el agente en vez de fiarlo de
- * memoria. Separado de [pistaVacioDeuda], que enseña el cómo — la auditoría
- * de la ola 27 encontró vacíos que sólo explicaban el paso técnico y nunca la
- * ganancia de hacerlo.
+ * memoria. Separado de [pistaVacioDeuda], que enseña el cómo: un vacío debe
+ * decir también la ganancia, no sólo el paso.
  */
 internal fun beneficioVacioDeuda(feria: Boolean): String =
     if (feria) {

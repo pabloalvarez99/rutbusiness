@@ -7,9 +7,8 @@
 //! `expenses::service::{sales_daily,top_products,near_expiry,margins_daily}`),
 //! so the SurrealQL lives in exactly one place.
 //!
-//! `margen_hoy` se calcula siempre. Estuvo detrás del gate de
-//! `reports.margins_daily` y se degradaba a `null` en Free; desde el
-//! 2026-08-17 los reportes sobre datos propios están incluidos en Free.
+//! `margen_hoy` se calcula siempre. Los reportes sobre datos
+//! propios están incluidos en Free.
 
 use std::sync::Arc;
 
@@ -150,10 +149,8 @@ async fn dashboard(
 
     // --- margen_hoy -------------------------------------------------------
     //
-    // Estuvo detrás del gate de `reports.margins_daily` y se degradaba a null
-    // en Free. Desde el 2026-08-17 los reportes sobre datos propios están
-    // incluidos en Free, así que el campo se calcula siempre y ya no hay una
-    // rama que lo apague.
+    // Los reportes sobre datos propios están incluidos en Free: se calcula
+    // siempre.
     let margen_hoy: serde_json::Value = {
         let rows = reports::margins_daily(
             db.as_ref(),

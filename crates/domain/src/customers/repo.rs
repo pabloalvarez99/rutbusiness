@@ -429,7 +429,7 @@ fn str_vec(items: &[&str]) -> Vec<String> {
     items.iter().map(|s| s.to_string()).collect()
 }
 
-// --- loyalty (read-only here; sales Fase 4 writes) -------------------------
+// --- loyalty (read-only here; sales writes) --------------------------------
 
 pub async fn list_loyalty(
     db: &Db,

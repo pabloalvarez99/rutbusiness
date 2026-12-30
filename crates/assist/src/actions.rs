@@ -1,5 +1,4 @@
-//! Write-action framework for the business agent (ADR-0016, Wave 3 — "el
-//! agente actúa").
+//! Write-action framework for the business agent (ADR-0016).
 //!
 //! The read-only agent answers questions; this module lets it *act* — but
 //! under a deliberately tight safety envelope, because letting an agent write
@@ -856,7 +855,7 @@ fn diff_text(diff: Decimal, m: &Money) -> String {
 
 /// What `POST /assist/ask` returns for a write request. `confirm_token` is the
 /// only field the client sends back to `POST /assist/act`; everything else is
-/// for display. FROZEN contract — do not reshape without bumping ye's UI.
+/// for display. FROZEN contract — do not reshape without updating the UI.
 #[derive(Debug, Clone, Serialize)]
 pub struct ActionProposal {
     /// Machine label (see [`Action::label`]).
@@ -4141,8 +4140,8 @@ pub async fn execute(
                 NewPurchaseOrder {
                     supplier: supplier_id,
                     // Casa matriz: el agente todavía no pregunta "¿para qué
-                    // local?". Elegir sucursal por voz es lane aparte; hasta
-                    // entonces el borrador entra donde entraba antes de 0042.
+                    // local?". No se elige sucursal por voz: el
+                    // borrador entra en la casa matriz.
                     branch: None,
                     currency: None,
                     notes: Some("Borrador creado por el agente".into()),
@@ -5816,8 +5815,7 @@ mod tests {
         }
     }
 
-    /// The four phrases the owner actually says (ADR-0016 wave "el agente
-    /// vende"), verbatim.
+    /// The four phrases the owner actually says (ADR-0016), verbatim.
     #[test]
     fn parse_venta_las_cuatro_frases() {
         let (lines, cliente, fiado) = venta("vendeme 2 paracetamol");

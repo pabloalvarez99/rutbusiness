@@ -79,7 +79,7 @@ class BuscarConTecladoTest {
     // --- con el teclado abierto ----------------------------------------------
 
     /**
-     * El caso del encargo: teclado arriba, escribiendo, al 100%.
+     * El caso central: teclado arriba, escribiendo, al 100%.
      *
      * La medida que importa no es "la lista existe" sino "cuánto alto tiene":
      * antes de este arreglo medía **0dp**, y aun así estaba en el árbol y

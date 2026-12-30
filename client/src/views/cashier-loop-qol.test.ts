@@ -1,4 +1,4 @@
-// W4 POS quality-of-life: hold/recall (ventas en espera) + quick-discount entry
+// POS quality-of-life: hold/recall (ventas en espera) + quick-discount entry
 // (monto OR %). Pure state logic the POS view drives — no DOM. We assert the
 // parked snapshot is frozen (independent of the live cart), recall pops it back
 // exactly once, labels don't reuse a recalled number, and a "%" discount resolves

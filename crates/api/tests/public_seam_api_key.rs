@@ -1,5 +1,5 @@
-//! Integration tests for the scoped-API-key gate on the public DSS seam
-//! (ADR-0014 L1). Exercises `GET /api/v1/public/catalog` with
+//! Integration tests for the scoped-API-key gate on the public seam
+//! (ADR-0012). Exercises `GET /api/v1/public/catalog` with
 //! `public_catalog.require_api_key = true` end-to-end: the route is wired to
 //! `api::api_key::guard`, so this proves the fail-closed behavior over real HTTP
 //! (no key → 401, wrong scope → 403, valid scoped key → 200) plus that the

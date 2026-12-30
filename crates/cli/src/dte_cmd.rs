@@ -1,4 +1,4 @@
-//! `pharma dte`, `pharma caf`, `pharma cert` subcommands — Fase 9.1.k.
+//! `pharma dte`, `pharma caf`, `pharma cert` subcommands.
 //!
 //! Admin CLI para gestión local de DTE (Documentos Tributarios Electrónicos
 //! SII Chile). Operaciones soportadas:

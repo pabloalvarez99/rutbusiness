@@ -101,7 +101,7 @@ pub async fn branch_stock_report(
 /// ([`crate::locks::tenant_stock_lock`]). Sin eso, dos transferencias
 /// concurrentes del mismo origen leerían el mismo saldo, pasarían las dos el
 /// guard y sobre-girarían la sucursal; y una transferencia concurrente con una
-/// venta del mismo producto reabriría el conflicto write-write de BUG-003/004.
+/// venta del mismo producto reabriría el conflicto write-write de la venta.
 pub async fn transfer(
     db: &Db,
     tenant: &Thing,
@@ -155,7 +155,7 @@ pub async fn transfer(
     // la transferencia mueve lote por lote, eligiendo por FEFO: lo que se manda
     // al otro local es lo que vence primero, que es lo que un dueño quiere
     // rotar. Un producto sin lotes en el origen mueve sólo cantidad (camino
-    // legacy, idéntico a V2).
+    // legacy, idéntico al de sucursales).
     let mut lot_moves: Vec<repo::TransferLotMove> = Vec::new();
     if crate::inventory::repo::count_active_batches(db, tenant, &pid, from.as_ref()).await? > 0 {
         // Reusa el mismo planner que la venta: misma definición de "lote

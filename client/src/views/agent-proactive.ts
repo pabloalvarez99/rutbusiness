@@ -1,11 +1,10 @@
 // Proactive agent cards — the agent that SPEAKS FIRST. Where the ask-bar waits
 // to be asked, this surfaces the few things the owner should act on the moment
 // they open Panel: a register left open from yesterday, lots about to expire,
-// stock running out. It is the north star made *proactive* (1 RUT = 1 agente
-// que avisa), built ENTIRELY from read endpoints the dashboard already has — no
+// stock running out. It is built ENTIRELY from read endpoints the dashboard already has — no
 // new server calls, no writes.
 //
-// Anti-dark-pattern (CLAUDE.md / ADR-0005), enforced here, not just intended:
+// Anti-dark-pattern (ADR-0005), enforced here, not just intended:
 //   - capped at MAX_CARDS so it never becomes a wall of nags;
 //   - every card is DISMISSIBLE, and a dismissal is remembered FOR THE DAY (a
 //     genuinely new alert tomorrow still surfaces — we hide noise, not signal);
@@ -248,10 +247,9 @@ export function filterDismissed(
 
 // --- Agent onboarding intro (one-time coach mark) ---------------------------
 //
-// The other half of the lane: the owner must DISCOVER they can talk to their
-// business. A one-time, dismissible intro on the ask-bar teaches it; once seen
-// it never shows again (a persistent flag, not per-day). Zero dark patterns:
-// it's a hint, not a modal, and dismissing it is permanent.
+// The owner must DISCOVER they can talk to their business. A one-time,
+// dismissible intro on the ask-bar teaches it; once seen it never shows again
+// (a persistent flag, not per-day). It's a hint, not a modal.
 
 export const AGENT_INTRO_KEY = "pharma:agent-intro-seen";
 

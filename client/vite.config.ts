@@ -8,7 +8,7 @@ const host = process.env.TAURI_DEV_HOST;
 
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 
-/** Web-mode (SP3/PWA) HTML rewrite: the desktop `index.html` stays untouched;
+/** Web-mode HTML rewrite: the desktop `index.html` stays untouched;
  *  in `--mode web` we retitle, relax CSP to allow cross-origin API calls
  *  (connect-src) and wire the PWA manifest + icons. */
 function webIndexHtml(): Plugin {
@@ -37,7 +37,7 @@ export default defineConfig(({ mode }) => {
   const web = mode === "web";
   return {
     clearScreen: false,
-    // Web build (SP3): the SAME frontend served as a PWA — `@tauri-apps/api/core`
+    // Web build: the SAME frontend served as a PWA — `@tauri-apps/api/core`
     // resolves to the fetch shim, the updater plugin to a no-op stub.
     resolve: web
       ? {

@@ -1,4 +1,4 @@
-//! Integration tests for `POST /api/v1/public/orders/web` (ADR-0012 pattern 2).
+//! Integration tests for `POST /api/v1/public/orders/web` (ADR-0012).
 //!
 //! Covers the HMAC auth surface end-to-end: valid signed ingest, idempotent
 //! replay, wrong/missing signature, stale timestamp, disabled config (404),

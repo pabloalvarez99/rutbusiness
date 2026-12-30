@@ -9,7 +9,7 @@
       - pilot.pfx  (PRIVATE — gitignored, used to sign MSIs; protected by password)
       - pilot.cer  (PUBLIC  — distributable; pilot clients import to Trusted Publishers)
 
-    Decision context: ADR-0008 (self-sign pilot MSI). Zero-cost path until first sale.
+    A self-signed pilot certificate keeps signing at zero cost until first sale.
     Upgrade to MSIX MS Store ($19) or Azure Trusted Signing ($10/mo) when revenue allows.
 
 .PARAMETER OutDir

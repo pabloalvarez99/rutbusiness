@@ -1,4 +1,4 @@
-//! Stock OPERATIVO por sucursal + transferencias (V2, migración 0041).
+//! Stock OPERATIVO por sucursal + transferencias (migración 0041).
 //!
 //! Lo que estos tests defienden, en orden de importancia:
 //!
@@ -9,7 +9,7 @@
 //!    (`Σ product_branch_stock == product.stock` antes y después).
 //! 3. **No sobre-girar**: no se puede transferir más de lo que la sucursal
 //!    origen tiene, aunque el negocio entero lo tenga.
-//! 4. **Concurrencia (BUG-003/004)**: ventas paralelas y ventas contra
+//! 4. **Concurrencia**: ventas paralelas y ventas contra
 //!    transferencias siguen serializadas por el lock por tenant — ni contadores
 //!    corruptos ni sobre-venta.
 
@@ -166,7 +166,7 @@ async fn sum_branches(db: &Db, tenant: &Thing, product: &str) -> i64 {
 // --- backfill / seed -------------------------------------------------------
 
 /// Un producto creado con stock inicial arranca todo en la casa matriz, y el
-/// invariante V2 vale desde el minuto cero.
+/// invariante vale desde el minuto cero.
 #[tokio::test]
 async fn producto_nuevo_arranca_en_casa_matriz() {
     let (db, tenant, _admin) = setup().await;
@@ -492,7 +492,7 @@ async fn lineas_repetidas_no_burlan_el_saldo_de_la_sucursal() {
 }
 
 /// Sin sucursal en el request y sin caja abierta, la venta cae a la casa matriz
-/// — un negocio de un solo local se comporta igual que antes de V2.
+/// — un negocio de un solo local se comporta igual que antes.
 #[tokio::test]
 async fn venta_sin_sucursal_descuenta_de_casa_matriz() {
     let (db, tenant, admin) = setup().await;
@@ -671,7 +671,7 @@ async fn un_servicio_no_se_transfiere() {
     assert!(matches!(err, domain::DomainError::Invalid(_)));
 }
 
-// --- concurrencia (BUG-003 / BUG-004 no debe reabrirse) --------------------
+// --- concurrencia (no debe reabrirse) --------------------
 
 /// Ventas concurrentes EN LA MISMA sucursal: el lock por tenant las serializa;
 /// el saldo del local baja exactamente lo vendido y nunca queda negativo.
@@ -722,7 +722,7 @@ async fn ventas_concurrentes_en_la_misma_sucursal_no_corrompen_el_saldo() {
 
 /// Ventas y transferencias concurrentes sobre el MISMO producto comparten el
 /// lock por tenant: no hay conflicto write-write ni contadores corruptos, y el
-/// invariante V2 sobrevive.
+/// invariante sobrevive.
 #[tokio::test]
 async fn ventas_y_transferencias_concurrentes_conservan_el_invariante() {
     let (db, tenant, admin) = setup().await;

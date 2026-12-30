@@ -105,12 +105,12 @@ class TextoParaGenteTest {
     @Test
     fun `el dia se cuenta con el resumen ya formateado`() {
         assertEquals(
-            "Hoy en el negocio: $45.000 en 12 boletas",
-            mensajeHoy("$45.000 en 12 boletas"),
+            "Hoy en el negocio: $45.000 en 12 ventas",
+            mensajeHoy("$45.000 en 12 ventas"),
         )
         assertEquals(
-            "Hoy en el negocio: $45.000 en 12 boletas",
-            mensajeHoy("$45.000 en 12 boletas", feria = false),
+            "Hoy en el negocio: $45.000 en 12 ventas",
+            mensajeHoy("$45.000 en 12 ventas", feria = false),
         )
     }
 
@@ -125,7 +125,7 @@ class TextoParaGenteTest {
 
     @Test
     fun `el resumen no arrastra espacios del borde`() {
-        assertEquals("Hoy en el negocio: $45.000 en 1 boleta", mensajeHoy("  $45.000 en 1 boleta "))
+        assertEquals("Hoy en el negocio: $45.000 en 1 venta", mensajeHoy("  $45.000 en 1 venta "))
     }
 
     @Test
@@ -144,7 +144,7 @@ class TextoParaGenteTest {
     @Test
     fun `el dia no habla de resumen ejecutivo ni en ingles`() {
         val feria = mensajeHoy("$10.000 en 3 ventas", feria = true)
-        val formal = mensajeHoy("$10.000 en 3 boletas", feria = false)
+        val formal = mensajeHoy("$10.000 en 3 ventas", feria = false)
         for (texto in listOf(feria, formal)) {
             assertFalse(texto, texto.contains("resumen ejecutivo", ignoreCase = true))
             assertFalse(texto, texto.contains("executive", ignoreCase = true))

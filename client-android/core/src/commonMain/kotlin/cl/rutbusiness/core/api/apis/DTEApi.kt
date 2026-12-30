@@ -91,7 +91,7 @@ open class DTEApi : ApiClient {
 
 
     /**
-     * Anula un DTE pre-envío (&#x60;draft|signed → cancelled&#x60;). DTEs ya enviados al SII no se anulan acá: eso es nota de crédito (61), subtask 9.1.f.
+     * Anula un DTE pre-envío (&#x60;draft|signed → cancelled&#x60;). DTEs ya enviados al SII no se anulan acá: eso es nota de crédito (61).
      * 
      * @param id 
      * @param body 
@@ -190,7 +190,7 @@ open class DTEApi : ApiClient {
 
 
     /**
-     * Emite factura (33), nota de débito (56), nota de crédito (61) o guía de despacho (52): folio CAF atómico del tipo, render XML (subtask 9.1.f), TED + firma XML-DSig. Queda &#x60;signed&#x60; local, enviable vía &#x60;/send&#x60; (Business+ para tipos ≠ 39). Boleta 39 NO va por acá (usa &#x60;POST /api/v1/dte/boletas&#x60;). Montos se calculan server-side de los items (precios IVA-incluido, convención retail CL): neto &#x3D; round(afecto/1.19).
+     * Emite factura (33), nota de débito (56), nota de crédito (61) o guía de despacho (52): folio CAF atómico del tipo, render XML, TED + firma XML-DSig. Queda &#x60;signed&#x60; local, enviable vía &#x60;/send&#x60; (Business+ para tipos ≠ 39). Boleta 39 NO va por acá (usa &#x60;POST /api/v1/dte/boletas&#x60;). Montos se calculan server-side de los items (precios IVA-incluido, convención retail CL): neto &#x3D; round(afecto/1.19).
      * 
      * @param emitDocumentoRequest 
      * @return kotlinx.serialization.json.JsonElement
@@ -256,7 +256,7 @@ open class DTEApi : ApiClient {
 
 
     /**
-     * Libro de Ventas mensual (subtask 9.1.g): XML &#x60;LibroCompraVenta&#x60; SII con todos los DTEs &#x60;accepted&#x60; del período. Sin movimientos → libro vacío (caratula + resumen vacío, SII lo acepta). El XML NO va firmado acá (firma &#x60;EnvioLibro&#x60; es subtask aparte) — sirve para revisión contable y carga manual.
+     * Libro de Ventas mensual: XML &#x60;LibroCompraVenta&#x60; SII con todos los DTEs &#x60;accepted&#x60; del período. Sin movimientos → libro vacío (caratula + resumen vacío, SII lo acepta). El XML NO va firmado acá (firma &#x60;EnvioLibro&#x60; es subtask aparte) — sirve para revisión contable y carga manual.
      * 
      * @param period Período contable YYYY-MM
      * @return void

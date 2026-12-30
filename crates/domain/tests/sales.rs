@@ -422,7 +422,7 @@ async fn pos_sale_batch_tracked_fefo_decrements_earliest_expiry() {
     // Line records the earliest-expiry lot (first FEFO allocation).
     assert_eq!(resp.items[0].batch.as_deref(), Some(lot_a.id.as_str()));
 
-    // BACKLOG #3 — multi-lot split traceability. The full FEFO breakdown lives
+    // Multi-lot split traceability. The full FEFO breakdown lives
     // on `batches[]`, in consumption order, with per-allocation qty summing to
     // the line quantity. The legacy `batch` field stays = batches[0].batch.
     let batches = resp.items[0]
@@ -534,7 +534,7 @@ async fn pos_sale_non_batch_tracked_falls_back_to_product_stock() {
         .await
         .unwrap();
     assert!(resp.items[0].batch.is_none());
-    // BACKLOG #3 — products without FEFO planning persist no breakdown.
+    // Products without FEFO planning persist no breakdown.
     assert!(resp.items[0].batches.is_none());
     let p2 = catalog::get_product(&db, &tenant, &p.id).await.unwrap();
     assert_eq!(p2.stock, 5);
@@ -909,7 +909,7 @@ async fn refund_restock_without_product_is_rejected() {
 /// The cumulative over-refund guard (`sum_prior_refunds` → `refund_exceeds_sold`
 /// → `apply_refund`) is a check-then-act TOCTOU: without serialization two
 /// refunds both read `prior=0`, both pass the guard, and both COMMIT → the
-/// order is refunded beyond what was sold (refund-fraud vector, BUG-005) and
+/// order is refunded beyond what was sold (refund-fraud vector) and
 /// the FEFO restock double-bumps `product.stock`. `create_refund` now holds the
 /// same per-tenant `SALE_LOCKS` as `post_sale`, so the reads + write are atomic
 /// w.r.t. each other and w.r.t. concurrent sales.

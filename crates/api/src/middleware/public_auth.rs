@@ -1,6 +1,6 @@
-//! Bearer API-key auth for the Free Web storefront write seam (PR2, ADR-0020).
+//! Bearer API-key auth for the Free Web storefront write seam (ADR-0012).
 //!
-//! PR3 mounts [`RequireApiKey`] on the public order routes: the storefront
+//! [`RequireApiKey`] is mounted on the public order routes: the storefront
 //! sends `Authorization: Bearer rb_live_…`, we SHA-256 the presented key and
 //! look it up in `api_key` (single key table, migrations 0026 + 0037). Every
 //! non-authorized path — missing header, unknown key, inactive key, DB fault —
@@ -31,7 +31,7 @@ pub struct WebApiKeyCtx {
     pub tenant: Thing,
     pub key_id: Thing,
     pub scopes: Vec<String>,
-    /// Per-key shared secret for PR3 request signatures. Empty for 0026-era
+    /// Per-key shared secret for request signatures. Empty for
     /// CLI-minted keys (which predate `hmac_secret`).
     pub hmac_secret: String,
 }

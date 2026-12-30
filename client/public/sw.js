@@ -1,4 +1,4 @@
-// RutBusiness web — service worker SHELL-ONLY (SP3). Cachea únicamente los
+// RutBusiness web — service worker SHELL-ONLY. Cachea únicamente los
 // assets estáticos del mismo origen (HTML/JS/CSS/íconos) con estrategia
 // network-first; los DATOS van SIEMPRE a la red: las llamadas a la API viven en
 // otro origen (api.rutbusiness.cl) y este worker jamás las intercepta ni

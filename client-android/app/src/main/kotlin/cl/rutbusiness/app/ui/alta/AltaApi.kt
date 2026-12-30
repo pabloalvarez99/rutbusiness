@@ -28,8 +28,8 @@ import kotlinx.serialization.Serializable
  * | `POST /admin/v1/tenants` | secreto `X-Provisioning-Key` | **no** |
  *
  * `/admin/v1/tenants` está hecho para máquina a máquina: lo llama el sitio web
- * de registro, que corre en un servidor y guarda la clave en su propio entorno
- * (ver `docs/product/saas-web-prompts/sp4-signup-landing.md`). Un APK no tiene
+ * de registro, que corre en un servidor y guarda la clave en su propio entorno.
+ * Un APK no tiene
  * dónde guardar esa clave: cualquiera lo descarga de la tienda, lo descompila
  * en dos minutos y se lleva la llave que crea negocios en el nodo compartido.
  * Por eso esta app **no manda `X-Provisioning-Key` ni lo tiene compilado**, y

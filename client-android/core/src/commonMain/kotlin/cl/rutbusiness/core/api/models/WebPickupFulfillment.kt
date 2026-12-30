@@ -29,10 +29,10 @@ import kotlinx.serialization.descriptors.*
 import kotlinx.serialization.encoding.*
 
 /**
- * 
  *
- * @param notes 
- * @param type Only `pickup` is accepted in PR3 (`delivery` reserved for later).
+ *
+ * @param notes
+ * @param type Only `pickup` is accepted (`delivery` reserved for later).
  */
 @Serializable
 
@@ -40,7 +40,7 @@ data class WebPickupFulfillment (
 
     @SerialName(value = "notes") val notes: kotlin.String? = null,
 
-    /* Only `pickup` is accepted in PR3 (`delivery` reserved for later). */
+    /* Only `pickup` is accepted (`delivery` reserved for later). */
     @SerialName(value = "type") val type: kotlin.String? = null
 
 ) {

@@ -1,4 +1,4 @@
-//! Subtasks 9.1.d (upload SII) + 9.1.e (polling estado).
+//! Upload SII y polling de estado.
 //!
 //! Tests pure-logic con `wiremock` montando un endpoint local que imita la
 //! shape XML del SII — NUNCA tocan maullin/palena.

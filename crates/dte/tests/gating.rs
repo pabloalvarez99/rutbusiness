@@ -1,4 +1,4 @@
-//! Subtask 9.1.j — gating del envío al SII por tier de licencia.
+//! Gating del envío al SII por tier de licencia.
 //!
 //! Free = local-only (cualquier tipo bloqueado). Pro = boleta 39. Business+ =
 //! multi-tipo (33/56/61/52). Ver `crates/dte/src/gating.rs`.

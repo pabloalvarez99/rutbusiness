@@ -22,8 +22,7 @@ use tauri::Manager;
 
 use commands::{
     assist, audit, auth, cash, catalog, compliance, credit, customers, dte, expenses, license, pos,
-    prescriptions,
-    print, purchases, reports, rubro, seed, settings, sucursales,
+    prescriptions, print, purchases, reports, rubro, seed, settings, sucursales,
 };
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]

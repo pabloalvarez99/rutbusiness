@@ -1,8 +1,7 @@
--- pharma-server 0006: suppliers + price-lists (Fase 5-subset erp-parity).
+-- pharma-server 0006: suppliers + price-lists.
 -- Scope: supplier, supplier_product_mapping, supplier_price_list.
--- purchase_order / purchase_order_item / purchase_payment quedan para fase
--- posterior (dependen de inventory Fase 3 — stock_movement/product_batch +
--- costo promedio ponderado).
+-- purchase_order / purchase_order_item / purchase_payment llegan en
+-- migraciones posteriores (dependen de stock_movement/product_batch).
 -- Multi-tenant: every table carries `tenant: record<tenant>` + composite
 -- index leading with tenant. Append-only: never edit once applied.
 

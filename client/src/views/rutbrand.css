@@ -1,8 +1,8 @@
 /* RutBusiness brand layer — cashier loop (POS / devoluciones / clientes / caja).
  *
  * Pulls the canonical RutBusiness tokens + rb-* utilities (brand.css) and applies
- * them to paul's four views WITHOUT touching the shared styles.css or main.ts
- * (brand.css global wiring belongs to the onboarding/shell lane — ADR-0015).
+ * them to the four cashier views WITHOUT touching the shared styles.css or main.ts
+ * (brand.css global wiring is ADR-0015).
  * Imported from each owned view module so it bundles once regardless of route.
  *
  * Two concerns only:
@@ -143,11 +143,10 @@
 }
 
 /* ===========================================================================
- * 3. POS PRODUCED SURFACE (V3) — the cashier's all-day screen, raised to the
- *    rubro-select vara of craft (docs/strategy/rubro-select-experience.md §1/§9).
+ * 3. POS — the cashier's all-day screen.
  *
  *    Brand tokens only (--rb-*, via brand.css). Every rule is scoped to .view-pos
- *    so nothing leaks into ye/dashboard or the shared styles.css base — this layer
+ *    so nothing leaks into the dashboard or the shared styles.css base — this layer
  *    only *refines* the base cohesively (hierarchy, accent, motion, focus, states).
  *    Motion stays in the 150–200ms band and yields to prefers-reduced-motion.
  *    Keyboard-first: every surface the cashier can land on gets a visible ring.
@@ -173,7 +172,7 @@
 
 /* ---- product picker cards ---- */
 .view-pos .pos-result {
-  background: linear-gradient(180deg, var(--rb-raise), var(--rb-surface));
+  background: var(--rb-surface);
   border: 1px solid var(--rb-line);
   border-radius: var(--rb-radius-sm);
   transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.12s ease,
@@ -181,9 +180,8 @@
 }
 .view-pos .pos-result:hover:not(:disabled) {
   border-color: color-mix(in srgb, var(--rb-brand) 55%, var(--rb-line));
-  background: linear-gradient(180deg, var(--rb-surface-2), var(--rb-surface));
+  background: var(--rb-surface-2);
   transform: translateY(-2px);
-  box-shadow: 0 12px 26px -18px rgba(0, 0, 0, 0.75);
 }
 .view-pos .pos-result:active:not(:disabled) {
   transform: translateY(0);
@@ -219,7 +217,7 @@
 
 /* ---- cart rail ---- */
 .view-pos .pos-cart {
-  background: linear-gradient(180deg, var(--rb-raise), var(--rb-surface));
+  background: var(--rb-surface);
   border: 1px solid var(--rb-line);
   border-radius: var(--rb-radius);
   box-shadow: var(--rb-shadow);
@@ -316,10 +314,9 @@
 
 /* ---- charge CTA: the close of every sale ---- */
 .view-pos .pos-charge {
-  background: linear-gradient(180deg, var(--rb-brand), var(--rb-brand-deep));
-  color: #04140e;
+  background: var(--rb-brand);
+  color: var(--rb-on-brand);
   border-radius: var(--rb-radius-sm);
-  box-shadow: 0 12px 26px -14px var(--rb-brand);
   transition: filter 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease;
 }
 .view-pos .pos-charge:not(:disabled):hover {
@@ -330,7 +327,7 @@
 }
 .view-pos .pos-charge:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 4px var(--rb-brand-soft), 0 12px 26px -14px var(--rb-brand);
+  box-shadow: 0 0 0 4px var(--rb-brand-soft);
 }
 .view-pos .pos-charge:disabled {
   background: var(--rb-surface-2);
@@ -369,7 +366,7 @@
   );
 }
 
-/* Motion discipline: the whole produced layer animates in the 150–200ms band.
+/* Motion discipline: the whole layer animates in the 150–200ms band.
  * Under prefers-reduced-motion we keep state changes (color/ring) but kill the
  * transforms + transitions, so a vestibular-sensitive cashier sees no movement. */
 @media (prefers-reduced-motion: reduce) {
@@ -383,13 +380,13 @@
 }
 
 /* ===========================================================================
- * SHARED — produced primitives for the rest of the cashier loop (caja /
+ * SHARED — primitives for the rest of the cashier loop (caja /
  * devoluciones / clientes). The POS surface above proved the vara; these three
  * views were still on the plain base chrome, so the loop felt like two products.
  * Everything here is scoped to one of the three view roots (or a modal mounted
- * inside one) so nothing leaks into ye/dashboard or the shared styles.css base —
+ * inside one) so nothing leaks into the dashboard or the shared styles.css base —
  * we only *refine* the base: hierarchy, brand accent, focus rings, calm motion,
- * produced empty/loading/error states. Motion stays in the 150–200ms band and
+ * empty/loading/error states. Motion stays in the 150–200ms band and
  * yields to prefers-reduced-motion at the foot of the file.
  *
  * One staggered mount reveal, reused by every list/grid in the three views. The
@@ -411,7 +408,7 @@
 .view-caja .modal,
 .view-devoluciones .modal,
 .view-clientes .modal {
-  background: linear-gradient(180deg, var(--rb-raise), var(--rb-surface));
+  background: var(--rb-surface);
   border: 1px solid var(--rb-line);
   border-radius: var(--rb-radius);
   box-shadow: var(--rb-shadow);
@@ -469,7 +466,7 @@
   box-shadow: 0 0 0 3px var(--rb-brand-soft);
 }
 
-/* Produced empty / error states across the three views — a calm dashed brand
+/* Empty / error states across the three views — a calm dashed brand
  * card instead of bare base text, matching the POS empty cart/picker. */
 .view-caja .empty,
 .view-devoluciones .empty,
@@ -501,7 +498,7 @@
 }
 
 /* ===========================================================================
- * 4. CAJA PRODUCED SURFACE — the turn's open/close/arqueo, raised to the POS
+ * 4. CAJA — the turn's open/close/arqueo, raised to the POS
  *    vara: open-register cards read as objects, the arqueo total + discrepancy
  *    carry the figure the operator acts on, the empty state invites the first
  *    open instead of stating a void.
@@ -509,7 +506,7 @@
 
 /* empty state: the brand mark + an inviting open CTA (not a dead "sin caja"). */
 .view-caja .caja-empty {
-  background: linear-gradient(180deg, var(--rb-raise), var(--rb-surface));
+  background: var(--rb-surface);
   border: 1px dashed var(--rb-line);
   border-radius: var(--rb-radius);
 }
@@ -525,17 +522,15 @@
 /* one card per open register — a real object: brand raise, hover lift, focus
  * ring, and a calm mount reveal so the list settles once on entry. */
 .view-caja .caja-card {
-  background: linear-gradient(180deg, var(--rb-raise), var(--rb-surface));
+  background: var(--rb-surface);
   border: 1px solid var(--rb-line);
   border-radius: var(--rb-radius);
-  box-shadow: var(--rb-shadow);
   transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.12s ease;
   animation: rb-loop-rise 0.34s cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
 .view-caja .caja-card:hover {
   border-color: color-mix(in srgb, var(--rb-brand) 45%, var(--rb-line));
   transform: translateY(-2px);
-  box-shadow: 0 14px 30px -20px rgba(0, 0, 0, 0.75);
 }
 .view-caja .caja-card-head strong {
   color: var(--rb-txt);
@@ -583,13 +578,13 @@
 }
 
 /* ===========================================================================
- * 5. DEVOLUCIONES PRODUCED SURFACE — refund over a boleta. The list reads as a
- *    produced table, the modal's item rows are real pick-rows with a brand
+ * 5. DEVOLUCIONES — refund over a boleta. The list reads as a
+ *    table, the modal's item rows are real pick-rows with a brand
  *    focus ring, and the derived Total/Parcial badge is a calm hint.
  * ======================================================================== */
 
 .view-devoluciones .table-card {
-  background: linear-gradient(180deg, var(--rb-raise), var(--rb-surface));
+  background: var(--rb-surface);
   border: 1px solid var(--rb-line);
   border-radius: var(--rb-radius);
   box-shadow: var(--rb-shadow);
@@ -640,13 +635,13 @@
 }
 
 /* ===========================================================================
- * 6. CLIENTES PRODUCED SURFACE — counter lookup. Result rows become keyboard-
+ * 6. CLIENTES — counter lookup. Result rows become keyboard-
  *    landable list items with a brand ring, the detail stats read as KPI tiles,
  *    and the loyalty figures carry the brand accent.
  * ======================================================================== */
 
 .view-clientes .table-card {
-  background: linear-gradient(180deg, var(--rb-raise), var(--rb-surface));
+  background: var(--rb-surface);
   border: 1px solid var(--rb-line);
   border-radius: var(--rb-radius);
   box-shadow: var(--rb-shadow);
@@ -701,7 +696,7 @@
 /* graceful-degrade card (module missing): same calm brand chrome as caja-empty
  * so a missing customers module reads as a state, never a crash. */
 .view-clientes .cli-missing {
-  background: linear-gradient(180deg, var(--rb-raise), var(--rb-surface));
+  background: var(--rb-surface);
   border: 1px dashed var(--rb-line);
   border-radius: var(--rb-radius);
 }
@@ -723,7 +718,7 @@
   }
 }
 
-/* ── POS quality-of-life (W4): hold/recall + scan-miss feedback ───────────── */
+/* ── POS quality-of-life: hold/recall + scan-miss feedback ───────────── */
 .view-pos .pos-cart-head {
   display: flex;
   align-items: center;

@@ -23,7 +23,7 @@ rust_decimal = { version = "1.37", features = ["serde-with-str"] }
 # dos derivaciones divergen, la restauración falla el día del robo y no antes.
 sha2.workspace = true
 # Async mutex (per-tenant sale serialization) + timer (conflict backoff) for
-# the BUG-003/004 concurrency-safe sale path. Workspace tokio = full features.
+# the concurrency-safe sale path. Workspace tokio = full features.
 tokio.workspace = true
 # Verificación RS256 del `id_token` de Google (`google_verify`). Sólo decodifica
 # y valida firma contra llaves públicas — no emite nada: nuestro JWT lo firma

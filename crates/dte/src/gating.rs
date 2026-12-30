@@ -1,6 +1,6 @@
-//! Subtask 9.1.j — gating del *envío automático al SII* por tier de licencia.
+//! Gating del *envío automático al SII* por tier de licencia.
 //!
-//! Política freemium (CLAUDE.md § "Modelo de negocio", matrix de tiers):
+//! Política freemium:
 //! - **Free**: DTE local-only (render + firma + store). NO envío automático al
 //!   SII; el contribuyente sube el XML al portal SII manualmente.
 //! - **Pro**: envío automático de boleta electrónica (tipo 39).

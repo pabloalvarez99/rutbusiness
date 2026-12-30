@@ -1,5 +1,5 @@
-//! Free Web public storefront — read-only catalog (PR1) + pickup order
-//! creation (PR3), ADR-0020.
+//! Free Web public storefront — read-only catalog + pickup order
+//! creation (ADR-0012).
 //!
 //! ```text
 //! GET  /api/v1/public/{slug}/store                          → PublicStoreDto
@@ -19,7 +19,7 @@
 //! `resolve_published_tenant` first: unless the tenant exists AND set
 //! `web.published = "true"` (via the existing `PUT /api/v1/settings/{key}`),
 //! all three routes answer a uniform 404 envelope — probes cannot tell
-//! "unknown tenant" from "not published" (404 darkness, ADR-0005/0020).
+//! "unknown tenant" from "not published" (404 darkness, ADR-0005/0012).
 //!
 //! Distinct from [`super::public_catalog`] (Mi Tienda sync seam,
 //! `?tenant=` + config gate + optional API key): this surface serves the
@@ -127,7 +127,7 @@ pub async fn get_product(
     ))
 }
 
-// --- POST /public/{slug}/orders/web (PR3) -----------------------------------
+// --- POST /public/{slug}/orders/web ------------------------------------------
 
 const RB_TS_HEADER: &str = "x-rb-timestamp";
 const RB_SIG_HEADER: &str = "x-rb-signature";

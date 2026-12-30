@@ -44,7 +44,7 @@
 //!
 //! NO se ejecuta solo: siempre lo dispara un humano (CLI o botón admin).
 
-use chrono::{Duration, Utc};
+use chrono::{Duration, NaiveTime, Utc};
 use rust_decimal::Decimal;
 use serde::Serialize;
 use surrealdb::sql::Thing;
@@ -1541,21 +1541,27 @@ fn demo_external_id(name: &str) -> String {
     format!("{DEMO_PREFIX}{}", catalog::slugify(name))
 }
 
-/// Ventas históricas demo: repartidas en el último mes, montos plausibles,
-/// medios de pago variados. Referencian productos por su `external_id` demo —
-/// `historic::import_historic_orders` NO descuenta stock ni emite movimientos,
+/// Ventas históricas demo: unas pocas por día en las últimas cuatro semanas,
+/// con medios de pago variados. Ningún día queda vacío: con un ayer casi sin
+/// ventas, las ventas de hoy salen como un alza de miles por ciento.
+/// `historic::import_historic_orders` no descuenta stock ni emite movimientos,
 /// así que esto puebla reportes sin romper el ledger.
 fn demo_historic_orders(pack: &[SeedItem]) -> Vec<HistoricOrderInput> {
-    // Rotación determinística: cada venta toma 1–3 ítems del pack. La cantidad y
-    // el día varían para que sales-daily / top-products no salgan planos.
+    const DAYS: usize = 28;
+    const ORDERS_PER_DAY: usize = 3;
     let methods = ["pos_cash", "pos_debit", "pos_credit", "pos_cash"];
-    let now = Utc::now();
+    let today = Utc::now().date_naive();
     let mut orders = Vec::new();
-    // 12 ventas en los últimos ~28 días.
-    for n in 0..12usize {
-        let days_ago = (n as i64 * 2) + 1; // 1,3,5,... días atrás
-        let created_at = now - Duration::days(days_ago) - Duration::hours((n % 8) as i64);
-        let item_count = 1 + (n % 3); // 1..=3 líneas
+    for n in 0..DAYS * ORDERS_PER_DAY {
+        let days_ago = (n / ORDERS_PER_DAY) as i64 + 1;
+        // Mediodía UTC: la venta cae en la misma fecha en UTC y en Chile.
+        let noon = (today - Duration::days(days_ago))
+            .and_time(NaiveTime::MIN)
+            .and_utc()
+            + Duration::hours(12);
+        let created_at = noon + Duration::minutes((n % ORDERS_PER_DAY) as i64 * 47);
+        // Rotación determinística: cada venta toma 1–3 ítems del pack.
+        let item_count = 1 + (n % 3);
         let mut items = Vec::new();
         for k in 0..item_count {
             let idx = (n + k * 5) % pack.len();
@@ -2034,7 +2040,7 @@ mod tests {
                 "seed pack de «{sv}» (rubro {key}) no debe estar vacío"
             );
         }
-        // Beachhead P1: tienda es first-class en ambos lados.
+        // Tienda es first-class en ambos lados.
         assert_eq!(
             crate::rubro::pack_for("tienda").seed_vertical,
             Some("tienda")
@@ -2175,6 +2181,24 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn historic_orders_cover_every_day_of_the_last_four_weeks() {
+        let orders = demo_historic_orders(&pack_for(SeedVertical::Feria));
+        let today = Utc::now().date_naive();
+        let mut per_day = std::collections::BTreeMap::new();
+        for o in &orders {
+            *per_day
+                .entry((today - o.created_at.date_naive()).num_days())
+                .or_insert(0) += 1;
+        }
+        assert_eq!(
+            per_day.keys().copied().collect::<Vec<_>>(),
+            (1..=28).collect::<Vec<i64>>()
+        );
+        assert!(per_day.values().all(|&n| n == 3));
+        assert!(orders.len() <= historic::MAX_BATCH_SIZE);
     }
 
     #[test]

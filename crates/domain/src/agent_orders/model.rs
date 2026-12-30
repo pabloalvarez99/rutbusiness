@@ -14,8 +14,8 @@ pub struct AgentOrderDto {
     /// `lines_json` decoded back into a JSON array for the operator UI. Falls
     /// back to `null` if the stored string is not valid JSON.
     pub lines: serde_json::Value,
-    /// Per-line FEFO breakdown recorded at fulfillment (BACKLOG #2 remainder,
-    /// migration `0014`). `None` until the order is fulfilled and on
+    /// Per-line FEFO breakdown recorded at fulfillment (migration
+    /// `0014`). `None` until the order is fulfilled and on
     /// fulfillments of non-batch-tracked products. Sibling of the sales-path
     /// `order_item.batches_json` (migration `0013`).
     #[serde(default, skip_serializing_if = "Option::is_none")]

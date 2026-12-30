@@ -1,4 +1,4 @@
-//! `sync` — durable stock-sync outbox (Fase 12, ADR-0013 Patrón B).
+//! `sync` — durable stock-sync outbox (ADR-0013).
 //!
 //! The offline-first complement to the in-memory stock webhook
 //! (`crates/api/src/stock_webhook.rs`): a bounded, on-disk, tenant-scoped queue

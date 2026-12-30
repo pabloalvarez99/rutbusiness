@@ -351,7 +351,7 @@ mod tests {
             razon_social: "CLIENTE LTDA".into(),
             giro: "COMERCIO".into(),
             direccion: "CALLE 1".into(),
-            comuna: "COQUIMBO".into(),
+            comuna: "PROVIDENCIA".into(),
         }
     }
 

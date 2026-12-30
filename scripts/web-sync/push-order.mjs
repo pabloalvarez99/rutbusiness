@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // push-order.mjs — crear pedido de retiro (pickup) contra el seam Free Web
-// (ADR-0020, PR3): POST /api/v1/public/{slug}/orders/web.
+// (ADR-0012): POST /api/v1/public/{slug}/orders/web.
 //
 // Autenticación en capas (todas obligatorias):
 //   1. Authorization: Bearer rb_live_…            (scope orders:write)
@@ -76,7 +76,7 @@ function loadConfig() {
   };
 }
 
-// Firma del contrato PR3: canonical = `${ts}.${method}.${path}.${sha256_hex(body)}`.
+// Firma del contrato: canonical = `${ts}.${method}.${path}.${sha256_hex(body)}`.
 export function signRequest(secret, method, path, body, ts) {
   const bodyHash = createHash("sha256").update(body).digest("hex");
   const canonical = `${ts}.${method}.${path}.${bodyHash}`;

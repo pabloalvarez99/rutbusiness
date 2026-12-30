@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Pagos V4 slice 1 — QA en VIVO contra un pharma-api real (migración 0043).
+# QA de pagos por transferencia contra un pharma-api real (migración 0043).
 #
 # Lo que valida, con plata real en un server real:
 #   1. El tender `pos_transferencia` PERSISTE (guardián del whitelist: sin el
 #      `DEFINE FIELD OVERWRITE` de 0043 la venta ni se guarda).
-#   2. INVARIANTE DEL VECTOR: la venta por transferencia NO entra al efectivo
+#   2. INVARIANTE: la venta por transferencia NO entra al efectivo
 #      esperado del arqueo — el cajón sólo espera lo que se cobró en efectivo.
 #   3. El cierre cuadra contando SÓLO el efectivo real (discrepancia 0).
 #   4. El reporte por método de pago reparte cada peso a su bucket (efectivo /

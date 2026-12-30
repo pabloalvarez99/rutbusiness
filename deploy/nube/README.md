@@ -3,9 +3,8 @@
 Una caja Linux con `pharma-api` y Caddy adelante. La base queda en el disco de la caja y varios
 puestos comparten la misma. Este es el único camino de despliegue del repo.
 
-**Aquí no se compra nada.** La guía parte de una caja que ya se tiene. Pagar una espera una
-medición guardada y el sí de Pablo:
-[ADR-0024](../../docs/adr/0024-nube-solo-con-numero.md).
+La guía parte de una caja que ya se tiene. El criterio para pagar por una está en ADR-0024
+([`docs/adr`](../../docs/adr/README.md)).
 
 La caja necesita:
 
@@ -86,7 +85,7 @@ sudo systemctl restart caddy
 `instalar.sh` no toca Caddy. Si una versión nueva cambia el `Caddyfile`, se copia de nuevo y se
 reinicia Caddy.
 
-Caddy contesta 404 en `/docs`, `/metrics`, `/agent/*`, `/api/v1/admin/backup` y `/app`. El motivo de
+Caddy contesta 404 en `/docs`, `/metrics`, `/agent/*`, `/api/v1/setup`, `/api/v1/admin/backup` y `/app`. El motivo de
 cada una está en el [`Caddyfile`](./Caddyfile). `/var/log/caddy` no se copia a notas ni a tickets:
 puede traer claves.
 

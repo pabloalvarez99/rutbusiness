@@ -1,4 +1,4 @@
--- pharma-server 0041: stock OPERATIVO por sucursal — business-depth V2.
+-- pharma-server 0041: stock OPERATIVO por sucursal.
 -- ---------------------------------------------------------------------------
 -- La migración 0032 dejó `branch`/`register` como records de CONFIGURACIÓN: el
 -- stock seguía siendo global (`product.stock`, un único contador por producto),
@@ -25,7 +25,7 @@
 -- sitio único), entonces SUM(delta) agrupado por sucursal es exactamente el
 -- on-hand de esa sucursal, y por construcción:
 --
---     Σ_sucursal product_branch_stock.stock == product.stock      (invariante V2)
+--     Σ_sucursal product_branch_stock.stock == product.stock      (invariante)
 --
 -- La transferencia entre locales emite DOS movimientos de suma cero
 -- (`transfer_out` -qty en el origen, `transfer_in` +qty en el destino) dentro de
@@ -40,9 +40,8 @@
 -- Servicios (`physical_stock = false`) no emiten movimiento → nunca entran a
 -- `product_branch_stock`. Un corte de pelo no tiene inventario que repartir.
 --
--- FUERA DE ALCANCE (lane siguiente, explícita — ver bitácora): los LOTES
--- FÍSICOS por sucursal (`product_batch.branch`) y por lo tanto el FEFO acotado
--- al local. Hoy el stock por sucursal es un ledger de CANTIDADES: la sucursal no
+-- FUERA DE ALCANCE: los lotes físicos por sucursal (`product_batch.branch`) y
+-- el FEFO acotado al local llegan en la migración 0042. Aquí el stock por sucursal es un ledger de CANTIDADES: la sucursal no
 -- puede vender más de lo que tiene, pero la elección de lote (vencimiento) sigue
 -- siendo global. Append-only — nunca editar una migración ya aplicada.
 
@@ -59,7 +58,7 @@ DEFINE INDEX sm_tenant_branch_created ON stock_movement FIELDS tenant, branch, c
 -- ---------------------------------------------------------------------------
 -- 2. product_branch_stock — on-hand por (tenant, producto, sucursal).
 --
--- Multi-tenant (regla #4): `tenant` + índices compuestos que lideran con tenant.
+-- Multi-tenant: `tenant` + índices compuestos que lideran con tenant.
 -- La identidad de fila es un record-id determinístico
 --   product_branch_stock:[tenant_key, product_key, branch_key]
 -- (branch_key = 'none' para casa matriz). Así el UPSERT del evento es
@@ -134,7 +133,7 @@ DEFINE INDEX crs_tenant_branch_status ON cash_register_session FIELDS tenant, br
 -- Backfill del upgrade path: una instalación con stock previo queda correcta de
 -- inmediato (el evento sólo dispara en movimientos futuros). Todo el stock
 -- histórico se asigna al bucket NONE (casa matriz) — la única atribución honesta,
--- porque el stock pre-V2 no sabe de sucursales; el operador lo reparte a sus
+-- porque el stock previo no sabe de sucursales; el operador lo reparte a sus
 -- locales con transferencias. Sólo bienes físicos; los servicios quedan fuera.
 -- No-op en install fresco (`product` vacío).
 -- ---------------------------------------------------------------------------

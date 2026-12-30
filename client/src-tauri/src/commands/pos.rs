@@ -4,7 +4,7 @@ use secrecy::ExposeSecret;
 use tauri::State;
 
 use crate::http::{base, client, coded_error, conn_error, error_message};
-use crate::state::{SessionState, token_of};
+use crate::state::{token_of, SessionState};
 use crate::types::{Devolucion, PosItem, Receipt, RefundItem};
 
 /// POST `/api/v1/pos/sale` (Bearer + a FRESH `Idempotency-Key` minted here so
@@ -51,8 +51,8 @@ pub async fn pos_sale(
     if let Some(c) = customer.filter(|s| !s.is_empty()) {
         body["customer"] = serde_json::Value::String(c);
     }
-    // Sucursal activa del shell: el stock se descuenta del bucket de ESE local
-    // (V2). Sin esto el server cae a la sucursal de la caja abierta y, si no hay,
+    // Sucursal activa del shell: el stock se descuenta del bucket de ESE local.
+    // Sin esto el server cae a la sucursal de la caja abierta y, si no hay,
     // a la casa matriz — que es el comportamiento correcto en un solo local.
     if let Some(b) = branch.filter(|s| !s.is_empty() && s != "none") {
         body["branch"] = serde_json::Value::String(b);
@@ -186,5 +186,5 @@ pub async fn get_receipt(
     }
     resp.json()
         .await
-        .map_err(|e| format!("Respuesta de boleta inválida del servidor: {e}"))
+        .map_err(|e| format!("Respuesta de comprobante inválida del servidor: {e}"))
 }

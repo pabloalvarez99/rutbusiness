@@ -1,4 +1,4 @@
-//! Cuenta corriente / fiado DTOs (V1). Money serializes as JSON string
+//! Cuenta corriente / fiado DTOs. Money serializes as JSON string
 //! (`rust_decimal::serde::str`) like the rest of the money surface.
 
 use chrono::{DateTime, Utc};

@@ -274,7 +274,7 @@ pub fn parse(question: &str) -> Intent {
     // ("efectivo vs tarjeta" carries the "vs" cue) and the cash-drawer branch
     // ("efectivo"/"tarjeta" alone are cash cues). A method question is one that
     // names the *concept* of payment method, or contrasts cash AND card.
-    // Ingresos de HOY por método (V4 pagos). Va ANTES del desglose mensual
+    // Ingresos de HOY por método. Va ANTES del desglose mensual
     // porque es más específico: nombra un método concreto o pregunta por lo que
     // "entró" hoy. `transferencia` es palabra larga y sin colisiones (a
     // diferencia del caso `iva`, que exigió límite de palabra).
@@ -1040,7 +1040,7 @@ mod tests {
             parse("efectivo vs transferencia"),
             Intent::IngresosPorMetodo(None)
         );
-        // El desglose mensual clásico NO se lo roba la lane nueva.
+        // El desglose mensual clásico NO se lo roba la regla nueva.
         assert_eq!(parse("ventas por método de pago"), Intent::VentasPorMetodo);
         assert_eq!(parse("efectivo vs tarjeta"), Intent::VentasPorMetodo);
         // Y una pregunta de caja sigue siendo de caja.

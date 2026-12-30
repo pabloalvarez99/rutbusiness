@@ -2,26 +2,17 @@
 //!
 //! Opens a caja, seeds 20 SKUs each with 3 staggered-expiry batches, runs 30
 //! mixed POS sales (some with a loyalty customer) + 3 partial returns, then
-//! verifies the day's reporting + accounting invariants. READS go through the
-//! real HTTP API (`near-expiry`, `margins-daily`, `cash-sessions/.../arqueo`);
-//! WRITES are seeded via `domain::*::service` because the HTTP write routes are
-//! role-gated and currently 500 (BUG-001).
+//! verifies the day's reporting and accounting invariants. Reads go through the
+//! HTTP API (`near-expiry`, `margins-daily`, `cash-sessions/.../arqueo`); writes
+//! are seeded via `domain::*::service`.
 //!
-//! Invariants asserted (green):
+//! Invariants:
 //! * Σ `stock_movement.delta` per (tenant, product) == `product.stock`
+//! * `product.stock` == Σ `product_batch.stock`, also after refund restocks
 //! * refunded orders are excluded from `margins-daily`
 //! * the urgent (<30d) lot surfaces in `near-expiry`, sorted soonest-first
 //! * `arqueo.expected == opening + Σ sale.cash − Σ refunded.order.cash`
-//!   (refunded orders drop out of cash entirely once `status='refunded'`)
-//!
-//! ## BUG-007 (medium), discovered here
-//! The `product.stock == Σ product_batch.stock` invariant is BROKEN after a
-//! refund restock: `apply_refund` adds the returned qty to `product.stock` and
-//! writes a `return` `stock_movement`, but never restores any
-//! `product_batch.stock` — so for batch-tracked SKUs `Σ batch` ends up 1-per-
-//! returned-unit short of `product.stock`. Asserted in its own `#[ignore]`d
-//! test below; the movement-ledger invariant (which counts both sale and
-//! return deltas) still holds and stays green.
+//!   (refunded orders drop out of cash once `status='refunded'`)
 
 mod e2e_common;
 
@@ -252,8 +243,7 @@ async fn run_returns(day: &Day, orders: &[(String, i64)]) -> Decimal {
 }
 
 /// Best-effort POS latency probe (p50/p99) over the in-process sale path.
-/// Driven through `domain::sales::service::post_sale` (the HTTP route is
-/// BUG-001-gated). Prints the distribution; asserts only a generous ceiling so
+/// Driven through `domain::sales::service::post_sale` (the domain layer). Prints the distribution; asserts only a generous ceiling so
 /// it never flakes on CI — the numbers are the deliverable, not a hard SLA.
 #[tokio::test]
 async fn pos_sale_latency_probe() {
@@ -393,8 +383,7 @@ async fn full_pharmacy_day_invariants_hold() {
     // --- stock integrity ---------------------------------------------------
     // Movement ledger (sale + return deltas) reconciles with product.stock.
     assert_movements_match_stock(&day).await;
-    // NOTE: Σ batch == product.stock is BUG-007 (broken by refund restock) —
-    // exercised in its own ignored test, not here.
+    // Σ batch == product.stock has its own test.
 
     // --- near-expiry (HTTP, READ — not gated) ------------------------------
     let (st, body) = req_json(
@@ -469,9 +458,7 @@ async fn full_pharmacy_day_invariants_hold() {
 
     // --- margins-daily is served on Free -----------------------------------
     //
-    // Hasta el 2026-08-17 esto era un 402. Un ERP que no puede decirle a la
-    // dueña si le quedó plata es una caja registradora, así que los reportes
-    // sobre los datos del propio negocio pasaron a estar incluidos en Free.
+    // Los reportes sobre los datos del propio negocio están incluidos en Free.
     let (st_free, body_free) = req_json(
         &app_free,
         "GET",
@@ -577,11 +564,8 @@ async fn non_refunded_revenue(day: &Day) -> Decimal {
         .sum()
 }
 
-/// BUG-007 (medium): after the day's 3 refunds (restock=true on batch-tracked
-/// SKUs), `product.stock` is incremented but no `product_batch.stock` is
-/// restored, so `Σ batch < product.stock` for the returned SKUs. Correct
-/// behavior asserted here; ignored until the refund path returns units to a
-/// lot (or otherwise keeps the batch sum reconciled).
+/// After the day's refunds (restock=true on batch-tracked SKUs) the batch sum
+/// still equals `product.stock`.
 #[tokio::test]
 async fn batch_sum_matches_product_stock_after_returns() {
     let day = build_day().await;

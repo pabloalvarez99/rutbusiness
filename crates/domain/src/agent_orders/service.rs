@@ -139,7 +139,7 @@ pub async fn decide(
 /// product or has insufficient stock the whole fulfillment is refused and the
 /// order stays `accepted`.
 ///
-/// FEFO multi-lot split (BACKLOG #2 remainder, migration `0014`): when the
+/// FEFO multi-lot split (migration `0014`): when the
 /// product is batch-tracked, every consumed lot is decremented in earliest-
 /// expiry order and the per-line breakdown is persisted to
 /// `agent_order.fulfillment_batches_json`. Non-batch-tracked products keep
@@ -215,8 +215,8 @@ pub async fn fulfill(db: &Db, tenant: &Thing, id: &str) -> DomainResult<AgentOrd
         // Sucursal `None` = casa matriz: el fulfillment federado despacha desde
         // ahí, que es el mismo bucket al que pega su `stock_movement` (no lleva
         // `branch`). Consumir lotes de casa matriz mantiene alineados el lote y
-        // la cantidad; despachar por sucursal es materia de la lane de
-        // federación multi-local, no de ésta.
+        // la cantidad; despachar por sucursal no está
+        // soportado.
         let fefo = crate::inventory::service::plan_fefo_optional(
             db,
             tenant,

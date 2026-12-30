@@ -1,36 +1,36 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    (RUNS ON HOST) Create a Hyper-V VM for MSI smoke testing and snapshot a clean baseline.
+(RUNS ON HOST) Create a Hyper-V VM for MSI smoke testing and snapshot a clean baseline.
 
 .DESCRIPTION
-    One-time setup. Creates a Gen-2 Hyper-V VM from a Windows 11 Dev ISO (free, 90-day,
-    https://aka.ms/windev), boots it, then — after you finish OOBE manually — you call
-    `-SnapshotOnly` to capture the "baseline" checkpoint that run-smoke.ps1 reverts to.
+One-time setup. Creates a Gen-2 Hyper-V VM from a Windows 11 Dev ISO (free, 90-day,
+https://aka.ms/windev), boots it, then — after you finish OOBE manually — you call
+`-SnapshotOnly` to capture the "baseline" checkpoint that run-smoke.ps1 reverts to.
 
-    Decision context: zero-cost-launch-plan §3. Hyper-V ships with Windows 11 Pro (free).
+Hyper-V ships with Windows 11 Pro (free).
 
 .PARAMETER VmName
-    VM name. Default "PharmaSmoke".
+VM name. Default "PharmaSmoke".
 
 .PARAMETER IsoPath
-    Path to the Windows 11 Dev ISO. Required unless -SnapshotOnly.
+Path to the Windows 11 Dev ISO. Required unless -SnapshotOnly.
 
 .PARAMETER VhdPath
-    Where to create the VHDX. Default C:\HyperV\<VmName>.vhdx.
+Where to create the VHDX. Default C:\HyperV\<VmName>.vhdx.
 
 .PARAMETER MemoryGB
-    Startup RAM. Default 4.
+Startup RAM. Default 4.
 
 .PARAMETER SnapshotOnly
-    Skip creation; just snapshot the existing VM as "baseline" (run after OOBE + WinRM enabled).
+Skip creation; just snapshot the existing VM as "baseline" (run after OOBE + WinRM enabled).
 
 .NOTES
-    Requires elevation + Hyper-V enabled:
-      Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V -All
-    After first boot, INSIDE the VM enable WinRM so run-smoke.ps1 can Invoke-Command:
-      Enable-PSRemoting -Force
-      Set-Item WSMan:\localhost\Client\TrustedHosts -Value '*' -Force   # host->guest
+Requires elevation + Hyper-V enabled:
+Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V -All
+After first boot, INSIDE the VM enable WinRM so run-smoke.ps1 can Invoke-Command:
+Enable-PSRemoting -Force
+Set-Item WSMan:\localhost\Client\TrustedHosts -Value '*' -Force   # host->guest
 #>
 [CmdletBinding()]
 param(

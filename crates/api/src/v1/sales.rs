@@ -1,4 +1,4 @@
-//! Sales HTTP handlers (Fase 4). POS sale, orders read, admin_setting CRUD.
+//! Sales HTTP handlers. POS sale, orders read, admin_setting CRUD.
 //! Reads = bearer; mutations = role `admin`/`owner`. POS sale = role
 //! `admin`/`owner`/`cashier` (cashier rol introduced here for counter staff).
 //!

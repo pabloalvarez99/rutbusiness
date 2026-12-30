@@ -1,4 +1,4 @@
-//! Boleta electrónica tipo 39 — renderer XML SII xsd 1.0 (subtask 9.1.a).
+//! Boleta electrónica tipo 39 — renderer XML SII xsd 1.0.
 //!
 //! Convierte `Dte` + `EmisorConfig` a la estructura `schema::DteXml` y
 //! delega serialización a `writer::to_xml_string`. Sin TED ni firma DSig
@@ -12,7 +12,7 @@ use rust_decimal::prelude::ToPrimitive;
 use rust_decimal::Decimal;
 
 /// Renderiza una boleta 39 sin firma. El XML resultante NO es despachable a
-/// SII hasta que pasen TED (9.1.b) y firma XML DSig (9.1.b.2). Usable para
+/// SII hasta que pasen TED y firma XML DSig. Usable para
 /// preview y para emisión local (Free tier).
 pub fn render(dte: &Dte, emisor: &EmisorConfig) -> Result<String, DteError> {
     if dte.tipo != crate::DteTipo::BoletaElectronica {

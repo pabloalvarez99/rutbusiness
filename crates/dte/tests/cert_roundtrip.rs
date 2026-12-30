@@ -1,4 +1,4 @@
-//! Subtask 9.1.i — cert PFX encrypt-at-rest roundtrip + persistencia.
+//! Cert PFX encrypt-at-rest roundtrip + persistencia.
 //!
 //! Cubre: roundtrip encrypt/decrypt, passphrase incorrecta → CertDecrypt,
 //! no-determinismo (salt+nonce random), KdfParams sobrevive serialize, y

@@ -452,7 +452,7 @@ pub async fn product_cost_price(
     Ok(row.flatten())
 }
 
-// --- purchase orders (Fase 5-full, BACKLOG #8 slice 1) ---------------------
+// --- purchase orders --------------------------------------------------------
 
 #[derive(Debug, Deserialize)]
 struct PurchaseOrderRow {
@@ -884,7 +884,7 @@ pub async fn receive_purchase_order_lines(
     get_purchase_order(db, tenant, po).await
 }
 
-// --- accounts payable (Fase 5-full, BACKLOG #8 slice 3) --------------------
+// --- accounts payable -------------------------------------------------------
 
 #[derive(Debug, Deserialize)]
 struct PurchasePaymentRow {
@@ -1042,8 +1042,8 @@ pub async fn sum_payments(db: &Db, tenant: &Thing, po: &Thing) -> DomainResult<D
     Ok(s.unwrap_or(Decimal::ZERO))
 }
 
-/// Flip the PO status (tenant-scoped). Used by `cancel_purchase_order`
-/// (slice 4); receipt (slice 2) flips status inside its BEGIN/COMMIT.
+/// Flip the PO status (tenant-scoped). Used by `cancel_purchase_order`;
+/// receipt flips status inside its BEGIN/COMMIT.
 pub async fn set_purchase_order_status(
     db: &Db,
     tenant: &Thing,

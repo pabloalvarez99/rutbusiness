@@ -255,15 +255,14 @@ pub async fn compare(
     Ok(CompareResponse { items: out })
 }
 
-// --- purchase orders (Fase 5-full, BACKLOG #8 slice 1) ---------------------
+// --- purchase orders --------------------------------------------------------
 
 /// Create a `draft` purchase order. Validates the supplier is in this tenant,
 /// every line (qty > 0, unit_cost ≥ 0, product_name present, product — if
 /// given — is in this tenant), computes per-line `subtotal` and the header
 /// `total`, and persists header + lines atomically.
 ///
-/// Receipt (stock + weighted average cost recompute) and accounts-payable
-/// stay deferred to later BACKLOG #8 slices — this only creates the document.
+/// This only creates the document; receipt and payments are separate calls.
 pub async fn create_purchase_order(
     db: &Db,
     tenant: &Thing,
@@ -344,8 +343,8 @@ pub async fn list_purchase_orders(
 /// `create_purchase_order` leaves the PO in `draft`, but
 /// `receive_purchase_order_lines` (the only receive path wired to HTTP) only
 /// accepts `sent`/`approved`/`partially_received`. Without a way to leave
-/// `draft` the operator could create an OC and never receive against it
-/// (BUG-bob-002). Refuses any status other than `draft` with `Conflict` (a PO
+/// `draft` the operator could create an OC and never receive against it.
+/// Refuses any status other than `draft` with `Conflict` (a PO
 /// already sent/received/cancelled can't be re-issued).
 pub async fn send_purchase_order(
     db: &Db,
@@ -380,7 +379,7 @@ pub async fn get_purchase_order(
         .ok_or(DomainError::NotFound)
 }
 
-/// Receive a `draft` purchase order (BACKLOG #8 slice 2): for each catalogued
+/// Receive a `draft` purchase order: for each catalogued
 /// line bump `product.stock` by the line `quantity`, recompute
 /// `product.cost_price` as the weighted average cost
 /// `(old_stock·old_cost + Σqty·unit_cost) / (old_stock + Σqty)`, append an
@@ -396,8 +395,7 @@ pub async fn get_purchase_order(
 /// with a phantom zero.
 ///
 /// Receipt is one-shot per PO (status must be `draft`). Partial receipt and
-/// receipt of an inactive product are out of scope for this slice;
-/// accounts-payable (`purchase_payment`) stays deferred to slice 3.
+/// receipt of an inactive product are not supported.
 pub async fn receive_purchase_order(
     db: &Db,
     tenant: &Thing,
@@ -714,7 +712,7 @@ pub async fn receive_purchase_order_lines(
     .ok_or(DomainError::NotFound)
 }
 
-// --- accounts payable (Fase 5-full, BACKLOG #8 slice 3) --------------------
+// --- accounts payable -------------------------------------------------------
 
 const ALLOWED_PAYMENT_METHODS: &[&str] = &["cash", "bank", "card", "transfer"];
 
@@ -876,9 +874,8 @@ pub async fn get_purchase_payment_summary(
     })
 }
 
-/// Cancel a `draft` purchase order (BACKLOG #8 Fase 5-full slice 4 — closes
-/// the lifecycle: `draft → received` (slice 2) and `draft → cancelled` (here)
-/// are the two valid transitions from `draft`). Refuses:
+/// Cancel a `draft` purchase order. The two valid transitions from
+/// `draft` are `received` and `cancelled`. Refuses:
 /// - status != 'draft' (received already moved stock and recomputed WAC; that
 ///   path needs a reversal, not a cancel — out of scope);
 /// - PO has any `purchase_payment` (operator must reverse the payment first

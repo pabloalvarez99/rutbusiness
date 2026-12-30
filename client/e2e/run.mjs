@@ -24,7 +24,7 @@ import {
   complianceFlow,
   noPrescriptionFlow,
   dteLifecycleFlow,
-  reports402Matrix,
+  freeReportsFlow,
   rubroShowcaseFlow,
   agentAskFlow,
   agentActionFlow,
@@ -157,8 +157,8 @@ async function main() {
     await multiTenderFlow(ctx);
     await goodsReceiptFlow(ctx);
     await complianceFlow(ctx);
-    await reports402Matrix(ctx);
-    // Business agent ask-bar (W2, read-only): the headline questions answer
+    await freeReportsFlow(ctx);
+    // Business agent ask-bar (read-only): the headline questions answer
     // correctly AND the figure matches /reports (same source). Runs last so the
     // tenant already has the day's sales seeded.
     await agentAskFlow(ctx);
@@ -167,7 +167,7 @@ async function main() {
     if (t.vertical === "minimarket") await noPrescriptionFlow(ctx);
   }
 
-  // Rubro-select showcase (the configurator + live preview, ULTRA-PLAN): every
+  // Rubro-select showcase (the configurator + live preview): every
   // catalog rubro persists through the settings API and the agnostic core works
   // end-to-end under a SERVICE rubro (belleza).
   await rubroShowcaseFlow({
@@ -184,7 +184,7 @@ async function main() {
     password: PASSWORD,
   });
 
-  // Business agent WRITE actions (W3, "el agente actúa"): two-step propose/confirm
+  // Business agent WRITE actions ("el agente actúa"): two-step propose/confirm
   // over HTTP — propose writes nothing, confirm executes the real domain write,
   // the token is single-use, and a cashier is blocked from /assist/act (403).
   await agentActionFlow({

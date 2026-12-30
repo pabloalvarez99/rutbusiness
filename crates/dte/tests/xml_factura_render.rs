@@ -1,4 +1,4 @@
-//! Subtask 9.1.f — render XML factura (33), notas (56/61) y guía (52).
+//! Render XML factura (33), notas (56/61) y guía (52).
 
 mod common;
 
@@ -17,7 +17,7 @@ fn dte_factura_minimal(folio: i64) -> dte::Dte {
     d.razon_social_receptor = "DROGUERIA CLIENTE LTDA".to_string();
     d.giro_receptor = Some("VENTA AL POR MAYOR DE MEDICAMENTOS".to_string());
     d.direccion_receptor = Some("AV SIEMPRE VIVA 742".to_string());
-    d.comuna_receptor = Some("LA SERENA".to_string());
+    d.comuna_receptor = Some("PROVIDENCIA".to_string());
     d.monto_neto = Decimal::from(840);
     d.iva = Decimal::from(160);
     d.monto_total = Decimal::from(1000);
@@ -46,7 +46,7 @@ fn factura_33_render_minimal() {
     // Receptor completo obligatorio en 33.
     assert!(xml.contains("<GiroRecep>VENTA AL POR MAYOR DE MEDICAMENTOS</GiroRecep>"));
     assert!(xml.contains("<DirRecep>AV SIEMPRE VIVA 742</DirRecep>"));
-    assert!(xml.contains("<CmnaRecep>LA SERENA</CmnaRecep>"));
+    assert!(xml.contains("<CmnaRecep>PROVIDENCIA</CmnaRecep>"));
     // Totales desglosados.
     assert!(xml.contains("<MntNeto>840</MntNeto>"));
     assert!(xml.contains("<TasaIVA>19</TasaIVA>"));

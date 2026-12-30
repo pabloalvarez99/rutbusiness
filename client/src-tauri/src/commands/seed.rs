@@ -4,7 +4,7 @@ use secrecy::ExposeSecret;
 use tauri::State;
 
 use crate::http::{base, client, conn_error, error_message};
-use crate::state::{SessionState, token_of};
+use crate::state::{token_of, SessionState};
 
 /// Sentinel the `seed_demo` command rejects with on 409 (demo data already
 /// present, `force` false) so the Configuración view can offer a "regenerar"

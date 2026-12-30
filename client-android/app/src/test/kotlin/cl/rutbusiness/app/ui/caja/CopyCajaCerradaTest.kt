@@ -16,7 +16,7 @@ class CopyCajaCerradaTest {
 
     private val pesos = Moneda.de("CLP")
 
-    // Un instante fijo cualquiera de 2026-08-16, para no depender del reloj real.
+    // Un instante fijo cualquiera, para no depender del reloj real.
     private val hoy16Ago = 1_786_872_000_000L // 2026-08-16T09:20:00Z
 
     // --- cerroOtroDia ----------------------------------------------------------

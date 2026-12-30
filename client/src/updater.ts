@@ -1,4 +1,4 @@
-// Auto-update (P0.1): silent check on boot against the CDN manifest
+// Auto-update: silent check on boot against the CDN manifest
 // (tauri.conf.json → plugins.updater.endpoints). On a new version: download +
 // install in the background, then tell the operator to restart (passive
 // installMode applies it on next launch). Any failure is swallowed — an

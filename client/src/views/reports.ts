@@ -1,12 +1,11 @@
 // Reportes view — read-only dashboard over real server data:
 //   • Ventas hoy   → /reports/sales-daily (today's row: orders + revenue, with
 //                    the cash/card tender split)
-//   • Márgenes     → /reports/margins-daily (Pro-gated: shows an upgrade note on
-//                    FEATURE_REQUIRES_UPGRADE instead of a hard error)
+//   • Márgenes     → /reports/margins-daily
 //   • Top 5        → /reports/top-products?limit=5 (Pareto ABC ranking)
 //   • Inventario   → /products/stats (valuation + low/out of stock), reused
 //   • Rotación     → /reports/stock-rotation (turnover + días de inventario)
-// Every panel loads independently with its own skeleton so one slow/failed/gated
+// Every panel loads independently with its own skeleton so one slow or failed
 // call never blanks the others. Spanish throughout, CLP via ../format.
 // Vendor-agnostic export: each table exports CSV+JSON, and "Exportar todo" dumps
 // a combined JSON of every loaded panel — pure shaping lives in reports-helpers.
@@ -42,7 +41,6 @@ import {
 import { exportFilename, type ExportBundle } from "./stock-helpers";
 import {
   pickTodayRow,
-  classifyMarginError,
   abcToken,
   rotationDisplay,
   buildTopExport,
@@ -57,7 +55,7 @@ const ROTATION_LIMIT = 15;
 
 export function renderReports(host: HTMLElement, serverUrl: string): void {
   // Accumulates each panel's data as it resolves so the export actions can
-  // serialize whatever has loaded (a still-loading/gated panel is just omitted).
+  // serialize whatever has loaded (a still-loading panel is just omitted).
   const loaded: LoadedReports = {};
 
   host.innerHTML = `
@@ -289,9 +287,7 @@ function libroRow(r: PurchaseBookRow): string {
 
 /** The headline strip: the reasons the dueño opens the app daily. Loads its own
  *  feeds in parallel (independent of the panels below, mirroring the file's
- *  "each panel loads alone" design) and renders actionable cards. Margins is
- *  Pro-gated — a rejection is classified so a Free user gets a soft upsell card,
- *  never an error. A total feed failure degrades to a calm placeholder, never a
+ *  "each panel loads alone" design) and renders actionable cards. A total feed failure degrades to a calm placeholder, never a
  *  blank or a crash. */
 async function loadInsights(host: HTMLElement, serverUrl: string): Promise<void> {
   const [sales, margins, expiry, rotation, top, products] = await Promise.allSettled([
@@ -306,20 +302,9 @@ async function loadInsights(host: HTMLElement, serverUrl: string): Promise<void>
   const ok = <T>(r: PromiseSettledResult<T>, fallback: T): T =>
     r.status === "fulfilled" ? r.value : fallback;
 
-  // Margins: a fulfilled value feeds the real delta; a FEATURE_REQUIRES_UPGRADE
-  // rejection flips the soft upsell; any other rejection just drops the card.
-  let marginsData: DailyMarginRow[] | null = null;
-  let marginsGated = false;
-  if (margins.status === "fulfilled") {
-    marginsData = margins.value;
-  } else {
-    marginsGated = classifyMarginError(margins.reason).gated;
-  }
-
   const insights = buildInsights({
     sales: ok(sales, [] as DailySalesRow[]),
-    margins: marginsData,
-    marginsGated,
+    margins: ok(margins, null),
     nearExpiry: ok(expiry, [] as NearExpiryRow[]),
     rotation: ok(rotation, [] as StockRotationRow[]),
     top: ok(top, [] as TopProductRow[]),
@@ -334,12 +319,10 @@ async function loadInsights(host: HTMLElement, serverUrl: string): Promise<void>
 }
 
 /** Render one insight as a produced card (icon + headline + context + the
- *  suggested action), toned by urgency. Aligned with the vitrina bar
- *  (rubro-select-experience §9): cards, not raw rows. */
+ *  suggested action), toned by urgency: cards, not raw rows. */
 function insightCard(i: Insight): string {
   return `
     <article class="insight-card insight-${i.tone}">
-      <div class="insight-icon" aria-hidden="true">${i.icon}</div>
       <div class="insight-body">
         <h4 class="insight-title">${escapeHtml(i.title)}</h4>
         <p class="insight-detail">${escapeHtml(i.detail)}</p>
@@ -371,7 +354,7 @@ async function loadSales(
     }
     host.innerHTML = [
       kpiCard("Ventas hoy", clp(today.revenue), `${num(today.orders)} venta(s)`, "accent"),
-      kpiCard("Boletas", num(today.orders), today.date),
+      kpiCard("Ventas", num(today.orders), today.date),
       kpiCard("Efectivo", clp(today.cash), "recaudado hoy"),
       kpiCard("Tarjeta", clp(today.card), "débito + crédito"),
     ].join("");
@@ -380,9 +363,6 @@ async function loadSales(
   }
 }
 
-/** Margins are Pro-gated. On Free the command rejects with the coded string
- *  `FEATURE_REQUIRES_UPGRADE|message`; show a soft upgrade note (no hard error,
- *  no dark pattern — one calm card) instead of blanking the panel. */
 async function loadMargins(
   host: HTMLElement,
   serverUrl: string,
@@ -407,17 +387,7 @@ async function loadMargins(
       kpiCard("Sin costo", num(today.items_without_cost), noCost, today.items_without_cost > 0 ? "warn" : ""),
     ].join("");
   } catch (err) {
-    const { gated, message } = classifyMarginError(err);
-    if (gated) {
-      loaded.margins_gated = true;
-      host.innerHTML = `
-        <div class="rep-upsell kpi-span">
-          <span class="pill pill-warn">Plan Pro</span>
-          <p class="muted">El reporte de márgenes está disponible en el plan Pro. ${escapeHtml(message)}</p>
-        </div>`;
-      return;
-    }
-    host.innerHTML = errorState(message);
+    host.innerHTML = errorState(asMessage(err));
   }
 }
 

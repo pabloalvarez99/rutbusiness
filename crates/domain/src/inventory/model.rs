@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
 /// Default low-stock threshold (mirrors `catalog::LOW_STOCK_DEFAULT`) until
-/// per-tenant `setting` lands (Fase 7).
+/// per-tenant settings exist.
 pub const LOW_STOCK_DEFAULT: i64 = 5;
 /// "Próximos a vencer" window in days for [`InventorySummary`].
 pub const EXPIRING_SOON_DAYS: i64 = 30;
@@ -211,7 +211,7 @@ pub struct AbcRow {
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
 pub struct AbcReport {
-    /// `"value_stock_fallback"` until sales (Fase 4) lands; then `"sales_90d"`.
+    /// `"value_stock_fallback"` until sales lands; then `"sales_90d"`.
     pub method: &'static str,
     pub rows: Vec<AbcRow>,
 }

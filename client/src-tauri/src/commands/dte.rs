@@ -13,7 +13,7 @@ use secrecy::{ExposeSecret, SecretString};
 use tauri::State;
 
 use crate::http::{base, client, coded_error, conn_error, error_message};
-use crate::state::{SessionState, token_of};
+use crate::state::{token_of, SessionState};
 use crate::types::Dte;
 
 /// GET `/api/v1/dte` (Bearer). Optional `estado` / `tipo` / `from` / `to`
@@ -32,7 +32,9 @@ pub async fn list_dtes(
     let token = token_of(&state)?;
     let http = client();
     let base = base(&server_url);
-    let mut req = http.get(format!("{base}/api/v1/dte")).bearer_auth(token.expose_secret());
+    let mut req = http
+        .get(format!("{base}/api/v1/dte"))
+        .bearer_auth(token.expose_secret());
     if let Some(v) = estado.as_ref().filter(|s| !s.is_empty()) {
         req = req.query(&[("estado", v)]);
     }

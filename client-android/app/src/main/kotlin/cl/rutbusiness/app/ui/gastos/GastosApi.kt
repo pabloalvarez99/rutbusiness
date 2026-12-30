@@ -15,7 +15,7 @@ import kotlinx.serialization.Serializable
 
 /**
  * "Lo que gastaste": la plata que sale del puesto — arriendo, flete, bolsas —
- * la otra mitad de la ganancia que la ola 29 (ventas) no medía.
+ * la otra mitad de la ganancia, junto a las ventas.
  *
  * Mismo patrón que `VentasApi.kt` y `FiadoApi.kt`: `ApiFactory`, [Resultado],
  * `llamar {}`, `exigirExito`. Ninguna llamada lanza; todas vuelven en

@@ -29,7 +29,7 @@ internal object AssistSugerenciasContexto {
     /**
      * [crates/assist/src/intent.rs] `costo_producto_captures_term`: cue
      * "cuánto me cuesta X". La FRASE de escritura ("el tomate me cuesta 800")
-     * la agregó la ola 29 del lado del parser de acciones — es la que
+     * la entiende el parser de acciones — es la que
      * desbloquea el margen y hoy nadie la adivina.
      */
     const val EL_TOMATE_ME_CUESTA_800 = "El tomate me cuesta 800"
@@ -101,8 +101,7 @@ internal object AssistSugerenciasContexto {
     }
 
     /**
-     * Sugerencias para el momento en que el agente NO entendió (paso 4 del
-     * encargo). Nunca vacío: si no hay nada contextual mejor, cae en la
+     * Sugerencias para el momento en que el agente NO entendió. Nunca vacío: si no hay nada contextual mejor, cae en la
      * bienvenida de siempre.
      */
     fun cuandoNoEntiende(

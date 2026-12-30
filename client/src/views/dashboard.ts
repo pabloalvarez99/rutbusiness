@@ -1,5 +1,5 @@
 // Dashboard — the owner's home, the first thing they see after login. It must
-// read as a produced product surface (not "de dev"): a personal hero header, a
+// read as a produced product surface: a personal hero header, a
 // guided next-step band when the business is fresh, and a KPI strip + top list
 // that COMPOSE existing endpoints (no new server calls):
 //   ventas de hoy (/reports/sales-daily), valor de inventario + low/out/expiry
@@ -22,6 +22,7 @@ import {
   type DailySalesRow,
   type TopProductRow,
   type InventorySummary,
+  type NearExpiryRow,
 } from "../api";
 import { clp, num } from "../format";
 import {
@@ -66,7 +67,6 @@ export function renderDashboard(host: HTMLElement, serverUrl: string): void {
           <h2 class="dash-hero-title" id="dash-hero-title">Tu negocio</h2>
           <p class="dash-hero-sub" id="dash-hero-sub">${escapeHtml(todayLine())}</p>
         </div>
-        <span class="dash-hero-glow" aria-hidden="true"></span>
       </header>
 
       <div id="dash-agent"></div>
@@ -87,6 +87,17 @@ export function renderDashboard(host: HTMLElement, serverUrl: string): void {
   `;
 
   void hydrate(host, serverUrl);
+}
+
+/** Ventana de la ficha «Por vencer»; la misma que usa Reportes. */
+const EXPIRY_TILE_DAYS = 30;
+
+/** Cuenta lotes vencidos o por vencer; `/products/stats` solo trae los vencidos. */
+export function expiryTile(res: Settled<NearExpiryRow[]>): string {
+  const sub = `lotes vencidos o a ${EXPIRY_TILE_DAYS} días`;
+  if (!res.ok) return kpiCard("Por vencer", "—", asMessage(res.reason), "danger");
+  const lots = res.value.filter((r) => r.stock > 0).length;
+  return kpiCard("Por vencer", num(lots), sub, lots > 0 ? "warn" : "");
 }
 
 // One orchestrator so the rubro (which decides KPI shape + activation framing)
@@ -145,8 +156,8 @@ function renderHero(host: HTMLElement, rubro: Rubro, name: string | null): void 
   }
   const titleEl = host.querySelector<HTMLElement>("#dash-hero-title");
   if (titleEl) {
-    const who = name ? escapeHtml(name) : "tu negocio";
-    titleEl.innerHTML = `${escapeHtml(greeting())}, <span class="dash-hero-name">${who}</span>.`;
+    const who = name ? `, <span class="dash-hero-name">${escapeHtml(name)}</span>` : "";
+    titleEl.innerHTML = `${escapeHtml(greeting())}${who}.`;
   }
 }
 
@@ -158,15 +169,15 @@ export function greeting(at: Date = new Date()): string {
   return "Buenas noches";
 }
 
-/** "Resumen de hoy · martes 17 de junio" — localized, no CDN. */
-function todayLine(at: Date = new Date()): string {
+/** "Resumen de hoy · martes 17 de junio" (es-CL pone una coma tras el día). */
+export function todayLine(at: Date = new Date()): string {
   try {
     const f = new Intl.DateTimeFormat("es-CL", {
       weekday: "long",
       day: "numeric",
       month: "long",
     });
-    return `Resumen de hoy · ${f.format(at)}`;
+    return `Resumen de hoy · ${f.format(at).replace(",", "")}`;
   } catch {
     return "Resumen de hoy";
   }
@@ -368,9 +379,10 @@ async function loadKpis(
   physicalStock: boolean,
 ): Promise<void> {
   // Product rubros need inventory stats; service rubros never do (no stock).
-  const [salesRes, invRes] = await Promise.all([
+  const [salesRes, invRes, expRes] = await Promise.all([
     settle(salesDaily(serverUrl)),
     physicalStock ? settle(inventorySummary(serverUrl)) : Promise.resolve(null),
+    physicalStock ? settle(nearExpiry(serverUrl, EXPIRY_TILE_DAYS)) : Promise.resolve(null),
   ]);
 
   const salesKnown = salesRes.ok;
@@ -381,7 +393,7 @@ async function loadKpis(
   renderActivation(activateHost, serverUrl, rubro, productCount, hasSales, salesKnown);
 
   host.innerHTML = (physicalStock
-    ? productTiles(salesRes, invRes)
+    ? productTiles(salesRes, invRes, expRes)
     : serviceTiles(salesRes)
   ).join("");
 }
@@ -390,6 +402,7 @@ async function loadKpis(
 function productTiles(
   salesRes: Settled<DailySalesRow[]>,
   invRes: Settled<InventorySummary> | null,
+  expRes: Settled<NearExpiryRow[]> | null,
 ): string[] {
   const tiles = [salesTodayTile(salesRes)];
 
@@ -404,9 +417,7 @@ function productTiles(
         s.out_of_stock > 0 ? "danger" : s.low_stock > 0 ? "warn" : "",
       ),
     );
-    tiles.push(
-      kpiCard("Por vencer", num(s.expired), "lotes vencidos / próximos", s.expired > 0 ? "warn" : ""),
-    );
+    if (expRes) tiles.push(expiryTile(expRes));
   } else if (invRes) {
     tiles.push(kpiCard("Inventario", "—", asMessage(invRes.reason), "danger"));
   }

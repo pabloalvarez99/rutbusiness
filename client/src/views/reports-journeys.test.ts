@@ -1,8 +1,8 @@
 // User-journey tests for the REPORTES view presentation + export logic
-// (reports.ts delegates panel shaping, the Pro-gate classification, and the
+// (reports.ts delegates panel shaping, and the
 // vendor-agnostic CSV/JSON export to reports-helpers.ts). A green run means what
 // the dueño/contador SEES and EXPORTS — the day's KPIs, the Pareto ranking, the
-// rotation "—" fallbacks, the Pro-locked márgenes upsell, the downloadable
+// rotation "—" fallbacks, the downloadable
 // files — is correct, not just the underlying numbers. Both verticals
 // (pharmacy + minimarket) are exercised where the rubro changes the data; the
 // shaping/export logic is vertical-agnostic by design (boleta/reports = universal).
@@ -16,7 +16,6 @@ import type {
 } from "../api";
 import {
   pickTodayRow,
-  classifyMarginError,
   abcToken,
   rotationDisplay,
   buildSalesExport,
@@ -56,31 +55,17 @@ describe("journey · reporte ventas de hoy — fila correcta + export", () => {
   it("export CSV de ventas: header en español, montos crudos (sin formato CLP)", () => {
     const { csv, count } = buildSalesExport(series);
     const lines = csv.split("\r\n");
-    expect(lines[0]).toBe("fecha,boletas,ingresos,efectivo,tarjeta");
+    expect(lines[0]).toBe("fecha,ventas,ingresos,efectivo,tarjeta");
     expect(lines[3]).toBe(`${TODAY},7,88000,60000,28000`); // raw string, re-importable
     expect(count).toBe(3);
   });
 });
 
 // --------------------------------------------------------------------------
-// Journey 2 — MÁRGENES Pro-gated: en Free el server rechaza con
-//   FEATURE_REQUIRES_UPGRADE → el panel muestra upsell calmo, NO crash. En Pro
-//   (entitled) ve la fila. Un error real (red caída) NO se confunde con gating.
+// Journey 2 — MÁRGENES: la fila de hoy sale de la serie diaria.
 // --------------------------------------------------------------------------
-describe("journey · márgenes Pro-gated — Free ve upsell, Pro ve el dato", () => {
-  it("Free: FEATURE_REQUIRES_UPGRADE → gated:true (upsell, sin crash)", () => {
-    const r = classifyMarginError("FEATURE_REQUIRES_UPGRADE|Disponible en plan Pro.");
-    expect(r.gated).toBe(true);
-    expect(r.message).toBe("Disponible en plan Pro.");
-  });
-
-  it("error de red NO es gating → gated:false (se muestra como error real)", () => {
-    const r = classifyMarginError("No se pudo conectar con el servidor.");
-    expect(r.gated).toBe(false);
-    expect(r.message).toBe("No se pudo conectar con el servidor.");
-  });
-
-  it("Pro/entitled: la fila de hoy se selecciona como cualquier serie diaria", () => {
+describe("journey · márgenes", () => {
+  it("la fila de hoy se selecciona como cualquier serie diaria", () => {
     const rows: DailyMarginRow[] = [
       { date: TODAY, revenue: "88000", cost: "52000", margin: "36000", margin_pct: "40.9", items_without_cost: 0 },
     ];
@@ -158,7 +143,7 @@ describe("journey · rotación — fallbacks '—' + export limpio", () => {
 
 // --------------------------------------------------------------------------
 // Journey 5 — INVENTARIO (reusa /products/stats) + EXPORTAR TODO: el bundle JSON
-//   combina solo los paneles cargados; un panel gated/no-cargado se omite.
+//   combina solo los paneles cargados; un panel no cargado se omite.
 // --------------------------------------------------------------------------
 describe("journey · exportar todo — bundle combinado vendor-agnostic", () => {
   const now = new Date("2026-06-14T12:00:00Z");
@@ -167,18 +152,18 @@ describe("journey · exportar todo — bundle combinado vendor-agnostic", () => 
     total: 16, active: 16, low_stock: 2, out_of_stock: 1, inventory_value: "1250000", expired: 0,
   };
 
-  it("incluye solo lo cargado; márgenes Pro-locked se marca gated (no error)", () => {
-    const json = buildReportsJson({ sales, inventory, margins_gated: true }, now);
+  it("incluye solo lo cargado", () => {
+    const json = buildReportsJson({ sales, inventory }, now);
     const b = JSON.parse(json);
     expect(b.generated_at).toBe("2026-06-14T12:00:00.000Z");
     expect(b.sales_daily).toHaveLength(1);
     expect(b.inventory.total).toBe(16);
-    expect(b.margins_daily).toEqual({ gated: true }); // ambiguo no: locked, no fallo
+    expect(b.margins_daily).toBeUndefined();
     expect(b.top_products).toBeUndefined(); // panel no cargado → omitido
     expect(b.stock_rotation).toBeUndefined();
   });
 
-  it("Pro entitled: márgenes cargado se exporta como datos, no como gated", () => {
+  it("márgenes cargado se exporta como datos", () => {
     const margins: DailyMarginRow[] = [
       { date: TODAY, revenue: "88000", cost: "52000", margin: "36000", margin_pct: "40.9", items_without_cost: 0 },
     ];
@@ -212,6 +197,6 @@ describe("journey · estados vacíos — export no rompe con feed vacío", () =>
 
   it("ventas vacías → CSV solo header (el panel muestra '$0' aparte)", () => {
     const { csv } = buildSalesExport([]);
-    expect(csv).toBe("fecha,boletas,ingresos,efectivo,tarjeta");
+    expect(csv).toBe("fecha,ventas,ingresos,efectivo,tarjeta");
   });
 });

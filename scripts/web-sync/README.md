@@ -5,18 +5,18 @@ web del `pharma-server`:
 
 | Archivo | Seam | Qué hace |
 |---|---|---|
-| `pull-catalog.mjs` | **Free Web** (ADR-0020) | Pull del catálogo público `/api/v1/public/{slug}/…` → tabla + `catalog.json`. |
-| `push-order.mjs` | **Free Web** (ADR-0020) | Crea pedido pickup firmado (Bearer + HMAC + Idempotency-Key). |
-| `pull-catalog-sql.mjs` | Mi Tienda (ADR-0012, Patrón A) | Pull `/api/v1/public/catalog?tenant=` → SQL UPSERTs para Cloud SQL. |
-| `test.mjs` | — | Tests del generador SQL legacy (`node scripts/web-sync/test.mjs`). |
+| `pull-catalog.mjs` | Tienda integrada | Pull del catálogo público `/api/v1/public/{slug}/…` → tabla + `catalog.json`. |
+| `push-order.mjs` | Tienda integrada | Crea pedido pickup firmado (Bearer + HMAC + Idempotency-Key). |
+| `pull-catalog-sql.mjs` | Tienda externa | Pull `/api/v1/public/catalog?tenant=` → SQL UPSERTs para Cloud SQL. |
+| `test.mjs` | — | Pruebas del generador SQL (`node scripts/web-sync/test.mjs`). |
 
-> Estos scripts NO corren en pharma-server: corren en el entorno del web
-> (Vercel build, GitHub Action, cron, o tu terminal para probar el seam).
-> Viven acá como referencia copy-paste.
+No corren en el servidor, sino del lado del sitio web (build, cron o tu
+terminal). Sirven como referencia para copiar. Las decisiones están en ADR-0012 y
+ADR-0020 ([`docs/adr`](../../docs/adr/README.md)).
 
 ---
 
-## Seam Free Web (ADR-0020)
+## Tienda integrada
 
 Storefront integrado del tenant: `GET /api/v1/public/{slug}/store|catalog|catalog/{pslug}`
 (lectura sin key, gated por `web.published`) + `POST /api/v1/public/{slug}/orders/web`
@@ -43,8 +43,8 @@ indistinguibles a propósito).
 
 ### `push-order.mjs`
 
-POST firmado de un pedido de retiro. Contrato de firma (PR3, verificado por el
-server):
+POST firmado de un pedido de retiro. Contrato de firma que verifica el
+servidor:
 
 ```text
 canonical      = `${ts}.POST.${path}.${sha256_hex(rawBody)}`   // ts unix secs
@@ -75,7 +75,7 @@ Imprime `pickup_code / status / total / order_id / expires_at`.
 
 ### Demo end-to-end (server local sembrado)
 
-Requiere: server corriendo (`cargo run -p api`), tenant `demo` con productos
+Requiere: servidor corriendo (`cargo run -p api`), tenant `demo` con productos
 `online_visible = true`, y un usuario admin. Bash (Git Bash / WSL):
 
 ```bash
@@ -115,14 +115,13 @@ curl -s -X PUT $ORIGIN/api/v1/settings/web.published \
 curl -s -o /dev/null -w '%{http_code}\n' $ORIGIN/api/v1/public/demo/catalog   # 404
 ```
 
-Túnel a internet (Cloudflare Tunnel, sólo `/api/v1/public/`): ver
-`docs/strategy/web-interop.md` § Free Web.
+Para exponerla a internet con un túnel, publica solo `/api/v1/public/`.
 
 ---
 
-## Seam Mi Tienda (ADR-0012) — `pull-catalog-sql.mjs`
+## Tienda externa: `pull-catalog-sql.mjs`
 
-Cliente del Patrón A de ADR-0012 (storefront EXTERNO con su propio Cloud SQL).
+Para un sitio con su propia base de datos.
 Hace fetch paginado a `GET /api/v1/public/catalog?tenant=` y emite SQL con
 UPSERTs idempotentes para la tabla `products` del web.
 
@@ -144,14 +143,3 @@ Aplicar: `psql "$DATABASE_URL" -f out/catalog_upsert.sql`. Emite
 `INSERT … ON CONFLICT (sku) DO UPDATE` + tombstone soft
 (`stock_status='out_of_stock'`) para SKUs desaparecidos. Exit codes: 0 OK ·
 1 config · 2 red/HTTP · 3 shape. Tests: `node scripts/web-sync/test.mjs`.
-
-Guía completa del operador (patrones A/B/C, matriz canónica de stock):
-`docs/strategy/web-interop.md`.
-
----
-
-## Referencias
-
-- [ADR-0020](../../docs/adr/0020-free-web-as-core.md) — Free Web como core.
-- [ADR-0012](../../docs/adr/0012-web-onprem-interop.md) — interop web externa (3 patrones).
-- `docs/strategy/web-interop.md` — guía operador (tunnel, seguridad).

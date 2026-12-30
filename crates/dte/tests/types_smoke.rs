@@ -1,5 +1,5 @@
 //! Smoke tests para los tipos públicos del crate DTE. Verifica round-trip
-//! JSON + helpers básicos. Lógica real va en tests por subtask (9.1.a-m).
+//! JSON + helpers básicos. Lógica real va en tests propios.
 
 use chrono::{Duration, TimeZone, Utc};
 use dte::{Caf, CertDigital, DteEstado, DteTipo, SiiEnv};

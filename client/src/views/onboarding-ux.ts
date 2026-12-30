@@ -1,6 +1,6 @@
 // Onboarding UX hardening — pure logic (no DOM, single-source) shared by the
-// login + dashboard views and their tests. Lane B goal: a first-run never leaves
-// the operator stuck or confused. Two concerns, both framework-free so vitest
+// login + dashboard views and their tests, so a first run never leaves the
+// operator stuck or confused. Two concerns, both framework-free so vitest
 // can drive them without jsdom:
 //   1. connection retry/timeout — bounded backoff + a hard timeout so an
 //      unreachable server gives feedback instead of an infinite spinner.
@@ -9,7 +9,6 @@
 // Server URL validation + persistence delegate to first-run.ts's
 // `validateServerUrl` (the canonical single source) — this module no longer
 // defines its own copy. Spanish user-facing strings; English codes.
-// See teamwork_op.txt LANE B.
 
 import { validateServerUrl } from "./first-run";
 import { featuresForRubro, type Rubro } from "../vertical";

@@ -1,4 +1,4 @@
-//! Examen del agente: las frases del banco de feria (20-1.20) contra el
+//! Examen del agente: las frases del banco de feria contra el
 //! servidor real, con sus migraciones. Cada frase parte en un negocio limpio
 //! con el mismo puesto cargado. Lo que sale bien además se confirma: si no se
 //! puede guardar, no está bien.
@@ -999,7 +999,7 @@ fn corrige(f: &Frase, d: &Dicho) -> (Nota, String) {
         Salida::Propuesta(_) => return (Nota::Bien, String::new()),
         Salida::Aviso(t) | Salida::Lectura(t) => t,
     };
-    // «No vendí tomates» (F90): el banco no espera nada, solo que no proponga.
+    // «No vendí tomates»: el banco no espera nada, solo que no proponga.
     let nada_que_decir = f.espera == Espera::Responder
         && f.total.is_none()
         && f.precios.is_empty()

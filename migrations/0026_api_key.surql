@@ -1,9 +1,9 @@
--- pharma-server 0026: scoped API keys for the public DSS storefront seam
--- (ADR-0014 L1 "endurecer el seam").
+-- pharma-server 0026: scoped API keys for the public storefront seam
+-- (ADR-0012).
 --
 -- The public endpoints `GET /api/v1/public/catalog` and
 -- `POST /api/v1/public/orders/web` are opt-in (ADR-0005 "no surprise public
--- exposure"). When an operator turns on `require_api_key`, a caller (a DSS
+-- exposure"). When an operator turns on `require_api_key`, a caller (a
 -- storefront) must present a tenant-scoped key carrying the right scope:
 --   · `catalog:read`  → read the scrubbed public catalog
 --   · `orders:write`  → push a web order (in ADDITION to the HMAC body sig)

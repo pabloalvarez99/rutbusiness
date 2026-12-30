@@ -333,7 +333,7 @@ export function poIsReceivable(status: string): boolean {
  *  `draft` can be sent. The server enforces the same guard (409 otherwise) —
  *  this gates the "Enviar al proveedor" action so the operator can walk
  *  draft → sent → recibir without leaving the app. Receiving a draft directly
- *  is a 409 (BUG-bob-002), so the send step is the bridge to a receivable PO. */
+ *  is a 409, so the send step is the bridge to a receivable PO. */
 export function poIsSendable(status: string): boolean {
   return status.trim().toLowerCase() === "draft";
 }
@@ -522,7 +522,7 @@ export function cashEgresos(
 }
 
 // ===========================================================================
-//  LANE B — FEFO near-expiry ordering + ABC rotation
+//  FEFO near-expiry ordering + ABC rotation
 // ===========================================================================
 
 /** FEFO (first-expiry-first-out) consume order: batches sorted soonest-expiry
@@ -579,7 +579,7 @@ export function abcClassify(items: AbcItem[]): AbcRanked[] {
 }
 
 // ===========================================================================
-//  LANE B — view presentation logic (inventory.ts delegates to these so the
+//  View presentation logic (inventory.ts delegates to these so the
 //  ordering / highlight / reorder / rotation decisions the operator SEES are
 //  single-source and unit-tested, not buried inline in the render).
 // ===========================================================================

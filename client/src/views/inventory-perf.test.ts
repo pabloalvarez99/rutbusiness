@@ -1,10 +1,10 @@
-// PHASE 2 perf lane (marvin) — the INVENTORY render budget at 50k SKUs.
+// Inventory render budget at 50k SKUs.
 //
-// Backend stock is already fast (perf-001: stock_stats p99 2.7s → 1.7ms). This
+// Backend stock is already fast (stock_stats p99 2.7s → 1.7ms). This
 // file guards the CLIENT side: that the views don't re-introduce the cliff in
-// the DOM. Audit result of the three inventory feeds:
+// the DOM. The inventory feeds:
 //   • Productos  → server-capped at PAGE_LIMIT 60 (listProducts limit). Bounded.
-//   • Compras/Gastos (marvin scope) → server-capped 60/100. Bounded.
+//   • Compras/Gastos  → server-capped 60/100. Bounded.
 //   • Vencimientos (near-expiry) → NO server limit. UNBOUNDED.
 //   • Rotación   (stock-rotation) → NO server limit. UNBOUNDED.
 // The two unbounded feeds drove `host.innerHTML = rows.map(...).join("")` over

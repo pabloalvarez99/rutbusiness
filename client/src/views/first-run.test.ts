@@ -13,7 +13,7 @@ import {
 } from "./first-run";
 import type { HealthInfo, InventorySummary, DailySalesRow } from "../api";
 
-// These are USER JOURNEYS, not unit ping-pong: each `it` walks a real operator
+// These are user journeys: each `it` walks a real operator
 // through a slice of "install -> login -> first sale" and asserts what they'd
 // see. The point is to prove a brand-new RUT can self-onboard with NO CLI, in
 // Spanish, in BOTH verticals, without dead-ends. Pure logic (no DOM) on purpose
@@ -182,7 +182,7 @@ describe("Journey 5c — live ERP preview per rubro (rubro select 'mostrar, no c
     expect(p.native).toEqual([]);
     expect(p.comingSoon).toEqual([]);
     expect(p.categories.find((c) => c.label === "Ventas y caja")?.on).toBe(true);
-    expect(p.categories.find((c) => c.label === "Boletas y facturas (SII)")?.on).toBe(true);
+    expect(p.categories.find((c) => c.label === "Boletas y facturas")?.on).toBe(true);
   });
 
   it("restaurant (not-yet-validated) reads native + a graceful roadmap, no demo yet", () => {

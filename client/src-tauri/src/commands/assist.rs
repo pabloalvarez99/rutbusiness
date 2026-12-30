@@ -4,7 +4,7 @@ use secrecy::ExposeSecret;
 use tauri::State;
 
 use crate::http::{base, client, conn_error, error_message};
-use crate::state::{SessionState, token_of};
+use crate::state::{token_of, SessionState};
 use crate::types::AssistAnswer;
 
 /// POST `/api/v1/assist/ask` (Bearer, cashier+) — the read-only, offline-first

@@ -1,4 +1,4 @@
-//! Sales DTOs and inputs (Fase 4). Money serializes as JSON string
+//! Sales DTOs and inputs. Money serializes as JSON string
 //! (`rust_decimal::serde::str`) to avoid float drift in clients.
 
 use chrono::{DateTime, Utc};
@@ -28,7 +28,7 @@ pub const POS_METHODS: &[&str] = &[
 /// `admin_setting.loyalty_points_per_clp`).
 pub const LOYALTY_CLP_PER_POINT_DEFAULT: i64 = 1000;
 
-/// Idempotency-Key TTL — 24 hours (Fase 8 cron purges).
+/// Idempotency-Key TTL — 24 hours (a cron job purges).
 pub const IDEMPOTENCY_TTL_HOURS: i64 = 24;
 
 // --- order -----------------------------------------------------------------
@@ -113,7 +113,7 @@ pub struct OrderItemDto {
     /// Primary FEFO lot (earliest expiry consumed). Kept for backward compat;
     /// full breakdown lives in [`Self::batches`].
     pub batch: Option<String>,
-    /// Multi-lot split (BACKLOG #3): every FEFO allocation consumed for the
+    /// Multi-lot split: every FEFO allocation consumed for the
     /// line. `None` on non-batch-tracked products and on rows persisted before
     /// migration `0013_order_item_batches`. Sum of `qty` equals `quantity`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -204,7 +204,7 @@ pub struct OrderFilters {
     pub offset: Option<u32>,
 }
 
-// --- web pickup orders (Free Web PR3, ADR-0020) ------------------------------
+// --- web pickup orders (ADR-0012) ------------------------------
 
 /// Web pickup order caps: cart size and per-line quantity.
 pub const WEB_ORDER_MAX_ITEMS: usize = 50;
@@ -236,7 +236,7 @@ pub struct WebPickupCustomer {
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
 pub struct WebPickupFulfillment {
-    /// Only `pickup` is accepted in PR3 (`delivery` reserved for later).
+    /// Only `pickup` is accepted (`delivery` reserved for later).
     #[serde(rename = "type", default)]
     pub kind: Option<String>,
     #[serde(default)]
@@ -250,7 +250,7 @@ pub struct WebPickupItem {
     pub qty: i64,
 }
 
-/// 201 body — PR4 (storefront scripts) and PR5 (proxy) depend on these exact
+/// 201 body — storefront scripts and proxy depend on these exact
 /// field names.
 #[derive(Debug, Clone, Serialize, ToSchema)]
 pub struct WebPickupOrderResponse {

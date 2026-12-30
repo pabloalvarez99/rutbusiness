@@ -1,11 +1,11 @@
 // @vitest-environment happy-dom
 //
-// Rubro-select showcase — keyboard + a11y of the LIVE configurator grid (P4).
+// Rubro-select showcase — keyboard + a11y of the LIVE configurator grid.
 //
 // Drives the REAL `renderConfiguracion` rubro grid (not a copy) under a DOM, the
 // way a mouseless operator would: arrows rove focus, Enter/Espacio selects, the
 // live preview re-renders for the picked rubro. Locks the accessibility contract
-// the showcase promises (docs/strategy/rubro-select-experience.md §1.4, DoD §9):
+// the showcase promises:
 // role=radiogroup/radio + aria-checked + roving tabindex, full keyboard grid nav,
 // service-rubro preview honesty, and cero dead-end (Próximamente still selectable).
 import { describe, it, expect, vi } from "vitest";
@@ -203,7 +203,7 @@ describe("configurator grid — cero dead-end", () => {
     press(restaurant, "Enter");
     expect(restaurant.getAttribute("aria-checked")).toBe("true");
     // its card shows the muted "pronto" tag; with no demo pack the demo button
-    // is hidden (no dead greyed control — ULTRA-PLAN §8 "no dead-end"), the
+    // is hidden (no dead greyed control — no dead end), the
     // operator is pointed at import/manual instead — the rubro is still fully
     // chosen, a usable empty ERP.
     expect(restaurant.querySelector(".rubro-tag.soon")).not.toBeNull();

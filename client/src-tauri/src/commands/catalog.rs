@@ -9,10 +9,8 @@ use secrecy::ExposeSecret;
 use tauri::State;
 
 use crate::http::{base, client, conn_error, error_message};
-use crate::state::{SessionState, token_of};
-use crate::types::{
-    Batch, ImportSummary, InventorySummary, NearExpiryRow, Product, ProductDetail,
-};
+use crate::state::{token_of, SessionState};
+use crate::types::{Batch, ImportSummary, InventorySummary, NearExpiryRow, Product, ProductDetail};
 
 /// GET `/api/v1/products` (Bearer). `search` filters by name/ingredient on the
 /// server; `limit` caps rows. Returns the trimmed [`Product`] projection.

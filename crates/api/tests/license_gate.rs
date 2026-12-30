@@ -1,5 +1,5 @@
-//! Integration tests for the license gate on `reports.margins_daily`
-//! (Fase 10d POC). Verifies:
+//! Integration tests for the license gate on `reports.margins_daily`.
+//! Verifies:
 //! * Free tier reaches the handler (no 402): reports over the tenant own data
 //! * Pro tier with the feature â†’ gate passes (and we see the downstream
 //!   "no DB wired" 503 instead of a 402, proving the gate let us through).

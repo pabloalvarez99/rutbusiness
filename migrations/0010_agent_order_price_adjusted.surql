@@ -1,4 +1,4 @@
--- pharma-server 0010: persist price_adjusted on agent_order (Fase 11 step 4+).
+-- pharma-server 0010: persist price_adjusted on agent_order.
 -- Append-only. po.create re-quotes every line against the supplier catalog;
 -- `price_adjusted` records whether any line was rewritten (price diverged,
 -- product unknown or inactive). It was previously only echoed in the po.ack

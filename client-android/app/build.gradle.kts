@@ -233,11 +233,11 @@ android {
 
     defaultConfig {
         applicationId = "cl.rutbusiness.app"
-        // PISO DE HARDWARE (CLAUDE.md, regla 1): Android 6.0, un teléfono de
+        // PISO DE HARDWARE: Android 6.0, un teléfono de
         // 2015. La app Tauri era minSdk 24 y dejaba fuera aparatos que este
         // producto sí quiere servir; 23 los recupera casi todos.
         //
-        // No bajamos a 21 (decisión del founder, 2026-08-07): AndroidX dejó de
+        // No bajamos a 21: AndroidX dejó de
         // soportar API 21-22 a mitad de 2025, así que sostener 21 obliga a
         // congelar Compose, Material3 y lifecycle en versiones sin parches de
         // seguridad. Para una app que mueve plata, quedarse sin parches por

@@ -146,12 +146,12 @@ async fn branch_and_register_crud_roundtrip() {
         "POST",
         "/api/v1/sucursales",
         &token,
-        serde_json::json!({ "name": "  Centro  ", "comuna": "Coquimbo", "code": "" }),
+        serde_json::json!({ "name": "  Centro  ", "comuna": "Providencia", "code": "" }),
     )
     .await;
     assert_eq!(st, StatusCode::OK, "create branch: {branch}");
     assert_eq!(branch["name"], "Centro", "name trimmed");
-    assert_eq!(branch["comuna"], "Coquimbo");
+    assert_eq!(branch["comuna"], "Providencia");
     assert!(branch["code"].is_null(), "empty code → null");
     assert_eq!(branch["active"], true);
     let branch_id = branch["id"].as_str().unwrap().to_string();

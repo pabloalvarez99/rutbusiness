@@ -2,9 +2,9 @@
 //!
 //! Two contracts other contexts depend on:
 //!   * [`add_movement`] — the only sanctioned writer of `product.stock`.
-//!     Catalog (`adjust_stock` retrofit), purchasing (Fase 5 `receive`) and
-//!     sales (Fase 4 POS) MUST go through it.
-//!   * [`plan_fefo`] — read-only batch allocation. Sales (Fase 4) calls it
+//!     Catalog (`adjust_stock` retrofit), purchasing (`receive`) and
+//!     sales (POS) MUST go through it.
+//!   * [`plan_fefo`] — read-only batch allocation. Sales calls it
 //!     to plan POS-line consumption, then writes the decrements + the
 //!     matching negative `stock_movement` in its own transaction.
 
@@ -178,7 +178,7 @@ pub async fn delete_batch(db: &Db, tenant: &Thing, id: &str) -> DomainResult<()>
     }
 }
 
-/// FEFO planner exposed for sales (Fase 4). Pure read; no writes.
+/// FEFO planner exposed for sales. Pure read; no writes.
 /// `branch` = sucursal donde se vende (`None` = casa matriz): sólo se consideran
 /// lotes de ESE local (migración 0042).
 pub async fn plan_fefo(
@@ -253,9 +253,9 @@ pub async fn summary(db: &Db, tenant: &Thing) -> DomainResult<InventorySummary> 
     repo::inventory_summary(db, tenant, LOW_STOCK_DEFAULT, EXPIRING_SOON_DAYS).await
 }
 
-/// ABC classification. Until sales (Fase 4) lands the value axis is
+/// ABC classification. The value axis is
 /// `stock * cost_price` (fallback documented in the response `method`
-/// field). When sales history exists this fn will switch to revenue 90d.
+/// field).
 pub async fn abc(db: &Db, tenant: &Thing) -> DomainResult<AbcReport> {
     let raw = repo::abc_raw_rows(db, tenant).await?;
     let total: rust_decimal::Decimal = raw.iter().map(|r| r.value).sum();

@@ -1,4 +1,4 @@
-//! Libro de compras + resumen IVA (V3). Money serializes as JSON string.
+//! Libro de compras + resumen IVA. Money serializes as JSON string.
 
 use chrono::{DateTime, Utc};
 use rust_decimal::Decimal;

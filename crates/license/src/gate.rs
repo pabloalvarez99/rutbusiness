@@ -1,4 +1,4 @@
-//! Feature gate API. Spec: `docs/strategy/license-architecture.md` §7.
+//! Feature gate API.
 
 use chrono::{DateTime, Duration, Utc};
 use thiserror::Error;
@@ -53,8 +53,7 @@ pub fn is_in_grace(license: &License, now: DateTime<Utc>, grace: Duration) -> bo
     }
 }
 
-/// Minimum tier required to obtain a given feature. Catalog from
-/// `docs/strategy/license-architecture.md` §9. Falls back to `Enterprise`
+/// Minimum tier required to obtain a given feature. Falls back to `Enterprise`
 /// for unknown keys (conservative — fail closed).
 fn tier_required_for(feature: &str) -> Tier {
     match feature {
@@ -64,10 +63,9 @@ fn tier_required_for(feature: &str) -> Tier {
         // (integraciones con el SII, federación entre tenants, sync en la nube,
         // respaldo a S3, asientos extra, SLA). No se cobra por entender los
         // datos propios: un reporte es una consulta sobre las filas del propio
-        // negocio en su propia instancia, su costo marginal es una query, y
-        // cobrarlo es lo que hacía que el producto se sintiera demo.
+        // negocio en su propia instancia; su costo marginal es una query.
         //
-        // `near_expiry` es el caso que menos se sostenía: en comida y en
+        // `near_expiry` es el caso más claro: en comida y en
         // remedios, avisar que algo se vence es seguridad, no analítica.
         "reports.sales_daily"
         | "reports.margins_daily"

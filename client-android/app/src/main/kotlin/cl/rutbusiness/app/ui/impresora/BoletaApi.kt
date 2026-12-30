@@ -40,7 +40,7 @@ class BoletaApi(private val api: ApiFactory) {
  *
  * Existe por la misma razón que [EnlaceDeImpresora]: para que los caminos de
  * falla —impresora apagada, sin permiso, fuera de alcance— se puedan probar sin
- * levantar un servidor. Ésos son el 80% del trabajo real de este encargo y
+ * levantar un servidor. Ésos son el 80% del trabajo real de la impresión y
  * tienen que estar cubiertos por prueba, no por la buena intención de alguien
  * que enchufó una impresora una vez.
  */

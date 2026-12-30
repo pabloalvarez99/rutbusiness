@@ -2,7 +2,7 @@
 //!
 //! Layering: [`model`] (DTOs/inputs) · [`repo`] (tenant-scoped persistence) ·
 //! [`service`] (validation, RUT-unique-per-tenant, loyalty read aggregates).
-//! Sales (Fase 4) writes `loyalty_transaction` records; here it's read-only.
+//! Sales writes `loyalty_transaction` records; here it's read-only.
 
 pub mod model;
 pub mod repo;

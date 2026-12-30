@@ -9,7 +9,7 @@
 
     Requires admin elevation (writes to LocalMachine cert store).
 
-    Decision context: ADR-0008. This is the 15-min onboarding step for pilot clients.
+    This is the 15-min onboarding step for pilot clients.
 
 .PARAMETER CerPath
     Path to pilot.cer. Default: alongside this script.

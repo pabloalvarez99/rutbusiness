@@ -1,4 +1,4 @@
-//! Purchasing HTTP handlers (Fase 5).
+//! Purchasing HTTP handlers.
 //!
 //! Roles:
 //! * list / get suppliers, prices, POs, payments — `cashier+` (counter staff

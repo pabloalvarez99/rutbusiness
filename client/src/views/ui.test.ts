@@ -1,6 +1,6 @@
-// Design-system helper contract (W5, Pilar C). These are pure string producers —
+// Design-system helper contract. These are pure string producers —
 // the canonical empty/loading/error/button/card surfaces every view renders so a
-// fresh install never shows a bare "de dev" placeholder. Asserted on the emitted
+// fresh install never shows a bare placeholder. Asserted on the emitted
 // markup (no DOM needed): structure, escaping, and the optional slots.
 import { describe, it, expect } from "vitest";
 import {

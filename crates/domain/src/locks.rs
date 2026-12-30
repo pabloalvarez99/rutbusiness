@@ -1,6 +1,6 @@
 //! Serialización por tenant de las secciones críticas que mutan inventario.
 //!
-//! # Por qué existe (BUG-003 / BUG-004)
+//! # Por qué existe
 //!
 //! El MVCC de SurrealKv aborta la transacción perdedora de un write-write
 //! concurrente al COMMIT con un conflicto *retryable* y —peor— filtra escrituras

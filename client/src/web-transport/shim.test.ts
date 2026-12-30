@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 //
-// SP3 shim unit tests: representative command mappings (invoke → fetch) with a
+// Web shim unit tests: representative command mappings (invoke → fetch) with a
 // mocked `fetch`. Covers query/body/header construction, the server error
 // envelope → Spanish copy, the coded `"CODE|message"` shape, the settings 404 →
 // null soft path, the login token flow, and the desktop-only degradation.

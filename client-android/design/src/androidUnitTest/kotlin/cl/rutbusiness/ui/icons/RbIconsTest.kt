@@ -22,7 +22,7 @@ import org.junit.Test
 class RbIconsTest {
 
     /** The three concepts [cl.rutbusiness.app.ui.nav.BarraDeNavegacion] can
-     *  show, and the only ones the brief requires an outline/filled pair for. */
+     *  show, and the only ones that require an outline/filled pair. */
     private val conceptosDeLaBarra = listOf("agente", "cobrar", "resumen")
 
     @Test

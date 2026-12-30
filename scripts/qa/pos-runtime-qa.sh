@@ -126,7 +126,7 @@ fi
 RETBAD=$(curl -sS -o /dev/null -w '%{http_code}' -X POST "${AUTH[@]}" "${BASE}/api/v1/pos/returns" \
   -H 'content-type: application/json' \
   -d "{\"order\":\"${ORDER}\",\"tipo\":\"total\",\"motivo\":\"old payload\",\"items\":[{\"product\":\"${PID}\",\"product_name\":\"${PNAME}\",\"quantity\":1,\"unit_price\":\"${PPRICE}\",\"restock\":true}]}")
-echo "INFO: old payload tipo=total -> HTTP ${RETBAD} (was the crash; documents BUG-paul-001)"
+echo "INFO: old payload tipo=total -> HTTP ${RETBAD} (scope is not a return motive)"
 
 # 10. Arqueo + cierre --------------------------------------------------------
 AR=$(curl -sS -o /dev/null -w '%{http_code}' "${AUTH[@]}" "${BASE}/api/v1/cash-sessions/${SID}/arqueo")

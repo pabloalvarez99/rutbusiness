@@ -28,7 +28,7 @@ async function posSale(a: CommandArgs): Promise<unknown> {
   putStr(body, "card_amount", a.cardAmount);
   putStr(body, "discount", a.discount);
   putStr(body, "customer", a.customer);
-  // Sucursal activa del shell (V2): descuenta del stock de ESE local.
+  // Sucursal activa del shell: descuenta del stock de ESE local.
   if (a.branch && a.branch !== "none") body.branch = a.branch;
   const resp = await doFetchCoded(`${b}/api/v1/pos/sale`, {
     method: "POST",
@@ -76,7 +76,7 @@ async function getReceipt(a: CommandArgs): Promise<unknown> {
     headers: authHeaders(),
   });
   if (!resp.ok) throw await errorMessage(resp);
-  return parseJson(resp, "Respuesta de boleta inválida del servidor");
+  return parseJson(resp, "Respuesta de comprobante inválida del servidor");
 }
 
 export const posCommands: Record<string, CommandHandler> = {

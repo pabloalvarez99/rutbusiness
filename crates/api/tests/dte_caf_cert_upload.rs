@@ -77,8 +77,8 @@ async fn set_emisor(db: &db::Db, tenant: &Thing) {
         "razon_social": "FARMACIA TEST SPA",
         "giro": "FARMACIA",
         "direccion": "CALLE 123",
-        "comuna": "COQUIMBO",
-        "ciudad": "COQUIMBO",
+        "comuna": "PROVIDENCIA",
+        "ciudad": "SANTIAGO",
         "acteco": 477310,
     });
     domain::sales::service::set_setting(db, tenant, "dte.emisor", &emisor.to_string())

@@ -1,57 +1,42 @@
-# launcher — Pharma Server desktop client
+# Lanzador de escritorio (Windows)
 
-League-of-Legends-style launcher: one icon → splash → the dashboard opens as a
-chromeless desktop window (no browser tabs / address bar). Backend is started
-automatically.
+Un acceso directo muestra una pantalla de inicio, asegura que el servidor esté
+arriba y abre el panel en una ventana sin barra de direcciones.
 
-## Files
-
-| File | Role |
+| Archivo | Qué hace |
 |---|---|
-| `pharma-launcher.ps1` | Brains: splash window, ensure backend up, poll `/health/ready`, open chromeless client. |
-| `pharma-launcher.vbs` | Hidden host — runs the `.ps1` with no console flash. The desktop shortcut targets this. |
-| `generate-icon.ps1` | Regenerates `pharma.ico` (green tile + medical cross, sizes 256/48/32/16). |
-| `pharma.ico` | Generated icon used by the desktop shortcut. |
+| `pharma-launcher.ps1` | Pantalla de inicio, arranque del servidor, espera y ventana. |
+| `pharma-launcher.vbs` | Ejecuta el `.ps1` sin consola. El acceso directo apunta aquí. |
+| `generate-icon.ps1` | Regenera `pharma.ico`. |
 
-## Boot flow
+## Arranque
 
-```
-double-click "Pharma Server" (desktop)
-  → wscript runs pharma-launcher.vbs (hidden)
-    → pharma-launcher.ps1 shows splash
-      1. port 8080 already listening? → reuse it
-         else service "PharmaServer" installed? → start it (elevates if needed)   [MSI/customer]
-         else dev box? → spawn target\release|debug\pharma-api.exe (hidden, CWD=repo)  [dev]
-      2. poll http://127.0.0.1:8080/health/ready until 200 (timeout 40s)
-      3. open chromeless window:  msedge/chrome --app=http://127.0.0.1:8080/app
-      4. close splash
-```
+1. Si el puerto 8080 ya está escuchando, se usa ese servidor. Si no, inicia el
+   servicio `PharmaServer` (pide elevación si hace falta). Sin servicio, ejecuta
+   `target\release` o `target\debug\pharma-api.exe`.
+2. Espera `200` en `/health/ready`, hasta 40 segundos.
+3. Abre `http://127.0.0.1:8080/app` con Edge o Chrome en modo `--app`. Sin
+   ninguno, usa el navegador predeterminado.
 
-The dev-spawned server is **left running** on purpose — the next double-click finds
-the port already listening and opens instantly.
-
-## Recreate the desktop shortcut
+## Crear el acceso directo
 
 ```powershell
+$repo    = 'C:\ruta\al\repo'
 $desktop = [Environment]::GetFolderPath('Desktop')
 $sh = New-Object -ComObject WScript.Shell
 $s  = $sh.CreateShortcut((Join-Path $desktop 'Pharma Server.lnk'))
 $s.TargetPath       = "$env:SystemRoot\System32\wscript.exe"
-$s.Arguments        = '"C:\Users\usuario\Documents\GitHub\pharma-server\launcher\pharma-launcher.vbs"'
-$s.WorkingDirectory = 'C:\Users\usuario\Documents\GitHub\pharma-server'
-$s.IconLocation     = 'C:\Users\usuario\Documents\GitHub\pharma-server\launcher\pharma.ico,0'
+$s.Arguments        = "`"$repo\launcher\pharma-launcher.vbs`""
+$s.WorkingDirectory = $repo
+$s.IconLocation     = "$repo\launcher\pharma.ico,0"
 $s.Save()
 ```
 
-## Notes
+## Notas
 
-- **Dev requires a built binary**: `cargo build -p api --release` (or debug). No binary
-  and no service → the launcher shows a "compila el servidor / instala el MSI" dialog.
-- **Dev server logs**: `%LOCALAPPDATA%\PharmaServer\dev-server.log` (+ `.err`).
-- **Stop the dev server**: `Get-Process pharma-api | Stop-Process` (or Task Manager).
-- **Customer path** (MSI installed): the service `PharmaServer` auto-starts at boot, so
-  the launcher usually just opens the window.
-- **Chromeless** needs Edge or Chrome (Chromium `--app`). Without either, it falls back
-  to the default browser (a normal tab).
-- The client window uses an isolated profile at `%LOCALAPPDATA%\PharmaServer\client-profile`.
-- Override host/port: `pharma-launcher.ps1 -BackendHost 127.0.0.1 -Port 8080`.
+- Sin el servicio instalado hace falta un binario: `cargo build -p api --release`.
+- El servidor que arranca el lanzador queda corriendo. Se detiene con
+  `Get-Process pharma-api | Stop-Process`.
+- Sus logs están en `%LOCALAPPDATA%\PharmaServer\dev-server.log`.
+- La ventana usa un perfil propio en `%LOCALAPPDATA%\PharmaServer\client-profile`.
+- Otro host o puerto: `pharma-launcher.ps1 -BackendHost 127.0.0.1 -Port 8080`.

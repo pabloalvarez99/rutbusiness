@@ -5,7 +5,7 @@ encenderla está en [la copia cifrada del teléfono](./feria-backup-zero-knowled
 
 Este documento tiene dos partes que no se mezclan:
 
-1. **Lo que la app escribe hoy**, leído del código de `main` el 2026-12-22.
+1. **Lo que la app escribe hoy**, leído del código.
 2. **Decidido y sin construir**. Ningún código lo escribe ni lo lee todavía.
 
 ---

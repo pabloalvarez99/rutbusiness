@@ -1,4 +1,4 @@
-//! Compliance CL (V3): libro de compras + resumen IVA (F29) + captura de la
+//! Compliance CL: libro de compras + resumen IVA (F29) + captura de la
 //! factura del proveedor sobre una OC.
 //!
 //! Lecturas admin+ (son cifras tributarias del negocio); capturar la factura es

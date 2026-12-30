@@ -153,8 +153,7 @@ pub async fn sales_by_method(
 /// Reporte de márgenes diarios. **Incluido en Free**, como todos los reportes
 /// sobre los datos del propio negocio.
 ///
-/// Estuvo detrás de un gate de licencia (Fase 10d POC) hasta el 2026-08-17.
-/// Se abrió junto con `top-products`, `stock-rotation` y `near-expiry`: un
+/// Sin gate, igual que `top-products`, `stock-rotation` y `near-expiry`: un
 /// reporte es una consulta sobre las filas del propio negocio, no hay costo
 /// marginal que cobrar, y un ERP que no puede decirte si ganaste plata es una
 /// caja registradora. Lo que sigue teniendo tier es lo que cuesta operar o

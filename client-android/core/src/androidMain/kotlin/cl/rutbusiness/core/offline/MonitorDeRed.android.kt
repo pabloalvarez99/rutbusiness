@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.asStateFlow
  * Se usa `registerNetworkCallback` con un `NetworkRequest` y **no**
  * `registerDefaultNetworkCallback`, que es más corto pero existe desde API 24
  * y el piso de la app es 23. El teléfono viejo es justamente el que este
- * encargo tiene que servir, así que la rama cómoda no está disponible.
+ * producto tiene que servir, así que la rama cómoda no está disponible.
  *
  * El callback puede avisar por varias redes a la vez (wifi que se cae mientras
  * los datos móviles siguen). Por eso no se lleva un booleano sino el conjunto

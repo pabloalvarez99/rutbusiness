@@ -1,4 +1,4 @@
-//! Free Web PR3 — public pickup orders (`POST /api/v1/public/{slug}/orders/web`)
+//! Free Web public pickup orders (`POST /api/v1/public/{slug}/orders/web`)
 //! + admin transitions (`POST /api/v1/admin/orders/{id}/transition`).
 //!
 //! Contract under test:
@@ -191,7 +191,7 @@ async fn send(
     (status, json)
 }
 
-/// Sign `body` per the PR3 contract:
+/// Sign `body` per the order contract:
 /// `hex(HMAC_SHA256(secret, "{ts}.POST.{path}.{sha256_hex(body)}"))`.
 fn sign(secret: &str, ts: i64, path: &str, body: &str) -> String {
     let body_hash = hex::encode(Sha256::digest(body.as_bytes()));

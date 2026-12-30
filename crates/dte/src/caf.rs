@@ -1,5 +1,5 @@
 //! CAF (Código de Autorización de Folios) — parse XML SII + asignación atómica
-//! de folio (subtask 9.1.c).
+//! de folio.
 //!
 //! El CAF es entregado por SII al contribuyente con un rango de folios
 //! autorizados para un tipo de DTE específico, firmado por SII. Estructura
@@ -23,7 +23,7 @@
 //! </AUTORIZACION>
 //! ```
 //!
-//! El XML completo se persiste en `caf.xml` porque el TED (9.1.b) lo embebe
+//! El XML completo se persiste en `caf.xml` porque el TED lo embebe
 //! inline en su `<DD>`.
 //!
 //! Folio assignment es serializado por un Mutex global (ver `ASSIGN_LOCK`):

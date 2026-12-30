@@ -1,49 +1,32 @@
-# Pharma Server — SmartScreen warning al instalar el MSI
+# Aviso de SmartScreen al instalar el MSI
 
-## Qué pasa
+El MSI no está firmado con un certificado Authenticode, así que Windows muestra
+«Windows protegió tu PC» al abrirlo.
 
-Al doble-clickear el MSI descargado, Windows muestra:
+## Antes de continuar
 
-> **Windows protegió tu PC**
-> Microsoft Defender SmartScreen impidió la apertura de una aplicación no reconocida que podría poner tu PC en riesgo.
-
-Esto es esperado mientras el MSI no esté firmado con un certificado Authenticode de una CA reconocida.
-
-## No es un bug
-
-- El MSI fue compilado con `cargo wix` desde el repositorio público.
-- El binario embebido (`pharma-service.exe`) fue compilado con Rust 1.95.0 desde el commit que aparece en la página de release.
-- Puedes verificar el SHA256 del MSI contra el publicado en la release de GitHub: `gh release view v0.1.24 -R pabloalvarez99/rutbusiness`.
-
-## Cómo continuar la instalación
-
-1. En el diálogo de SmartScreen, hacé click en **"Más información"** (link en gris pequeño).
-2. Aparece un botón nuevo: **"Ejecutar de todas formas"**.
-3. Hacé click. El asistente del MSI abre normal.
-4. Seguí: *Next → Install → Finish*. Tras Finish, el dashboard se abre solo en `http://localhost:8080/app`.
-
-## Alternativa: línea de comandos (sin SmartScreen)
+Instala solo un MSI que hayas compilado tú o que venga de una fuente en la que
+confíes. Si la fuente publica el SHA-256, compáralo:
 
 ```powershell
-msiexec /i pharma-server-0.1.24-x86_64.msi /passive
+Get-FileHash .\pharma-server-<version>-x86_64.msi -Algorithm SHA256
 ```
 
-- `/passive` — UI mínima, sin clicks del usuario; el auto-launch del dashboard SÍ corre.
-- `/quiet` — sin UI; el dashboard NO se abre (apropiado para admins TI que despliegan masivamente vía Intune/SCCM).
+## Continuar la instalación
 
-## Plan compra Authenticode cert
+1. En el aviso, haz clic en **Más información**.
+2. Haz clic en **Ejecutar de todas formas**.
+3. Sigue el asistente. Al terminar se abre `http://localhost:8080/app`.
 
-Diferido a Fase 9.1 ([ADR-0010](../adr/0010-roadmap-fase-9-parity.md)). Opciones evaluadas:
+## Instalación desde la línea de comandos
 
-- **DigiCert / Sectigo OV**: ~$200-400/año. 1-3 días validación.
-- **EV cert con USB token**: ~$400+ inicial. SmartScreen elimina warning desde la primera instalación (vs OV que requiere acumular reputación).
+```powershell
+msiexec /i pharma-server-<version>-x86_64.msi /passive
+```
 
-Cuando esté firmado, este documento será actualizado y el warning desaparece.
+`/passive` muestra una interfaz mínima. `/quiet` no muestra nada y no abre la
+aplicación al terminar; sirve para despliegues administrados.
 
-## Si tu organización bloquea SmartScreen totalmente
-
-Pedile al admin TI que distribuya el MSI vía Intune/SCCM/GPO. El motor MSI respeta políticas corporativas y no consulta SmartScreen en deployments managed.
-
-## Reportar problema
-
-GitHub issue: https://github.com/pabloalvarez99/rutbusiness/issues — etiqueta `smartscreen`.
+Si tu organización bloquea la ejecución, pide a quien administra los equipos que
+distribuya el MSI (Intune, SCCM o GPO) o que firme una compilación propia: ver
+[`msi-build.md`](../ops/msi-build.md).

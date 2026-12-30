@@ -1,27 +1,40 @@
 name: deny
 
 on:
-  # Manual only — GitHub Actions billing is locked on this repo, so no auto-triggers.
+  push:
+    branches: [main]
+  pull_request:
+    paths: ["**/Cargo.toml", "Cargo.lock", "deny.toml", ".github/workflows/deny.yml"]
+  schedule:
+    # Mondays: new advisories appear without any change in the repository.
+    - cron: "17 9 * * 1"
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   CARGO_TERM_COLOR: always
 
 jobs:
   cargo-deny:
-    name: cargo deny (windows)
-    runs-on: windows-latest
+    name: advisories, licenses, bans, sources
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: install rust toolchain
-        uses: dtolnay/rust-toolchain@stable
+        run: rustup toolchain install
 
-      - name: cache cargo
-        uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@fe39cc19c8f6b1bc171c48a13a5da942d7cdecbd # v2.91.13
+        with:
+          tool: cargo-deny
 
-      - name: install cargo-deny
-        run: cargo install cargo-deny --locked
-
-      - name: cargo deny check
-        run: cargo deny check
+      - run: cargo deny check

@@ -35,7 +35,7 @@ import kotlinx.coroutines.launch
 /**
  * Las ventas que todavía no se anotaron (quedan en el teléfono).
  *
- * **Esta pantalla es la mitad del encargo.** Una cola que anda sola pero no se
+ * **Esta pantalla es la mitad de la cola.** Una cola que anda sola pero no se
  * ve no sirve de nada: la dueña que cobró seis ventas sin señal necesita poder
  * mirar el teléfono y contar seis, o no va a creerle a la app — y con razón.
  *

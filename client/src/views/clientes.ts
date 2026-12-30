@@ -4,8 +4,7 @@
 //   history.
 //
 // DEGRADES GRACEFULLY: the `/api/v1/customers/{search,{id},{id}/history}` surface
-// ships on `feat/customers-loyalty-history`, which may NOT be merged into the
-// server this client talks to. The Tauri commands reject with the sentinel
+// may be missing from the server this client talks to. The Tauri commands reject with the sentinel
 // `CUSTOMERS_MODULE_MISSING` on a 404; this view catches it and shows a friendly
 // "módulo requiere merge de customers-loyalty" note instead of a hard error — it
 // never blocks the rest of the app.
@@ -27,6 +26,7 @@ import {
   type LedgerEntry,
 } from "../api";
 import { clp, num, parseMonto, toNumber } from "../format";
+import { paymentMethodLabel } from "./receipt-text";
 import { tableSkeleton, asMessage, escapeHtml, attachRutAdvisory } from "./view-blocks";
 import { bindModalKeys } from "./modal-keys";
 import "./rutbrand.css";
@@ -442,7 +442,7 @@ function historyRow(o: CustomerOrder): string {
   return `
     <tr>
       <td>${fmtDate(o.created_at)}</td>
-      <td>${escapeHtml(payLabel(o.payment_method))}</td>
+      <td>${escapeHtml(paymentMethodLabel(o.payment_method))}</td>
       <td class="num rb-num">${num(o.items_count)}</td>
       <td class="num rb-num">${clp(o.total)}</td>
       <td><span class="pill ${tone}">${escapeHtml(statusLabel(o.status))}</span></td>
@@ -458,7 +458,7 @@ function renderError(err: unknown): string {
       <div class="cli-missing">
         <div class="caja-empty-mark">●</div>
         <h3>Módulo de clientes no disponible</h3>
-        <p class="muted">Este servidor aún no expone la búsqueda de clientes. Requiere el merge de <code>customers-loyalty</code> en el servidor.</p>
+        <p class="muted">El servidor es de una versión anterior y no puede buscar clientes. Pide que lo actualicen.</p>
       </div>
     `;
   }
@@ -466,21 +466,6 @@ function renderError(err: unknown): string {
 }
 
 // --- label helpers ---------------------------------------------------------
-
-function payLabel(method: string): string {
-  switch (method) {
-    case "pos_cash":
-      return "Efectivo";
-    case "pos_debit":
-      return "Débito";
-    case "pos_credit":
-      return "Crédito";
-    case "pos_mixed":
-      return "Mixto";
-    default:
-      return method;
-  }
-}
 
 function statusLabel(status: string): string {
   switch (status.toLowerCase()) {

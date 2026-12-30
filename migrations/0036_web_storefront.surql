@@ -1,4 +1,4 @@
--- pharma-server 0036: web storefront — product online projection fields (Free Web PR1, ADR-0020).
+-- pharma-server 0036: web storefront — product online projection fields (ADR-0012).
 --
 -- The free-tier public storefront (`/api/v1/public/{slug}/…`) lists only rows the
 -- operator flipped to `online_visible = true` (opt-in per SKU, same doctrine as

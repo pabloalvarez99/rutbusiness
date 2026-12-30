@@ -1,4 +1,4 @@
-//! `POST /admin/v1/tenants` — SaaS signup provisioning (SP2).
+//! `POST /admin/v1/tenants` — SaaS signup provisioning.
 //!
 //! The license-server (web signup) calls this to create a tenant + admin user
 //! on the cloud node. NOT part of `/api/v1`: it is machine-to-machine, gated by
@@ -91,7 +91,7 @@ async fn create_tenant(
 
     let db = s.db.as_ref().ok_or_else(ApiError::service_unavailable)?;
 
-    // --- validation → 422 (spec SP2) -----------------------------------
+    // --- validation → 422 -----------------------------------
     if req.business_name.trim().is_empty() {
         return Err(unprocessable("Indica el nombre del negocio."));
     }
@@ -134,7 +134,7 @@ async fn create_tenant(
             other => ApiError::from(other),
         })?;
 
-    // Audit line: slug + rut, NEVER the password (spec SP2).
+    // Audit line: slug + rut, NEVER the password.
     tracing::info!(
         tenant_id = %created.tenant_id,
         slug = %created.slug,

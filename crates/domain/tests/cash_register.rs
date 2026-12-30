@@ -201,7 +201,7 @@ async fn cannot_open_second_session_for_same_user() {
 /// without a per-(tenant,user) lock: two tasks both read count=0 and both
 /// CREATE, leaving the cashier with two open sessions that split
 /// `cash_sales_running` and corrupt arqueo/cierre. Same race class SALE_LOCKS
-/// closed for the POS write path (BUG-003/004).
+/// closed for the POS write path.
 #[tokio::test]
 async fn concurrent_open_same_user_yields_single_session() {
     let (db, tenant, user) = setup().await;
@@ -858,7 +858,7 @@ async fn cross_tenant_isolation_for_sessions() {
     assert_eq!(err.code(), "NOT_FOUND");
 }
 
-// --- transferencia (V4 pagos, migración 0043) -------------------------------
+// --- transferencia (migración 0043) -------------------------------
 
 /// **El invariante del vector pagos**: una venta por transferencia es plata que
 /// entró al negocio pero NO al cajón. El efectivo esperado del arqueo tiene que

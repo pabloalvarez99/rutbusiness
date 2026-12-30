@@ -1,6 +1,6 @@
 //! Envío de DTEs al endpoint SII + polling de estado.
 //!
-//! Subtasks **9.1.d** (upload multipart) y **9.1.e** (polling SOAP).
+//! Upload multipart y polling SOAP.
 //!
 //! ## Endpoints SII usados
 //!
@@ -22,8 +22,8 @@
 //! ## Auth (lo que NO se hace aquí)
 //!
 //! La descarga del token SII (autenticación con seed firmado por cert PFX vs
-//! `/DTEWS/GetTokenFromSeed.jws`) es la subtask 9.1.i (`cert::*` está stub).
-//! Esta fase acepta `cert`+`cert_pass`+`Token` opcional vía API y los pasa
+//! `/DTEWS/GetTokenFromSeed.jws`) no está implementado.
+//! El cliente acepta `cert`+`cert_pass`+`Token` opcional vía API y los pasa
 //! through; la firma/seed-token flow se enchufa después sin cambiar las
 //! signatures públicas. Los tests usan wiremock + token vacío.
 //!
@@ -47,7 +47,7 @@ use reqwest::multipart::{Form, Part};
 use reqwest::{Client, StatusCode};
 use std::time::Duration;
 
-/// Resultado de subir un DTE al SII (subtask 9.1.d).
+/// Resultado de subir un DTE al SII.
 ///
 /// `track_id` es el identificador asignado por SII al envío y se usa para
 /// `poll_status`. `fecha_recepcion` viene del `<TIMESTAMP>` SII (UTC).
@@ -57,7 +57,7 @@ pub struct UploadResult {
     pub fecha_recepcion: DateTime<Utc>,
 }
 
-/// Estado normalizado del envío en SII (subtask 9.1.e).
+/// Estado normalizado del envío en SII.
 ///
 /// Mapea los códigos string del SII a un enum estable. Decisión por código:
 /// - `EPR` (Envío procesado) → `Aceptado`.
@@ -91,7 +91,7 @@ pub struct PollStatus {
 /// Params:
 /// - `cert` / `cert_pass`: PFX del certificado digital y password. Hoy se
 ///   pasan through pero NO se usan para autenticar (token vacío). Ver módulo
-///   doc `Auth` arriba — el seed/token flow es subtask 9.1.i.
+///   doc `Auth` arriba — el seed/token flow no está implementado.
 /// - `rut_emisor`: RUT de la empresa dueña del DTE, formato `12345678-9`.
 /// - `rut_envia`: RUT del operador (puede coincidir con emisor para envío
 ///   propio), mismo formato.

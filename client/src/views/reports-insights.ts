@@ -30,15 +30,14 @@ import type {
 
 /** Visual urgency of a card. `danger` = money already lost / bleeding now,
  *  `warn` = exposure or a down trend to act on, `good` = a win to reinforce,
- *  `info` = neutral/not-enough-data, `pro` = a Pro-gated insight (soft upsell). */
-export type InsightTone = "danger" | "warn" | "good" | "info" | "pro";
+ *  `info` = neutral/not-enough-data. */
+export type InsightTone = "danger" | "warn" | "good" | "info";
 
 /** One actionable card. `title` = qué pasa (the headline number), `detail` =
  *  the amplifying context, `action` = qué hacer (owner voice). `id` is stable
  *  for keyed rendering / tests. */
 export interface Insight {
   id: string;
-  icon: string;
   title: string;
   detail: string;
   action: string;
@@ -286,7 +285,6 @@ export function salesDeltaInsight(
   if (!prev) {
     return {
       id: "sales-delta",
-      icon: "📈",
       title: `Vendiste ${clp(rev)} hoy`,
       detail: `${num(curr.orders)} venta(s). Aún no hay un día previo para comparar.`,
       action: "Mañana verás si subes o bajas respecto a hoy.",
@@ -297,7 +295,6 @@ export function salesDeltaInsight(
   if (d === null || d === 0) {
     return {
       id: "sales-delta",
-      icon: "📊",
       title: `Vendiste ${clp(rev)} hoy`,
       detail: `Prácticamente igual que el día anterior (${clp(toNumber(prev.revenue))}).`,
       action: "Día estable. Empuja un producto estrella para crecer.",
@@ -308,7 +305,6 @@ export function salesDeltaInsight(
   const mag = `${Math.abs(d).toFixed(1)}%`;
   return {
     id: "sales-delta",
-    icon: up ? "🟢" : "🔻",
     title: up
       ? `Ventas ${mag} arriba vs el día anterior`
       : `Ventas ${mag} abajo vs el día anterior`,
@@ -320,8 +316,7 @@ export function salesDeltaInsight(
   };
 }
 
-/** "Tu margen subió/bajó N puntos." Pro-only data — call this only when the
- *  margins feed loaded; the gated case is a separate upsell card. Delta is in
+/** "Tu margen subió/bajó N puntos." Delta is in
  *  percentage POINTS (margin_pct is already a percentage). */
 export function marginDeltaInsight(
   rows: readonly DailyMarginRow[],
@@ -333,7 +328,6 @@ export function marginDeltaInsight(
   if (!prev) {
     return {
       id: "margin-delta",
-      icon: "💎",
       title: `Margen de hoy: ${pct.toFixed(1)}%`,
       detail: `${clp(toNumber(curr.margin))} de utilidad sobre la venta.`,
       action: "Aún sin día previo para comparar el margen.",
@@ -345,7 +339,6 @@ export function marginDeltaInsight(
   if (pts === 0) {
     return {
       id: "margin-delta",
-      icon: "💎",
       title: `Margen estable en ${pct.toFixed(1)}%`,
       detail: `Igual que el día anterior (${prevPct.toFixed(1)}%).`,
       action: "Margen sano y constante. Cuida los costos de compra.",
@@ -355,7 +348,6 @@ export function marginDeltaInsight(
   const up = pts > 0;
   return {
     id: "margin-delta",
-    icon: up ? "💎" : "⚠️",
     title: up
       ? `Margen subió ${Math.abs(pts).toFixed(1)} pts`
       : `Margen bajó ${Math.abs(pts).toFixed(1)} pts`,
@@ -367,26 +359,12 @@ export function marginDeltaInsight(
   };
 }
 
-/** Soft upsell when márgenes is Pro-locked: no dead-end, one calm card that
- *  names the value the dueño would unlock. */
-export function marginGatedInsight(): Insight {
-  return {
-    id: "margin-gated",
-    icon: "🔒",
-    title: "Descubre tu margen real con el plan Pro",
-    detail: "El análisis de utilidad y su tendencia diaria está en el plan Pro.",
-    action: "Activa Pro para saber cuánto ganas de verdad en cada venta.",
-    tone: "pro",
-  };
-}
-
 /** Money already lost to expiry — a sunk write-off the dueño must record. */
 export function expiredInsight(x: ExpiryExposure): Insight | null {
   if (x.expiredUnits <= 0) return null;
   const money = x.expiredValue > 0 ? clp(x.expiredValue) : `${num(x.expiredUnits)} unidad(es)`;
   return {
     id: "expired",
-    icon: "🛑",
     title: `${money} ya vencido`,
     detail: `${num(x.expiredUnits)} unidad(es) en ${num(x.expiredProducts)} producto(s) pasaron su vencimiento.`,
     action: "Da de baja el stock vencido y ajústalo en inventario.",
@@ -400,7 +378,6 @@ export function nearExpiryInsight(x: ExpiryExposure): Insight | null {
   const money = x.atRiskValue > 0 ? clp(x.atRiskValue) : `${num(x.atRiskUnits)} unidad(es)`;
   return {
     id: "near-expiry",
-    icon: "⏳",
     title: `${money} en riesgo por vencer`,
     detail: `${num(x.atRiskUnits)} unidad(es) en ${num(x.atRiskProducts)} producto(s) vencen dentro de ${num(x.horizonDays)} días.`,
     action: "Liquida con oferta o devuelve al proveedor antes de perderlo.",
@@ -414,7 +391,6 @@ export function stalledInsight(s: StalledStock): Insight | null {
   const money = s.value > 0 ? clp(s.value) : `${num(s.units)} unidad(es)`;
   return {
     id: "stalled",
-    icon: "🧊",
     title: `${money} en stock sin rotación`,
     detail: `${num(s.count)} producto(s) con stock no registraron ventas en el período.`,
     action: "Ofértalos, reubícalos en vitrina o deja de reponerlos.",
@@ -428,7 +404,6 @@ export function topSellerInsight(rows: readonly TopProductRow[]): Insight | null
   if (!first) return null;
   return {
     id: "top-seller",
-    icon: "⭐",
     title: `Tu estrella: ${first.product_name}`,
     detail: `${num(first.qty_sold)} unidad(es) · ${clp(toNumber(first.revenue))} (${first.revenue_pct}% de tus ingresos).`,
     action: "Asegura su stock y dale el mejor lugar en la vitrina.",
@@ -448,7 +423,6 @@ export function reorderInsight(n: ReorderNeed): Insight | null {
       : "Prioriza los de mayor venta.";
   return {
     id: "reorder",
-    icon: "🛒",
     title: `Repón ${money} para no quebrar stock`,
     detail: `${num(n.count)} producto(s) que se venden se agotan en menos de ${num(n.coverDays)} días.`,
     action: `${lead} Cada quiebre es una venta perdida.`,
@@ -456,13 +430,12 @@ export function reorderInsight(n: ReorderNeed): Insight | null {
   };
 }
 
-/** Monthly margin direction (Pro): the trend the dueño steers on, mes vs mes. */
+/** Monthly margin direction: the trend the dueño steers on, mes vs mes. */
 export function marginTrendInsight(t: MarginTrend | null): Insight | null {
   if (!t || t.pts === 0) return null;
   const up = t.pts > 0;
   return {
     id: "margin-trend",
-    icon: up ? "📈" : "📉",
     title: `Margen mensual ${signedPct(t.pts)} vs el mes pasado`,
     detail: `Este mes ${t.currPct.toFixed(1)}% frente a ${t.prevPct.toFixed(1)}% el mes anterior.`,
     action: up
@@ -477,7 +450,6 @@ export function peakDayInsight(p: PeakDay | null): Insight | null {
   if (!p || !p.weekday) return null;
   return {
     id: "peak-day",
-    icon: "🗓️",
     title: `Tu día más fuerte: ${p.weekday}`,
     detail: `Concentra ${p.sharePct.toFixed(1)}% de tus ventas (${clp(p.value)}).`,
     action: "Refuerza personal, caja y stock ese día; programa ahí tus promos.",
@@ -485,12 +457,11 @@ export function peakDayInsight(p: PeakDay | null): Insight | null {
   };
 }
 
-/** Everything the insight strip needs. `margins=null` + `marginsGated=true`
- *  renders the Pro upsell; `margins` present renders the real margin delta. */
+/** Everything the insight strip needs. `margins=null` means the feed did not
+ *  load: the margin cards are omitted. */
 export interface InsightInputs {
   sales: readonly DailySalesRow[];
   margins: readonly DailyMarginRow[] | null;
-  marginsGated: boolean;
   nearExpiry: readonly NearExpiryRow[];
   rotation: readonly StockRotationRow[];
   top: readonly TopProductRow[];
@@ -508,20 +479,15 @@ export function buildInsights(inp: InsightInputs): Insight[] {
   const exposure = computeExpiryExposure(inp.nearExpiry, inp.prices, inp.horizonDays);
   const stalled = computeStalledStock(inp.rotation, inp.prices);
   const reorder = computeReorder(inp.rotation, inp.prices);
-  const margin = inp.margins
-    ? marginDeltaInsight(inp.margins, today)
-    : inp.marginsGated
-      ? marginGatedInsight()
-      : null;
-  // Monthly margin trend only with real (Pro) data — never from the gated stub.
+  const margin = inp.margins ? marginDeltaInsight(inp.margins, today) : null;
   const marginTrend = inp.margins ? marginTrendInsight(computeMarginTrend(inp.margins)) : null;
   const cards = [
     expiredInsight(exposure), // money already lost
     nearExpiryInsight(exposure), // money at risk by expiry
     reorderInsight(reorder), // money lost to stock-outs (act: buy)
     salesDeltaInsight(inp.sales, today), // day-over-day pulse
-    margin, // today's margin (or Pro upsell)
-    marginTrend, // monthly margin direction (Pro)
+    margin, // today's margin
+    marginTrend, // monthly margin direction
     stalledInsight(stalled), // frozen capital (dead stock)
     peakDayInsight(computePeakDay(inp.sales)), // when to push
     topSellerInsight(inp.top), // the win to reinforce

@@ -24,9 +24,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * El mecanismo de [PilaDeNavegacion] que reemplaza los dos `enum` anidados de
- * la ola 27 (`RutinaDelDia` en `TuDiaRoute.kt`, `SeccionDelMenu` adentro de
- * `MenuDelPuestoScreen.kt`).
+ * El mecanismo de [PilaDeNavegacion] que evita dos dueños de la navegación.
  *
  * Monta la misma pila y la misma regla de "volver" que usa [TuDiaRoute] —
  * empujar/sacar sobre `Pantalla` más el incremento de `vueltas` sólo al
@@ -37,8 +35,7 @@ import org.robolectric.annotation.GraphicsMode
  * [ContenedorDeDestinos].
  *
  * El caso que le da sentido a todo esto: [Pantalla.Caja] se alcanza desde
- * dos padres, [Pantalla.Resumen] y [Pantalla.Menu]. Antes tenían semánticas
- * de "volver" distintas según por dónde se entraba; con la pila, volver
+ * dos padres, [Pantalla.Resumen] y [Pantalla.Menu]. Con la pila, volver
  * siempre saca la última pantalla empujada, sin que Caja sepa quién la abrió.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -200,7 +197,7 @@ class PilaDeNavegacionTest {
         )
     }
 
-    /** Ola 29: empuja `Pantalla.HistorialVentas` y vuelve a la raíz. */
+    /** Empuja `Pantalla.HistorialVentas` y vuelve a la raíz. */
     @Test
     fun `historial de ventas se empuja desde el menu y vuelve a la raiz`() {
         montar()
@@ -223,7 +220,7 @@ class PilaDeNavegacionTest {
         assertEquals(Pantalla.HistorialVentas, restaurada)
     }
 
-    /** Ola 30: empuja `Pantalla.Gastos` desde el menú y vuelve a la raíz. */
+    /** Empuja `Pantalla.Gastos` desde el menú y vuelve a la raíz. */
     @Test
     fun `gastos se empuja desde el menu y vuelve a la raiz`() {
         montar()

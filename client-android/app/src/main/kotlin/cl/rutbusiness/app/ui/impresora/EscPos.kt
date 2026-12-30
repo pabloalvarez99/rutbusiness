@@ -14,7 +14,7 @@ package cl.rutbusiness.app.ui.impresora
  * boleta SII impresa por rollo es trabajo del módulo DTE.
  *
  * Sin `android.` ni nada de plataforma: son bytes. Por eso se prueba entero en
- * la JVM, sin impresora y sin teléfono, que es lo único de este encargo que se
+ * la JVM, sin impresora y sin teléfono, que es lo único de la impresión que se
  * puede verificar sin hardware.
  */
 internal object EscPos {

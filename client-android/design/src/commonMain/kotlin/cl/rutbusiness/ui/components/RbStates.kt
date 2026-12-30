@@ -40,7 +40,7 @@ import cl.rutbusiness.ui.theme.rbPolite
  *
  * Ported from `loadingState` / `emptyState` / `errorState` in
  * `client/src/views/ui.ts`, which existed for exactly this reason - so a fresh
- * install never shows a bare paragraph that reads "de dev".
+ * install never shows a bare paragraph that looks unfinished.
  */
 
 /**
@@ -132,10 +132,9 @@ fun RbLoadingState(
  * Empty — teaches the next step on the mesa del puesto, and reads as a
  * finished screen rather than a maqueta someone forgot to fill in.
  *
- * An audit against 44 emulator screenshots (wave 27) found that a bare title +
- * hint, floated at the top of an otherwise blank panel, is read by a real
- * owner as unfinished work: "tarjeta arriba, resto en blanco liso, sin
- * ilustración ni acción que lo llene." Fixing that is not a bigger mark - it
+ * In practice a bare title +
+ * hint, floated at the top of an otherwise blank panel,
+ * reads to a real owner as unfinished work. Fixing that is not a bigger mark - it
  * is naming all four parts a produced empty state needs and never shipping
  * fewer than four:
  *
@@ -158,7 +157,7 @@ fun RbLoadingState(
  *
  * Ported from `emptyState` in `client/src/views/ui.ts`, which existed for
  * exactly this reason - so a fresh install never shows a bare paragraph that
- * reads "de dev". Mark + air match the chunky card tiles (56dp mark, outline
+ * looks unfinished. Mark + air match the chunky card tiles (56dp mark, outline
  * brand edge, space3 between lines) so the empty block reads as part of the
  * puesto, not a Material void.
  *

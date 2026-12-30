@@ -210,11 +210,8 @@ internal fun ListaDeDeudores(
             // El vacío del primer día: nadie debe. Se lee como gente (no como
             // ledger en cero). En feria enseña la frase completa del fiado.
             //
-            // `Box` centrado y no un `Column` que sólo scrollea: la
-            // auditoría de capturas de la ola 27 mostró esta misma pantalla
-            // con la tarjeta pegada arriba y el resto de la pantalla en
-            // blanco liso. Centrar en toda la altura que le tocó lee como
-            // pantalla terminada, no como maqueta a medio llenar; sigue
+            // `Box` centrado y no un `Column` que sólo scrollea: centrar en
+            // toda la altura lee como pantalla terminada; sigue
             // scrolleando para que el botón no quede atrapado al 200%.
             sinDeuda -> Box(
                 modifier = Modifier

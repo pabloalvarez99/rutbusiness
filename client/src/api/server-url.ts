@@ -1,4 +1,4 @@
-// Server base URL persistence (ADR-0015 P0 — configurable server target).
+// Server base URL persistence (ADR-0015 — configurable server target).
 //
 // The client is API-first (ADR-0015): every command takes an explicit
 // `serverUrl`, which flows from login. These helpers persist/recall the target

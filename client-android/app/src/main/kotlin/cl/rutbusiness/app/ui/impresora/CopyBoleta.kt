@@ -8,16 +8,9 @@ package cl.rutbusiness.app.ui.impresora
  * `CopyEscaner.kt` en `ui/cobrar`, y que las cuatro funciones de
  * `Impresora.kt` (`copyQueHacerSinBluetooth` y hermanas) para las fallas.
  *
- * **Por qué existían dos convenciones en el mismo archivo.** `Impresora.kt`
- * ya prueba (`CopyImpresoraTest`) que feria nunca dice "boleta": no tiene
- * computador ni papel fiscal de día 1 (ADR-0022), así que habla de "papel del
- * puesto" o de "ticket". Pero la mitad **exitosa** de esta tarjeta —el botón
- * de imprimir, "Boleta impresa.", reimprimir la última, "Seguir sin boleta"—
- * decía "boleta" siempre, sin mirar el rubro. Un puesto de feria que nunca
- * emitió una boleta en su vida terminaba leyendo esa palabra en el momento
- * exacto en que la venta salió bien. Acá se cierra esa grieta con el mismo
- * criterio que ya usa `Impresora.kt`: feria dice "papel", retail formal
- * conserva "boleta".
+ * Ni la feria ni el retail formal dicen «boleta»: ese nombre es del documento
+ * del SII, y lo que sale de la impresora es un comprobante. Feria habla de
+ * «papel» (ADR-0022).
  */
 
 /** Título de la tarjeta principal, en la pantalla de "la venta quedó". */
@@ -30,23 +23,23 @@ internal fun copyTituloTarjetaReimpresion(): String = "Otra copia del papel"
  * Hay algo guardado para reimprimir: se ofrece repetirlo.
  *
  * Retail formal queda igual a como estaba (ver [ImpresoraFlujoTest]); feria
- * dice "papel" en vez de "boleta", como el resto de esta serie.
+ * dice "papel" en vez de "comprobante", como el resto de esta serie.
  */
 internal fun copyReimpresionDisponible(feria: Boolean): String =
     if (feria) {
         "Sale el mismo papel de la última venta. Reimprimir no vuelve a cobrar."
     } else {
-        "Sale la misma boleta de la última venta. Reimprimir no vuelve a cobrar."
+        "Sale el mismo comprobante de la última venta. Reimprimir no vuelve a cobrar."
     }
 
 internal fun copyBotonReimprimir(): String = "Imprimir de nuevo"
 
 /** Todavía no se imprimió nada desde este teléfono: no hay qué repetir. */
 internal fun copySinReimpresionDisponible(feria: Boolean): String {
-    val loQueFalta = if (feria) "ningún papel" else "ninguna boleta"
+    val loQueFalta = if (feria) "ningún papel" else "ningún comprobante"
     return "Todavía no imprimiste $loQueFalta desde este teléfono. Cobra una venta y en la " +
         "pantalla de «Listo» va a aparecer el botón de imprimir; después vuelve a estar acá " +
-        "para repetirla."
+        "para repetirlo."
 }
 
 internal fun copyBotonCerrarReimpresion(): String = "Cerrar"
@@ -60,7 +53,7 @@ internal fun copyImprimiendo(nombre: String): String =
  * culpa: la venta está guardada igual.
  */
 internal fun copyEstadoSinBoleta(feria: Boolean): String {
-    val loQueFalta = if (feria) "papel" else "boleta"
+    val loQueFalta = if (feria) "papel" else "comprobante"
     return "Seguiste sin $loQueFalta. La venta quedó guardada igual."
 }
 
@@ -83,7 +76,7 @@ internal fun copyDetallePlaca(nombre: String, anchoEtiqueta: String): String =
  * [ImpresoraFlujoTest] e [ImpresoraEscalaTest]); feria dice "papel".
  */
 internal fun copyBotonImprimir(feria: Boolean): String =
-    if (feria) "Imprimir el papel" else "Imprimir boleta"
+    if (feria) "Imprimir el papel" else "Imprimir comprobante"
 
 internal fun copyBotonCambiarImpresora(): String = "Cambiar impresora"
 
@@ -104,7 +97,7 @@ internal fun copyTituloPapelSalio(nombre: String?): String =
  * "papel", nunca "boleta".
  */
 internal fun copyConfirmacionImpresion(feria: Boolean): String =
-    if (feria) "Papel impreso." else "Boleta impresa."
+    if (feria) "Papel impreso." else "Comprobante impreso."
 
 internal fun copyBotonImprimirOtraCopia(): String = "Imprimir otra copia"
 
@@ -122,7 +115,7 @@ internal fun copyBotonElegirOtraImpresora(): String = "Elegir otra impresora"
  * (ver [ImpresoraFlujoTest] e [ImpresoraEscalaTest]); feria dice "papel".
  */
 internal fun copyBotonSeguirSinBoleta(feria: Boolean): String =
-    if (feria) "Seguir sin papel" else "Seguir sin boleta"
+    if (feria) "Seguir sin papel" else "Seguir sin comprobante"
 
 internal fun copyNotaVentaCobrada(): String =
     "La venta ya está cobrada y guardada. Nada de esto la deshace."

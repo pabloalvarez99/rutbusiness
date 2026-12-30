@@ -4,7 +4,7 @@ use secrecy::ExposeSecret;
 use tauri::State;
 
 use crate::http::{base, client, coded_error, conn_error, error_message};
-use crate::state::{SessionState, token_of};
+use crate::state::{token_of, SessionState};
 use crate::types::{DailyMarginRow, DailySalesRow, StockRotationRow, TopProductRow};
 
 /// GET `/api/v1/reports/sales-daily` (Bearer). One row per UTC day with orders

@@ -1,4 +1,4 @@
-//! Nota de débito electrónica tipo 56 (subtask 9.1.f). Misma estructura y
+//! Nota de débito electrónica tipo 56. Misma estructura y
 //! validaciones que la nota de crédito; sólo cambia el código de tipo.
 
 use crate::types::{Dte, EmisorConfig};

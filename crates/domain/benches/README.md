@@ -25,10 +25,8 @@ growth never pollutes the read benches above it. `cierre_caja_agg` aggregates
 over a seeded day of cash sales whose timestamps fall inside the session window
 *before* any benchmarked write happens.
 
-> Note: "stock por bodega" from the lane brief maps to `stock_stats_agg` — the
-> schema has **no warehouse/bodega split** (stock is a single `int` per product
-> plus FEFO `product_batch` lots), so the realistic "stock at scale" read is the
-> catalog aggregate.
+> There is no warehouse split in this bench: the "stock at scale" read is the
+> catalog aggregate (`stock_stats_agg`).
 
 ## Why `kv-mem`
 
@@ -40,7 +38,7 @@ catch *regressions* between commits.
 
 ## Performance budget
 
-CLAUDE.md § "Performance budget": POS endpoints **< 50 ms p99** on the minimum
+POS endpoints **< 50 ms p99** on the minimum
 target box (i3 + SSD + 8 GB). Criterion reports mean/median but **not p99**, so
 the bench runs a **manual percentile pass** (p50/p95/p99 per op) and prints a
 table + an explicit budget verdict to stderr before the Criterion groups run:
@@ -52,8 +50,7 @@ table + an explicit budget verdict to stderr before the Criterion groups run:
 === budget verdict: PASS — every op p99 < 50ms ===
 ```
 
-An op over budget is filed in `teamwork_op.txt` BUG LOG (the lane measures; it
-does not silently "fix" by weakening a budget).
+An op over budget is a bug: do not fix it by weakening the budget.
 
 ## Run
 
@@ -69,8 +66,7 @@ git checkout main   && cargo bench -p domain --bench pos_hotpath -- --save-basel
 git checkout HEAD@{1} && cargo bench -p domain --bench pos_hotpath -- --baseline before
 ```
 
-GitHub Actions billing is locked on this repo (`.github/workflows/bench.yml` is
-`workflow_dispatch`-only), so this bench is a **local gate**, not a CI gate.
+Benchmarks are not part of CI: `.github/workflows/bench.yml` runs them on demand.
 
 ## Tunables (env, optional)
 

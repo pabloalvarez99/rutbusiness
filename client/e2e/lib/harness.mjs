@@ -209,16 +209,6 @@ export class Client {
 let passed = 0;
 let failed = 0;
 const failures = [];
-const knownBugs = [];
-
-/** Characterize a known, already-reported bug (xfail): logged loudly and listed
- *  in the summary, but does NOT fail the gate. The caller guards the broken path
- *  so that when the bug is fixed the real assertion runs again and turns the run
- *  red — the signal to delete the xfail. Mirrors `#[ignore] + note + report`. */
-export function knownBug(msg) {
-  knownBugs.push(msg);
-  console.log(`  ⚠ KNOWN BUG (xfail): ${msg}`);
-}
 
 export function check(cond, msg) {
   if (cond) {
@@ -241,11 +231,7 @@ export function section(name) {
 
 export function summary() {
   console.log(`\n${"=".repeat(60)}`);
-  console.log(`E2E: ${passed} passed, ${failed} failed, ${knownBugs.length} known-bug xfail`);
-  if (knownBugs.length) {
-    console.log("KNOWN BUGS (xfail — see teamwork_op.txt BUG LOG):");
-    for (const b of knownBugs) console.log(`  ⚠ ${b}`);
-  }
+  console.log(`E2E: ${passed} passed, ${failed} failed`);
   if (failed) {
     console.log("FAILURES:");
     for (const f of failures) console.log(`  - ${f}`);

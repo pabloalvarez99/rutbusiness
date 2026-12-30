@@ -1,6 +1,6 @@
-//! Free Web PR1 — public storefront catalog (`/api/v1/public/{slug}/…`).
+//! Free Web public storefront catalog (`/api/v1/public/{slug}/…`).
 //!
-//! Safety contract under test (ADR-0020):
+//! Safety contract under test (ADR-0012):
 //! * 404 darkness: `web.published != "true"` → uniform 404 on every route.
 //! * Public JSON never carries cost/margin fields nor integer stock.
 //! * Prices are decimal strings.

@@ -59,14 +59,14 @@ pub struct AppState {
     /// Public read-only catalog endpoint config. Default `enabled = false` so
     /// the route returns 404 (ADR-0005 opt-in).
     pub public_catalog: pharma_core::config::PublicCatalogConfig,
-    /// Public web-push orders endpoint config (ADR-0012 pattern 2). Default
+    /// Public web-push orders endpoint config (ADR-0012). Default
     /// `enabled = false` + empty secret so the route returns 404.
     pub public_orders: pharma_core::config::PublicOrdersConfig,
     /// ERP→web stock-change webhook config (ADR-0013). Always present; a
     /// disabled/empty config makes the dispatcher a no-op (the common case).
     pub stock_webhook: Arc<stock_webhook::StockWebhookConfig>,
     /// Shared secret for `POST /admin/v1/tenants` (SaaS signup provisioning,
-    /// SP2). `None`/empty ⇒ the route answers 404 (every on-prem install).
+    /// `None`/empty ⇒ the route answers 404 (every on-prem install).
     /// Wired from `PHARMA__PROVISIONING__KEY`.
     pub provisioning_key: Option<String>,
 }
@@ -126,7 +126,7 @@ fn resolve_data_path(p: &str) -> String {
     install_data_base().join(rel).to_string_lossy().into_owned()
 }
 
-/// SECURITY (preprod review F3): booting with a published example secret (or an
+/// SECURITY: booting with a published example secret (or an
 /// empty one) means anyone can forge sessions for any tenant. Reject it unless
 /// the caller explicitly opts into insecure local dev. `allow_insecure` is
 /// normally `env PHARMA_ALLOW_INSECURE_JWT == "1"`.
@@ -285,7 +285,7 @@ pub async fn run(mut cfg: pharma_core::config::AppConfig) -> anyhow::Result<()> 
         )
         .with_state(state.clone());
 
-    // Scheduler hub (Fase 8). One `JobScheduler` hosts every cron-driven
+    // Scheduler hub. One `JobScheduler` hosts every cron-driven
     // job: nightly backup + retention prune, hourly idempotency_key TTL
     // purge. Spawned even if the backup schedule is empty, so the TTL purge
     // still runs.

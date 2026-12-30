@@ -1,4 +1,4 @@
-//! Chips feria Android (S3): «Vendí 2 kg de tomates a 2000» y
+//! Chips feria Android: «Vendí 2 kg de tomates a 2000» y
 //! «Anota 2 kg de tomates a 2000 fiado a Don Juan».
 
 use std::str::FromStr;

@@ -15,17 +15,17 @@ import {
 } from "../src/views/first-run";
 
 // Per-rubro gating MATRIX — the single coverage net that proves every rubro of
-// the onboarding catalog (docs/strategy/rubro-catalog.md + feria ADR-0022)
-// show/hide the right sections. `vertical.test.ts` (ye) and `first-run.test.ts` (ye) already cover
-// slices; this file is exhaustive + locks the two cross-cutting contracts those
-// slices never assert TOGETHER:
+// the onboarding catalog (feria: ADR-0022)
+// show/hide the right sections. `vertical.test.ts` and `first-run.test.ts`
+// already cover parts; this file is exhaustive + locks the two cross-cutting contracts those
+// never assert TOGETHER:
 //
 //   1. featuresForRubro is a FULL spec table (every rubro × every flag), with the
 //      structural invariants a future bad row would violate.
 //   2. the NAV gate (visibleModulesForRubro) and the CAPABILITY gate
 //      (featuresForRubro) must AGREE for every rubro — they drive different UI
 //      (shell nav vs. product/POS features) off the same intent and must not
-//      drift apart. Nothing tested this agreement before.
+//      drift apart.
 //   3. DTE/boleta is on for formal CL rubros; **off for feria** (informal day-1,
 //      ADR-0022). hasDte / nav boletas must agree with features.dte.
 //
@@ -84,7 +84,7 @@ const UNIVERSAL_MODULES: ReadonlyArray<ModuleId> = ALL_MODULES.filter(
 const SERVICE_RUBROS: ReadonlyArray<Rubro> = ["belleza", "servicios"];
 
 describe("rubro catalog completeness", () => {
-  it("is the full catalog including feria beachhead (forces this matrix to grow with it)", () => {
+  it("is the full catalog including feria (forces this matrix to grow with it)", () => {
     expect(RUBROS.length).toBe(9);
     expect(RUBROS[0]).toBe("feria");
   });
@@ -123,7 +123,7 @@ describe("nav gate ↔ capability gate must AGREE for every rubro", () => {
     // recetas module visible iff the rubro has recetas capability.
     expect(visible.has("recetas")).toBe(f.recetas);
     // inventario + compras + sucursales visibles iff the rubro tracks physical
-    // stock (V2: transferir stock entre locales exige stock físico).
+    // stock (transferir stock entre locales exige stock físico).
     expect(visible.has("inventory")).toBe(f.physicalStock);
     expect(visible.has("compras")).toBe(f.physicalStock);
     expect(visible.has("sucursales")).toBe(f.physicalStock);

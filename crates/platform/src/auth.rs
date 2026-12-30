@@ -11,7 +11,7 @@ pub struct Claims {
     /// layer treats as "no access". Such tokens are rejected on every gated
     /// route, forcing a re-login that mints a token with explicit roles. We do
     /// NOT default to a privileged role — a missing claim must never grant
-    /// authority (see security review: fail-open authorization default).
+    /// authority.
     #[serde(default)]
     pub roles: Vec<String>,
     pub iss: String,

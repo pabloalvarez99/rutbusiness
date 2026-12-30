@@ -35,9 +35,7 @@ import cl.rutbusiness.ui.theme.rbTouchTarget
  * (`GET /api/v1/rubro-pack`). Mandar una clave que no esté en esta lista es un
  * 400 del server, no un rubro nuevo.
  *
- * Ojo con `docs/strategy/rubro-catalog.md`: la tabla de ese documento dice que
- * las claves internas son en inglés (`pharmacy`, `restaurant`…). Eso quedó
- * viejo — el código dice `farmacia`, y el código es el que valida. La prueba
+ * Las claves internas son en español (`farmacia`); la prueba
  * `validate_vertical("farmacia")` del crate lo fija.
  *
  * **Por qué está duplicado acá.** El alta ocurre *antes* de tener sesión, y el

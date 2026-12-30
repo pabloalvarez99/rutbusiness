@@ -1,33 +1,33 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    (RUNS ON HOST) Revert the smoke VM to baseline, copy the MSI in, run smoke-install.ps1, report.
+(RUNS ON HOST) Revert the smoke VM to baseline, copy the MSI in, run smoke-install.ps1, report.
 
 .DESCRIPTION
-    Orchestrates a clean-room smoke test:
-      1. Revert Hyper-V VM to the "baseline" checkpoint (clean Windows).
-      2. Start the VM, wait for WinRM.
-      3. Copy the MSI + smoke-install.ps1 into the VM.
-      4. Invoke smoke-install.ps1 inside the VM.
-      5. Surface its exit code; revert the VM again to leave it clean.
+Orchestrates a clean-room smoke test:
+1. Revert Hyper-V VM to the "baseline" checkpoint (clean Windows).
+2. Start the VM, wait for WinRM.
+3. Copy the MSI + smoke-install.ps1 into the VM.
+4. Invoke smoke-install.ps1 inside the VM.
+5. Surface its exit code; revert the VM again to leave it clean.
 
-    Decision context: regla #9 + zero-cost-launch-plan §3.
+
 
 .PARAMETER VmName
-    VM name. Default "PharmaSmoke".
+VM name. Default "PharmaSmoke".
 
 .PARAMETER MsiPath
-    Path to the MSI ON THE HOST. Required.
+Path to the MSI ON THE HOST. Required.
 
 .PARAMETER VmCredential
-    PSCredential for the VM local admin. If omitted, prompts.
+PSCredential for the VM local admin. If omitted, prompts.
 
 .PARAMETER SnapshotName
-    Baseline checkpoint to revert to. Default "baseline".
+Baseline checkpoint to revert to. Default "baseline".
 
 .NOTES
-    Requires elevation + the VM created by setup-vm.ps1 with WinRM enabled inside.
-    Exit 0 = smoke green. Non-zero = smoke failed (fail the release).
+Requires elevation + the VM created by setup-vm.ps1 with WinRM enabled inside.
+Exit 0 = smoke green. Non-zero = smoke failed (fail the release).
 #>
 [CmdletBinding()]
 param(

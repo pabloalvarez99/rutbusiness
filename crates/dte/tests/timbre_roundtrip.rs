@@ -1,4 +1,4 @@
-//! Subtask 9.1.b — TED sign + verify roundtrip y tamper detection.
+//! TED sign + verify roundtrip y tamper detection.
 
 mod common;
 

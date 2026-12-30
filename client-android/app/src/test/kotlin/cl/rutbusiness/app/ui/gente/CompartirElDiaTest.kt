@@ -107,12 +107,12 @@ class CompartirElDiaTest {
 
         // El recado se ve como nota (pista + frase) antes de mandarlo.
         compose.onNodeWithText(pistaDelRecado()).assertIsDisplayed()
-        compose.onNodeWithText("Hoy en el negocio: $45.000 en 12 boletas").assertIsDisplayed()
+        compose.onNodeWithText("Hoy en el negocio: $45.000 en 12 ventas").assertIsDisplayed()
 
         compose.onNodeWithText("Mandar por chat").performScrollTo().performClick()
         compose.waitForIdle()
 
-        assertEquals(listOf("Hoy en el negocio: $45.000 en 12 boletas"), puerto.mandados)
+        assertEquals(listOf("Hoy en el negocio: $45.000 en 12 ventas"), puerto.mandados)
     }
 
     @Test
@@ -123,7 +123,7 @@ class CompartirElDiaTest {
         compose.onNodeWithText("Mandar por chat").performScrollTo().performClick()
         compose.waitForIdle()
 
-        assertEquals(listOf("Hoy en el negocio: $3.500 en 1 boleta"), puerto.mandados)
+        assertEquals(listOf("Hoy en el negocio: $3.500 en 1 venta"), puerto.mandados)
     }
 
     @Test

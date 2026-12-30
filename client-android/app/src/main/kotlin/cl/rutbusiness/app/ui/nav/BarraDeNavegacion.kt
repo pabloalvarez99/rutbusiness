@@ -54,14 +54,14 @@ import cl.rutbusiness.ui.theme.rbTouchTarget
  * cual— siempre pone "vender" antes que "el día". "Quién me debe" no tiene
  * pestaña propia: vive dentro de Resumen/Hoy, y ahí también es el primer
  * bloque después de las ventas ([ordenDeBloquesHoy][cl.rutbusiness.app.ui.resumen]).
- * Agente/Hablar queda primero porque así lo pide el founder: es la puerta de
+ * Agente/Hablar queda primero: es la puerta de
  * entrada, no el último recurso. Los tres destinos existen en los dos packs
  * -feria no esconde ninguno- así que tampoco hay una lista más corta que
  * armar para ese pack.
  */
 enum class Destino {
     /**
-     * El default. Directiva del founder: la dueña no navega menús, le habla al
+     * El default: la dueña no navega menús, le habla al
      * negocio. Todo lo demás existe para cuando hablar no alcanza.
      */
     Agente,

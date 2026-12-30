@@ -4,9 +4,8 @@ import cl.rutbusiness.app.ui.resumen.DiaUtc
 
 /**
  * Copy propio de [PasoCajaCerrada] que no vive en [copyDeDiferencia] ni en
- * [labelListoCierre] (`Diferencia.kt`, de otro asiento de esta ola), aunque
- * las frases hablen del mismo momento. Archivo nuevo para no tocar
- * `Diferencia.kt` ni `CopyCaja.kt`.
+ * [labelListoCierre] (`Diferencia.kt`), aunque
+ * las frases hablen del mismo momento.
  *
  * Dos cosas que la pantalla de cierre no decía y sí tiene que decir:
  *

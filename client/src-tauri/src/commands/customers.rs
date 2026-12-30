@@ -1,8 +1,7 @@
 //! Customers commands.
 //!
-//! The `/api/v1/customers/{search,{id},{id}/history}` surface lives on
-//! `feat/customers-loyalty-history`, which is NOT guaranteed to be merged into
-//! this client's server. So every customer command treats a 404 as a soft
+//! The `/api/v1/customers/{search,{id},{id}/history}` surface may be
+//! missing from the server this client talks to. So every customer command treats a 404 as a soft
 //! "module not deployed" signal and rejects with a STABLE sentinel string the
 //! view recognises — the Clientes view then renders a friendly upgrade note
 //! instead of a hard error. Any other status maps through `error_message`.
@@ -11,7 +10,7 @@ use secrecy::ExposeSecret;
 use tauri::State;
 
 use crate::http::{base, client, conn_error, error_message};
-use crate::state::{SessionState, token_of};
+use crate::state::{token_of, SessionState};
 use crate::types::{Customer, CustomerDetail, CustomerOrder};
 
 /// Sentinel the customer commands reject with on 404 so the view can branch and

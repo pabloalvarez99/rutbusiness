@@ -1,7 +1,7 @@
-//! Free Web storefront credentials (PR2, ADR-0020) — service over the
+//! Free Web storefront credentials (ADR-0012) — service over the
 //! `api_key` table (migrations 0026 + 0037). Shares storage with the
-//! CLI-minted DSS seam keys; PR2 adds `key_prefix` (listable) and
-//! `hmac_secret` (PR3 request signatures) plus the admin CRUD lifecycle.
+//! CLI-minted seam keys; this adds `key_prefix` (listable) and
+//! `hmac_secret` (request signatures) plus the admin CRUD lifecycle.
 //!
 //! The api layer generates and hashes the plaintext (single hash source:
 //! `api::api_key::hash_key`); this module only stores/reads hashes and the
@@ -28,7 +28,7 @@ pub fn default_scopes() -> Vec<String> {
 
 /// Freshly generated credential material — already hashed at the api layer.
 /// `hmac_secret` is stored verbatim: the server must recompute signatures
-/// with it on every PR3 order request (it is a shared secret, not a password).
+/// with it on every order request (it is a shared secret, not a password).
 pub struct NewKeyMaterial {
     pub key_prefix: String,
     pub key_hash: String,

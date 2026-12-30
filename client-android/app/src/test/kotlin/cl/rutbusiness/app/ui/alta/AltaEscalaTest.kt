@@ -160,7 +160,7 @@ class AltaEscalaTest {
     /**
      * Con nube compilada la dirección no se pregunta nunca.
      *
-     * Es el encargo entero en una aserción: "sin tocar una URL". Si alguien
+     * Todo en una aserción: "sin tocar una URL". Si alguien
      * agrega el paso de la dirección al camino de la nube, esto se cae.
      */
     @Test

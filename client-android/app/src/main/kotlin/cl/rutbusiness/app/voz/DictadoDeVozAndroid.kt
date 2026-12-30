@@ -104,8 +104,8 @@ object DictadoDeVozAndroid : DictadoDeVoz {
                         // terminar la frase, no se arrepintió.
                         AccionAlTocarVoz.CORTAR -> motor.cortar()
 
-                        // Tercer toque, en pleno procesando: acá vivía la
-                        // carrera de la ola 23. No hacer nada es la salida
+                        // Tercer toque, en pleno procesando: sin esta guarda hay
+                        // una carrera. No hacer nada es la salida
                         // segura -el reconocedor ya va a contestar solo, por
                         // `onResults()` o por `onError()`.
                         AccionAlTocarVoz.IGNORAR -> Unit
@@ -375,8 +375,8 @@ internal enum class AccionAlTocarVoz {
 /**
  * La decisión de [SesionDeDictado.alternar], separada del `SpeechRecognizer`
  * y de Compose a propósito: ninguno de los dos corre en una prueba JVM pura,
- * y acá es donde vivía la carrera que encontró el asiento de la ola 23 -que
- * un tercer toque durante [procesando] arrancara una sesión nueva encima de
+ * y acá es donde importa la carrera: que un
+ * tercer toque durante [procesando] arrancara una sesión nueva encima de
  * la que el reconocedor todavía no había terminado de contestar.
  */
 internal fun accionAlTocarVoz(

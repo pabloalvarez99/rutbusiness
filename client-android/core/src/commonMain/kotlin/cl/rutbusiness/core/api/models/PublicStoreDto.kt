@@ -29,16 +29,16 @@ import kotlinx.serialization.descriptors.*
 import kotlinx.serialization.encoding.*
 
 /**
- * 
+ *
  *
  * @param currency Always \"CLP\" for now.
- * @param name 
- * @param pickupEnabled `true` in PR1 (pickup is the only fulfillment until PR3).
+ * @param name
+ * @param pickupEnabled `true` (pickup is the only fulfillment).
  * @param slug Tenant slug (the `{slug}` path segment).
- * @param addressLine 
- * @param hoursLabel 
- * @param pickupInstructions 
- * @param whatsappE164 
+ * @param addressLine
+ * @param hoursLabel
+ * @param pickupInstructions
+ * @param whatsappE164
  */
 @Serializable
 
@@ -49,7 +49,7 @@ data class PublicStoreDto (
 
     @SerialName(value = "name") @Required val name: kotlin.String,
 
-    /* `true` in PR1 (pickup is the only fulfillment until PR3). */
+    /* `true` (pickup is the only fulfillment). */
     @SerialName(value = "pickup_enabled") @Required val pickupEnabled: kotlin.Boolean,
 
     /* Tenant slug (the `{slug}` path segment). */

@@ -1,9 +1,8 @@
-//! Integration tests del wiring `/api/v1/dte/*` (Fase 9.1).
+//! Integration tests del wiring `/api/v1/dte/*`.
 //!
 //! Cubre el ciclo completo sin red: POS sale → emit boleta (folio + TED +
 //! XML-DSig) → list/export → caf-status → tier gate de envío (402 Free) →
-//! cancel → re-emisión. El envío SII real (red sandbox maullin) es la
-//! subtask 9.1.l — acá sólo se verifica que el gate corre ANTES de tocar red
+//! cancel → re-emisión. Acá sólo se verifica que el gate corre ANTES de tocar red
 //! y que los guards de estado bloquean lo no-enviable.
 
 mod e2e_common;
@@ -26,8 +25,8 @@ async fn set_emisor(db: &db::Db, tenant: &Thing) {
         "razon_social": "FARMACIA TEST SPA",
         "giro": "FARMACIA",
         "direccion": "CALLE 123",
-        "comuna": "COQUIMBO",
-        "ciudad": "COQUIMBO",
+        "comuna": "PROVIDENCIA",
+        "ciudad": "SANTIAGO",
         "acteco": 477310,
     });
     domain::sales::service::set_setting(db, tenant, "dte.emisor", &emisor.to_string())
@@ -668,7 +667,7 @@ async fn emit_documento_factura_nota_guia() {
         "razon_social": "DROGUERIA CLIENTE LTDA",
         "giro": "VENTA AL POR MAYOR DE MEDICAMENTOS",
         "direccion": "AV SIEMPRE VIVA 742",
-        "comuna": "LA SERENA",
+        "comuna": "PROVIDENCIA",
     });
 
     // --- Factura 33: afecto 11900 -> neto 10000 + IVA 1900; exento aparte. ---
@@ -846,7 +845,7 @@ async fn emit_documento_roles_y_caf() {
         "razon_social": "CLIENTE LTDA",
         "giro": "COMERCIO",
         "direccion": "CALLE 1",
-        "comuna": "COQUIMBO",
+        "comuna": "PROVIDENCIA",
     });
     let body_factura = json!({
         "tipo": 33,

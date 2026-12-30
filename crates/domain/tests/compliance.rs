@@ -1,4 +1,4 @@
-//! Libro de compras + resumen IVA (V3).
+//! Libro de compras + resumen IVA.
 
 use rust_decimal::Decimal;
 use surrealdb::engine::local::Mem;

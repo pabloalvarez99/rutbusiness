@@ -1,4 +1,4 @@
-//! Sales context (Fase 4 · POS): order, order_item, devolucion, devolucion_item,
+//! Sales context (POS): order, order_item, devolucion, devolucion_item,
 //! admin_setting (key/value), idempotency_key.
 //!
 //! Layering: [`model`] (DTOs/inputs) · [`repo`] (tenant-scoped persistence) ·
@@ -19,9 +19,8 @@
 //! * Stock writes NEVER bypass `inventory::service::add_movement` — sales
 //!   composes inventory's primitives rather than writing `product.stock` direct.
 //!
-//! Out of scope (deferred):
-//! * Online payment providers (Webpay/MercadoPago/Stripe) — Fase 4.5 opt-in.
-//! * SII boleta electrónica DTE emission — Fase 9 stub (501 until cert flow).
+//! Out of scope:
+//! * Online payment providers (Webpay/MercadoPago/Stripe).
 
 pub mod controlled;
 pub mod historic;

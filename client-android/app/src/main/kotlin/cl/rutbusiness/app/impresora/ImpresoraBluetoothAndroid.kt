@@ -174,7 +174,7 @@ class ImpresoraBluetoothAndroid(context: Context) : EnlaceDeImpresora {
      * viejos, y ahí `createRfcommSocketToServiceRecord` tira IOException
      * aunque la impresora esté encendida al lado. El camino de reserva pide el
      * canal 1 por reflexión, que es donde esas impresoras publican el puerto
-     * serie. Es el aparato viejo del encargo, no un caso de borde.
+     * serie. Es un aparato viejo del público objetivo, no un caso de borde.
      */
     @Throws(IOException::class, SecurityException::class)
     private fun abrir(aparato: BluetoothDevice): BluetoothSocket {

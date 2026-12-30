@@ -1,4 +1,4 @@
--- pharma-server 0023: campos de factura/notas/guía en dte (subtask 9.1.f).
+-- pharma-server 0023: campos de factura/notas/guía en dte.
 --
 -- Los tipos 33/56/61/52 exigen identificación completa del receptor
 -- (GiroRecep/DirRecep/CmnaRecep), las notas referencias al documento

@@ -1,6 +1,6 @@
-# MSI build & smoke-test (ops runbook)
+# MSI build and smoke test
 
-How to build, smoke-test, and (eventually) sign the Pharma Server MSI.
+How to build, smoke-test and sign the server MSI.
 
 - Toolchain: `cargo-wix 0.3.9` + WiX v3.14 toolset (`candle.exe` / `light.exe`).
 - Authoring: [`installer/wix/main.wxs`](../../installer/wix/main.wxs).
@@ -15,8 +15,8 @@ How to build, smoke-test, and (eventually) sign the Pharma Server MSI.
   `Account=LocalSystem`. Started on install, stopped + removed on uninstall
   (`ServiceControl Start=install Stop=both Remove=uninstall`).
 - Data dir `%ProgramData%\PharmaServer\` — marked `Permanent="yes"`, so it
-  (and the customer's SurrealDB) **survives uninstall and upgrade**. No
-  `RemoveFolder`: never wipe customer data.
+  (and the database) **survives uninstall and upgrade**. No
+  `RemoveFolder`: never wipe user data.
 - Inbound Windows Firewall rule on **TCP 8080** (`WixFirewallExtension`).
 - `MajorUpgrade` — clean in-place upgrade (newer version replaces older;
   downgrade is blocked with an error message).
@@ -58,7 +58,7 @@ linking the real binary (light needs the actual `pharma-service.exe`):
 $env:Path += ";C:\Program Files (x86)\WiX Toolset v3.14\bin"
 $ext = "C:\Program Files (x86)\WiX Toolset v3.14\bin\WixFirewallExtension.dll"
 candle.exe -nologo -arch x64 `
-  "-dVersion=0.1.24" `
+  "-dVersion=0.1.28" `
   "-dCargoTargetBinDir=$env:TEMP" `
   -ext "$ext" `
   -out "$env:TEMP\main.wixobj" `
@@ -67,7 +67,7 @@ candle.exe -nologo -arch x64 `
 ```
 
 cargo-wix injects `Version` and `CargoTargetBinDir`; supply them by hand when
-calling candle directly. (PowerShell tip: if `-dVersion=0.1.24` gets mangled,
+calling candle directly. (PowerShell tip: if `-dVersion=0.1.28` gets mangled,
 pass the args via an array — `& candle.exe @args` — and quote the defines.)
 
 ## Smoke-test on a clean Windows VM
@@ -78,7 +78,7 @@ not run against the same `./data/surreal` at once (SurrealKv file lock) — a cl
 VM avoids this.
 
 ```powershell
-$msi = "target\wix\pharma-server-0.1.24-x86_64.msi"   # match actual version
+$msi = "target\wix\pharma-server-0.1.28-x86_64.msi"   # match actual version
 
 # 1. Install (silent, verbose log)
 msiexec /i $msi /qn /l*v install.log
@@ -114,40 +114,23 @@ data dir is left intact**.
 Install an older MSI, then install a newer one over it (no manual uninstall):
 
 ```powershell
-msiexec /i pharma-server-0.1.23-x86_64.msi /qn
-msiexec /i pharma-server-0.1.24-x86_64.msi /qn /l*v upgrade.log
+msiexec /i pharma-server-0.1.27-x86_64.msi /qn
+msiexec /i pharma-server-0.1.28-x86_64.msi /qn /l*v upgrade.log
 sc.exe query PharmaServer            # still RUNNING, single instance
 ```
 
-## Authenticode signing — PENDING CERT (Fase 9 blocker)
+## Authenticode signing
 
-An unsigned MSI triggers a SmartScreen / UAC "unknown publisher" warning.
-Signing is **blocked**: no code-signing certificate is provisioned yet (Fase 9
-in the roadmap). When a cert exists (OV/EV `.pfx` or HSM/token), sign the built
-MSI before distribution with `signtool.exe` (Windows SDK,
-`C:\Program Files (x86)\Windows Kits\10\bin\<ver>\x64\signtool.exe`):
+The repository does not sign the MSI. An unsigned installer triggers the
+SmartScreen "unknown publisher" warning (see
+[`smartscreen-warning.md`](../install/smartscreen-warning.md)). To distribute your
+own signed build, sign both `pharma-service.exe` and the MSI with your
+certificate, and always timestamp:
 
 ```powershell
-# === PENDING CERT — DO NOT RUN until a code-signing cert is provisioned ===
-$signtool = "C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64\signtool.exe"
-$msi = "target\wix\pharma-server-0.1.24-x86_64.msi"
-
-& $signtool sign `
-  /f   "C:\path\to\pharma-codesign.pfx" `        # or /sha1 <thumbprint> for a token/HSM cert
-  /p   "$env:PHARMA_CODESIGN_PFX_PASSWORD" `      # never hardcode the password
-  /fd  SHA256 `
-  /tr  http://timestamp.digicert.com `            # RFC-3161 timestamp (use your CA's TSA)
-  /td  SHA256 `
-  /d   "Pharma Server" `
-  $msi
-
-# Verify the signature
-& $signtool verify /pa /v $msi
+signtool sign /sha1 <thumbprint> /fd SHA256 /tr <rfc3161-url> /td SHA256 `
+  /d "Pharma Server" $msi
+signtool verify /pa /v $msi
 ```
 
-Notes when the cert lands:
-- Prefer an **EV** cert (instant SmartScreen reputation) over OV.
-- Always timestamp (`/tr` + `/td`) so the signature stays valid after the cert
-  expires.
-- Keep the cert/token out of the repo and CI logs; inject via secret env var.
-- Sign `pharma-service.exe` as well as the MSI for a fully trusted chain.
+Keep the certificate and its password out of the repository and of CI logs.

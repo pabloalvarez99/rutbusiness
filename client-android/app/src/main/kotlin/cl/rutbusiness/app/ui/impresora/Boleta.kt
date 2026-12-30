@@ -52,12 +52,8 @@ data class LineaDeBoleta(
  * el mismo orden y los mismos rótulos: encabezado, ítems, total en grande,
  * cómo pagó, vuelto, quién atendió, pie y corte.
  *
- * **Una desviación deliberada**, y va anotada porque es la única: el escritorio
- * traduce sólo `pos_cash`, `pos_card` y `pos_mixed`, y para cualquier otro
- * código imprime el código crudo. Eso hoy pondría "pos_transferencia" en la
- * boleta de un cliente. Acá se traducen también los medios que el server sumó
- * después ([MedioDePago], `pos_debit`, `pos_credit`, `pos_fiado`). No es un
- * formato nuevo: es el mismo formato sin el agujero.
+ * Los medios de pago se traducen con [etiquetaDeMedioDePago], para que el
+ * papel nunca muestre un código como "pos_transferencia".
  *
  * @param desfaseMinutos minutos de diferencia entre UTC y la hora del teléfono,
  *   para que la boleta lleve la hora del negocio y no la de Greenwich.
@@ -74,7 +70,8 @@ internal fun bytesDeBoleta(
     val b = ConstructorDeBoleta(ancho)
 
     b.negrita(boleta.tenantName)
-    b.centrada("Boleta N° ${boleta.folio}")
+    b.centrada("Comprobante de venta")
+        b.centrada("N° ${boleta.folio}")
     b.centrada(fechaHoraLegible(boleta.datetime, desfaseMinutos))
     b.separador()
 

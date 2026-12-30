@@ -4,7 +4,7 @@
 -- variantes vendibles (talla M/L, color, barcode y stock propios). Cada
 -- variante ES un `product` hijo; no hay tabla product_variant.
 --
--- Por qué no tabla aparte (ver docs/product/variants-design.md):
+-- Por qué no tabla aparte:
 --   * POS ya resuelve product_barcode → product (scan = id de variante).
 --   * stock / FEFO / stock_movement / compras operan sobre product.
 --   * un solo DTO en el wire; listados excluyen hijos por defecto.

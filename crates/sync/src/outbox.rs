@@ -1,10 +1,10 @@
 //! Durable outbox: enqueue signed stock-delta envelopes and drain them to a
 //! peer with bounded retry, preserving per-tenant order.
 //!
-//! ## Concurrency (mirrors the BUG-003/004 fix, PR #158)
+//! ## Concurrency (same approach as POS sales)
 //!
 //! Drains are serialized per tenant with an [`AsyncMutex`] keyed on the tenant
-//! record — exactly the proven approach in
+//! record — as in
 //! `crates/domain/src/sales/service.rs::SALE_LOCKS` and `caf.rs::ASSIGN_LOCK`.
 //! Two concurrent drains of the same tenant can otherwise both read a row as
 //! `pending` and double-deliver; the lock removes that race. Different tenants
@@ -54,7 +54,7 @@ fn backoff_after(attempts: i64) -> Duration {
     Duration::seconds(secs)
 }
 
-// --- per-tenant drain serialization (BUG-003/004 pattern) -------------------
+// --- per-tenant drain serialization -------------------
 
 static DRAIN_LOCKS: OnceLock<StdMutex<HashMap<String, Arc<AsyncMutex<()>>>>> = OnceLock::new();
 

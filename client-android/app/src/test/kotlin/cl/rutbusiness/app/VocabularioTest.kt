@@ -29,7 +29,7 @@ import org.junit.Test
  * revisa) cualquiera que sea ASCII puro, todo en minúscula (sin una sola
  * mayúscula) y sin espacios. `low_stock`, `pos_cash`, `product_id` caen ahí
  * por tener `_`, pero también caen las claves de una palabra sin `_` como
- * `stock`, `set`, `cash`, `id`: son justo la forma que describe el encargo
+ * `stock`, `set`, `cash`, `id`: son justo la forma prohibida
  * para una clave del protocolo del server. Lo que SÍ se revisa es todo lo
  * demás: cualquier string con tilde/ñ/¿/¡, con espacio, o con una mayúscula.
  * Por eso el mapa `ETIQUETAS` de `DetalleAccion.kt` cae distinto en cada
@@ -41,9 +41,9 @@ import org.junit.Test
  *
  * "Stock", "boleta", "catálogo", "arqueo" y "cajón" son palabras VÁLIDAS en
  * retail — `CopyBoleta.kt`, `Boleta.kt`, `PasoBuscar.kt` las dicen a propósito
- * en la rama que no es feria (`else -> "Boleta impresa."`). Un barrido que las
+ * en la rama que no es feria (`else -> "Comprobante impreso."`). Un barrido que las
  * prohibiera en TODO el árbol fallaría hoy mismo sobre código correcto, y "que
- * falle por la razón correcta" es el criterio del encargo. La señal que se usa
+ * falle por la razón correcta" es el criterio. La señal que se usa
  * para decidir si un archivo entra al barrido de palabras-de-feria es
  * simple y deliberadamente burda: si el archivo menciona `feria` en cualquier
  * parte (parámetro, KDoc, `if (feria)`), se asume que YA tiene una rama que
@@ -82,16 +82,10 @@ import org.junit.Test
  *   de error que el SERVER manda con voseo (`«…Probá con huevos-de-marta-2.»`)
  *   para sacarle el slug sugerido. El voseo ahí es un dato de otro sistema
  *   (server, fuera de este worktree), no algo que este barrido pueda arreglar
- *   sin romper el parseo. Ver Parte C del reporte.
- * - **`pendientesDeArreglar`**: el barrido SÍ encontró un bug real con la
- *   misma forma que el de `DetalleAccion.kt` en `ui/impresora/Boleta.kt`
- *   (`"Boleta N° "` + folio, en el papel impreso, sin ninguna rama
- *   de feria) — pero arreglarlo es Parte C de este encargo (inventariar sin
- *   tocar, para no pisar a otro asiento), no Parte B. Se exceptúa acá, un
- *   archivo y una palabra a la vez, para que el test quede en verde con la
- *   Parte B sola y siga fallando fuerte si aparece la MISMA palabra en
- *   cualquier OTRO archivo sin rama de feria. Sacar de la lista cuando se
- *   arregle.
+ *   sin romper el parseo.
+ * - **`pendientesDeArreglar`**: el comprobante impreso interpola
+ *   `${boleta.folio}`, y el barrido ve "boleta" dentro del literal aunque el
+ *   papel no la diga. Se exceptúa ese archivo y esa palabra.
  */
 class VocabularioTest {
 
@@ -109,7 +103,7 @@ class VocabularioTest {
     /**
      * Voseo argentino, prohibido en TODA la app (no solo feria): el español
      * es de Chile, con tuteo. Solo las formas acentuadas de la lista del
-     * encargo — la forma sin tilde de varias de estas ("mira", "anda",
+     * la regla — la forma sin tilde de varias de estas ("mira", "anda",
      * "hace") es tuteo chileno legítimo y de uso frecuente, así que agregarla
      * sin tilde metería falsos positivos, no los evitaría.
      */

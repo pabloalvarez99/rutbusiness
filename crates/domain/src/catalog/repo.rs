@@ -266,7 +266,7 @@ pub async fn update_category(
 }
 
 /// Soft delete: `active = false`. Preserves referential integrity for future
-/// `order_item` / `stock_movement` (Fase 4+).
+/// `order_item` / `stock_movement`.
 pub async fn soft_delete_category(db: &Db, tenant: &Thing, id: &Thing) -> DomainResult<bool> {
     let mut r = db
         .query("UPDATE category SET active = false WHERE id = $id AND tenant = $t RETURN AFTER")
@@ -1072,7 +1072,7 @@ pub async fn hard_delete_product(db: &Db, tenant: &Thing, id: &Thing) -> DomainR
     Ok(())
 }
 
-// `set_stock` removed in Fase 3: every stock change MUST go through
+// `set_stock` removed: every stock change MUST go through
 // `inventory::service::add_movement` so the audit trail and the
 // materialized counter cannot diverge.
 
@@ -1093,7 +1093,7 @@ impl From<StatsAgg> for ProductStats {
             low_stock: a.low_stock,
             out_of_stock: a.out_of_stock,
             inventory_value: a.inventory_value.unwrap_or_default(),
-            expired: 0,
+            expired: 0, // lo completa `stats`: viene de `product_batch`
         }
     }
 }
@@ -1104,17 +1104,37 @@ impl From<StatsAgg> for ProductStats {
 /// Fast path: the `product_stats` pre-computed view (migration 0029) holds the
 /// aggregate, refreshed incrementally by the engine on every `product` write —
 /// an O(1) read that replaced the O(n) `GROUP ALL` full scan this used to run
-/// (BUG-perf-001: 2.7s p99 @50k SKUs, over the <50ms POS budget). The view
+/// (measured 2.7s p99 @50k SKUs, over the <50ms POS budget). The view
 /// bakes the default low-stock threshold, so a non-default `low` falls back to
 /// the live scan; a tenant with no view row (no products yet) also falls back —
 /// that scan is trivially O(0). Either way the result is identical to the scan.
 pub async fn stats(db: &Db, tenant: &Thing, low: i64) -> DomainResult<ProductStats> {
     if low == LOW_STOCK_DEFAULT {
         if let Some(agg) = stats_from_view(db, tenant).await? {
-            return Ok(agg.into());
+            return with_expired(db, tenant, agg.into()).await;
         }
     }
     stats_scan(db, tenant, low).await
+}
+
+/// Lotes activos, con stock y fecha ya pasada. La vista `product_stats` solo
+/// mira `product`, así que se cuentan aparte, sobre la tabla de lotes.
+async fn with_expired(
+    db: &Db,
+    tenant: &Thing,
+    mut stats: ProductStats,
+) -> DomainResult<ProductStats> {
+    let mut r = db
+        .query(
+            "SELECT count() AS expired FROM product_batch \
+             WHERE tenant = $t AND active = true AND stock > 0 \
+               AND expiry_date < time::now() GROUP ALL",
+        )
+        .bind(("t", tenant.clone()))
+        .await?;
+    let expired: Option<i64> = r.take((0, "expired"))?;
+    stats.expired = expired.unwrap_or(0);
+    Ok(stats)
 }
 
 /// O(1) read of the maintained `product_stats` view. `None` when the tenant has
@@ -1148,14 +1168,15 @@ async fn stats_scan(db: &Db, tenant: &Thing, low: i64) -> DomainResult<ProductSt
         .bind(("low", low))
         .await?;
     let agg: Option<StatsAgg> = r.take(0)?;
-    Ok(agg.map(ProductStats::from).unwrap_or_else(|| ProductStats {
+    let stats = agg.map(ProductStats::from).unwrap_or_else(|| ProductStats {
         total: 0,
         active: 0,
         low_stock: 0,
         out_of_stock: 0,
         inventory_value: Decimal::ZERO,
         expired: 0,
-    }))
+    });
+    with_expired(db, tenant, stats).await
 }
 
 /// Test-only accessor so the view fast path can be diffed against the scan
@@ -1328,7 +1349,7 @@ pub async fn etiquetas(db: &Db, tenant: &Thing, q: &str) -> DomainResult<Etiquet
     })
 }
 
-// --- public storefront (Free Web PR1, ADR-0020) ----------------------------
+// --- public storefront (ADR-0012) ----------------------------
 // Rows for the unauthenticated `/api/v1/public/{slug}` projection. The SELECT
 // column list is the safety boundary: cost_price / stock counts are never
 // projected, so they cannot leak even if the DTO grows careless later.
@@ -1359,7 +1380,7 @@ struct PublicProductRow {
     #[serde(default)]
     category_slug: Option<String>,
     stock: i64,
-    /// Units held by web pickup reservations (PR3): sellable = stock - reserved.
+    /// Units held by web pickup reservations: sellable = stock - reserved.
     #[serde(default)]
     stock_reserved: i64,
 }

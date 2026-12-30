@@ -267,7 +267,7 @@ internal fun TarjetaDelDia(
         )
 
         Text(
-            text = copyTarjetaConteo(feria = feria, conteo = boletas),
+            text = copyTarjetaConteo(conteo = boletas),
             style = RbTheme.typography.body,
             color = colors.textSecondary,
         )
@@ -308,7 +308,6 @@ internal fun TarjetaDelDia(
             RecadoParaGente(
                 mensaje = mensajeHoy(
                     copyResumenDelDia(
-                        feria = feria,
                         monto = moneda.formatear(vendidoHoy),
                         conteo = boletas,
                     ),
@@ -407,7 +406,7 @@ private fun ComoVaLaSemana(vm: ResumenViewModel) {
  * "¿Qué es lo que más vendo?", bajo el gráfico de la semana.
  *
  * Sin lista o con la lista vacía el bloque **no se dibuja** — ni vacío ni con
- * un guion: ver PASO 4 del encargo. Un mes recién empezado sin ventas
+ * un guion. Un mes recién empezado sin ventas
  * todavía no tiene nada que decir acá que la tarjeta del día no diga ya.
  */
 @Composable

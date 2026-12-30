@@ -1,4 +1,4 @@
-//! Public web-push order ingest (ADR-0012 pattern 2).
+//! Public web-push order ingest (ADR-0012).
 //!
 //! `POST /api/v1/public/orders/web`
 //!
@@ -121,7 +121,7 @@ async fn ingest_web_order(
         }
     };
 
-    // 5b. Optional scoped API-key gate (ADR-0014 L1), on TOP of the HMAC body
+    // 5b. Optional scoped API-key gate (ADR-0012), on TOP of the HMAC body
     //     signature. Fail-closed: when required, no valid `orders:write` key for
     //     this tenant → reject (401/403), never falls open.
     if cfg.require_api_key {
